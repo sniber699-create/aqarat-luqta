@@ -91,9 +91,11 @@ Deno.serve(async(req)=>{
    return respond({ok:true,message:"تم قبول دعوة المكتب."});
   }
   if(action==="request_delete_listing"){
-   const {data:em,error:ee}=await admin.from("office_members").select("office_id,member_role,status,offices(status)").eq("user_id",user.id).eq("status","active").maybeSingle();
+   const {data:em,error:ee}=await admin.from("office_members").select("office_id,member_role,status").eq("user_id",user.id).eq("status","active").maybeSingle();
    if(ee)throw ee;if(!em||em.member_role!=="employee")return respond({error:"طلب الحذف متاح لموظف المكتب فقط."},403);
-   if(em.offices?.status!=="active")return respond({error:"المكتب غير مفعّل حالياً."},403);
+   const {data:officeState,error:officeStateError}=await admin.from("offices").select("status").eq("id",em.office_id).maybeSingle();
+   if(officeStateError)throw officeStateError;
+   if(officeState?.status!=="active")return respond({error:"المكتب غير مفعّل حالياً."},403);
    const listingId=String(body.listing_id||"");
    const {data:listing,error:le}=await admin.from("listings").select("id").eq("id",listingId).eq("office_id",em.office_id).eq("assigned_to",user.id).maybeSingle();
    if(le)throw le;if(!listing)return respond({error:"لا يمكنك طلب حذف إعلان غير مسند إليك."},403);
