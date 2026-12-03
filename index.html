@@ -80,7 +80,7 @@ body.search-results-open #detailModal{z-index:130}
 <section class="hero"><h2>اعثر على عقارك القادم… أو اعرض عقارك مجاناً</h2><p>منصة تجمع عروض البيع والإيجار في دمشق وجميع المحافظات السورية. ابحث بسهولة، شاهد التفاصيل، وتواصل مباشرة مع المعلن.</p><button class="btn" onclick="startPost()">＋ أضف عقارك مجاناً</button><button class="btn light" type="button" onclick="document.getElementById('sponsoredRequest').scrollIntoView({behavior:'smooth'})">اطلب إعلاناً ممولاً</button></section>
 <div id="sponsoredTop" class="sponsored-slot"></div>
 <section class="search" id="searchPanelMeasure"><div class="search-tools"><strong>نتائج البحث عن العقارات</strong><button id="closeSearchResults" type="button" class="btn outline sm" onclick="closeSearchResults()">إغلاق البحث والعودة ✕</button></div><div class="filters">
-<div class="field"><label>ابحث عن عقار</label><input id="q" placeholder="شقة في المزة، أرض في حلب…" oninput="render()"></div>
+<div class="field"><label>ابحث عن عقار</label><input id="q" placeholder="شقة في المزة، أرض في حلب…" oninput="render()" onkeydown="if(event.key==='Enter'){event.preventDefault();openSearchResults()}"></div>
 <div class="field"><label>المحافظة</label><select id="gov" onchange="render()"><option value="">كل المحافظات</option></select></div>
 <div class="field"><label>نوع العرض</label><select id="deal" onchange="render()"><option value="">بيع وإيجار</option><option>للبيع</option><option>للإيجار</option></select></div>
 <div class="field"><label>نوع العقار</label><select id="type" onchange="render()"><option value="">كل الأنواع</option><option>شقة</option><option>بيت</option><option>فيلا</option><option>أرض</option><option>محل تجاري</option><option>مكتب</option><option>مستودع</option><option>مزرعة</option></select></div>
