@@ -1,6 +1,12 @@
 name: Playwright read-only smoke tests
 
 on:
+  push:
+    branches:
+      - integration/consolidated-platform
+    paths:
+      - 'qa/playwright/**'
+      - '.github/workflows/playwright-readonly-smoke.yml'
   workflow_dispatch:
     inputs:
       base_url:
