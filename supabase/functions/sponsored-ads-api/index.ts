@@ -212,7 +212,7 @@ Deno.serve(async (req) => {
       }
 
       const { data, error } = await admin.from("sponsored_ads").insert({
-        advertiser_name: advertiserName, advertiser_email: email || null,
+        advertiser_name: advertiserName, advertiser_email: email || null, requested_by: userId,
         contact_phone: phone, whatsapp: whatsapp || null, category,
         creative_type: creativeType, title, content_text: contentText || null,
         creative_storage_path: creativePath || null, creative_url: creativeUrl || null,
