@@ -1,0 +1,12 @@
+{
+  "name": "aqarat-luqta-browser-smoke-tests",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Read-only Playwright smoke tests for the isolated Aqarat Luqta test preview.",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.1"
+  }
+}
