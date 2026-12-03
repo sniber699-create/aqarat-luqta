@@ -31,32 +31,35 @@ const protectedActions = {
   ],
 };
 
+// Keep each action independent so a slow endpoint is identified precisely,
+// rather than causing an entire 12-action batch to time out without a clear cause.
 for (const [functionName, actions] of Object.entries(protectedActions)) {
-  test(`${functionName}: all ${actions.length} protected actions reject missing sessions`, async ({ request }) => {
-    for (const action of actions) {
+  for (const action of actions) {
+    test(`${functionName}.${action} rejects missing sessions`, async ({ request }) => {
       const response = await request.post(functionUrl(functionName), {
         headers: baseHeaders(),
         data: { action },
+        timeout: 15000,
       });
       expect(response.status(), `${functionName}.${action} without Authorization`).toBe(401);
-    }
-  });
+    });
 
-  test(`${functionName}: all ${actions.length} protected actions reject invalid bearer sessions`, async ({ request }) => {
-    for (const action of actions) {
+    test(`${functionName}.${action} rejects invalid bearer sessions`, async ({ request }) => {
       const response = await request.post(functionUrl(functionName), {
         headers: { ...baseHeaders(), Authorization: 'Bearer invalid.qa.token' },
         data: { action },
+        timeout: 15000,
       });
       expect(response.status(), `${functionName}.${action} with invalid token`).toBe(401);
-    }
-  });
+    });
+  }
 }
 
 test('public active sponsored ads remain readable without a session', async ({ request }) => {
   const response = await request.post(functionUrl('sponsored-ads-api'), {
     headers: baseHeaders(),
     data: { action: 'active_ads' },
+    timeout: 15000,
   });
   expect(response.status()).toBe(200);
   const body = await response.json();
