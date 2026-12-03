@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       base_url:
-        description: 'Isolated test preview URL (production hosts are blocked)'
+        description: 'Only the isolated QA preview hostname is allowed'
         required: true
         default: 'https://aqarat-luqta-test-ui.pages.dev'
         type: string
@@ -22,6 +22,8 @@ jobs:
   browser-smoke:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      BASE_URL: ${{ inputs.base_url || 'https://aqarat-luqta-test-ui.pages.dev' }}
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -35,21 +37,13 @@ jobs:
       - name: Install Chromium
         working-directory: qa/playwright
         run: npx playwright install --with-deps chromium
-      - name: Block production targets
-        env:
-          BASE_URL: ${{ inputs.base_url }}
+      - name: Enforce isolated QA target
         run: |
-          case "$BASE_URL" in
-            https://aqarat-luqta.sniber699.workers.dev*|https://aqarat-luqta-admin.sniber699.workers.dev*)
-              echo "Production URLs are forbidden for this read-only QA workflow."
-              exit 1
-              ;;
-          esac
+          node -e "const u = new URL(process.env.BASE_URL); if (u.protocol !== 'https:' || u.hostname !== 'aqarat-luqta-test-ui.pages.dev' || u.username || u.password) { console.error('Only the approved isolated QA preview is allowed.'); process.exit(1); }"
       - name: Run read-only smoke tests
         working-directory: qa/playwright
         env:
           CI: 'true'
-          BASE_URL: ${{ inputs.base_url }}
         run: npm test
       - name: Upload browser report
         if: always()
