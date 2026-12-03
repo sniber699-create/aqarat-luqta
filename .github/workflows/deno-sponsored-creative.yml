@@ -1,0 +1,26 @@
+name: Sponsored creative metadata unit tests
+
+on:
+  push:
+    branches:
+      - integration/consolidated-platform
+    paths:
+      - 'supabase/functions/_shared/sponsored-creative.ts'
+      - 'qa/deno/**'
+      - '.github/workflows/deno-sponsored-creative.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  metadata-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Run creative metadata tests
+        run: deno test --allow-none qa/deno/sponsored-creative.test.ts
