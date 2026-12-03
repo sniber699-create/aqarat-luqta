@@ -1,6 +1,13 @@
 name: Deploy private admin dashboard only
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - "admin/**"
+      - "icons/**"
+      - ".github/workflows/deploy-admin-ui-only.yml"
   workflow_dispatch:
     inputs:
       confirmation:
