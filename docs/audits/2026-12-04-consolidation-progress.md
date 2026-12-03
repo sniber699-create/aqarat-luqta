@@ -231,3 +231,13 @@
 - لم تُستخدم كلمات مرور أو رموز جلسات ولم تُنشأ حسابات أو ترسل دعوات. لم يتغير Auth أو SQL/RLS/grants أو الوظائف المنشورة.
 - لم يتغير الإنتاج أو Cloudflare أو main.
 - التالي: تجهيز جلسات QA آمنة منفصلة للأدوار الثلاثة في test؛ بعدها اختبارات صلاحيات موجبة وسالبة، ثم رحلة sponsored ads ورفع ملف تجريبي دون دفع حقيقي.
+
+
+## تحديث 2026-12-04 — نجاح Playwright API-only والمتصفح
+- فصلنا اختبارات API عن خادم الموقع الثابت لتجاوز اعتماد API على Chromium.
+- API-only run [47225466305](https://github.com/sniber699-create/aqarat-luqta/actions/runs/47225466305): **7 passed (8.6s)**. 32 إجراءً حساساً، كل منها اختُبر بطلب بلا جلسة وبـ Bearer token غير صالح؛ endpoint `active_ads` بقي متاحاً عاماً.
+- Browser run [47225453816](https://github.com/sniber699-create/aqarat-luqta/actions/runs/47225453816): **16 passed (14.4s)**.
+- Artifacts: `15784441782` و`15784411845`، تنتهي صلاحيتها 2026-12-10.
+- counts بعد الاختبارات بقيت: profiles=5، listings=4، offices=1، office_members=3، office_listing_delete_requests=1، sponsored_ads=0.
+- اختبارات Auth الإيجابية ما زالت غير منفذة لعدم توفر طريقة آمنة لإصدار بيانات اعتماد/جلسات QA عبر الأدوات الحالية. لم نستخدم حسابات موجودة أو نكشف أسراراً.
+- لا تغييرات على الإنتاج أو Cloudflare أو Auth/SQL/RLS/grants.
