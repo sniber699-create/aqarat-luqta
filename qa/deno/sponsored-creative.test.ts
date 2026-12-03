@@ -1,4 +1,4 @@
-import { validateSponsoredCreativeMetadata as validate } from "../../supabase/functions/_shared/sponsored-creative.ts";
+import { validateSponsoredCreativeMetadata as validate } from "../../supabase/functions/sponsored-ads-api/sponsored-creative.ts";
 
 function assert(condition: boolean, message: string): void {
   if (!condition) throw new Error(message);
