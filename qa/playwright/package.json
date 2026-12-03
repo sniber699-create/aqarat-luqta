@@ -4,7 +4,8 @@
   "version": "1.0.0",
   "description": "Read-only Playwright smoke tests for the isolated Aqarat Luqta test preview.",
   "scripts": {
-    "test": "playwright test"
+    "test": "playwright test",
+    "test:api": "playwright test tests/api-access.spec.js"
   },
   "devDependencies": {
     "@playwright/test": "^1.56.1"
