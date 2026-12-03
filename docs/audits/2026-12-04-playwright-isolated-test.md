@@ -83,3 +83,15 @@
 1. استكشاف مسار آمن لإنشاء جلسات QA مخصصة في مشروع الاختبار فقط دون الاعتماد على حسابات شخصية أو كشف أسرار.
 2. إضافة اختبارات إيجابية وسلبية لدور admin ومدير المكتب والموظف، بما فيها عزل المكاتب وطلب حذف الإعلان وإعادة الإسناد.
 3. اختبار رحلة الإعلان الممول ورفع ملف تجريبي داخل test فقط، مع عدم تنفيذ دفع حقيقي.
+
+
+## فصل اختبارات API ونتائج 2026-12-04
+- أُنشئ `tests/api-access.spec.js` وworkflow مستقل `playwright-api-access.yml`. يختبر 32 إجراءً محمياً عبر manager-api (12) وadmin-api (13) وsponsored-ads-api (7)، مرة بلا جلسة ومرة برمز Bearer غير صالح.
+- تشغيل API-only الأول فشل لأن Playwright config حاول تشغيل خادم الموقع وانتظر 30 ثانية؛ أصلحنا ذلك بخيار `API_ONLY=true` الذي يعطل webServer لهذا النوع من الاختبارات.
+- التشغيل المصحح [47225466305](https://github.com/sniber699-create/aqarat-luqta/actions/runs/47225466305): **success — 7 passed (8.6s)**.
+- تشغيل المتصفح [47225453816](https://github.com/sniber699-create/aqarat-luqta/actions/runs/47225453816): **success — 16 passed (14.4s)**.
+- Artifacts: `15784441782` (API-only) و`15784411845` (browser)، صالحان حتى 2026-12-10.
+- فحص counts بعد التشغيل: profiles=5، listings=4، offices=1، office_members=3، office_listing_delete_requests=1، sponsored_ads=0. لم تتغير سجلات الأعمال.
+- كل الاختبارات في مشروع Supabase test، مع حظر طلبات المتصفح إلى مضيف الإنتاج.
+- لم تُستخدم جلسات حقيقية أو كلمات مرور أو رموز جلسات، ولم تُنشأ حسابات أو ترسل دعوات. لم تتغير إعدادات Auth أو SQL/RLS/grants أو وظائف Supabase أو Cloudflare.
+- لم تُختبر بعد الصلاحيات الموجبة/السالبة بجلسة صحيحة للأدوار الثلاثة. السبب أن الأدوات المتاحة لا تتيح إنشاء Auth QA users أو جلسات، ولا إدارة GitHub Actions secrets. لا تضع أسراراً أو كلمات مرور في ملفات المستودع العام.
