@@ -6,6 +6,9 @@ on:
       - integration/consolidated-platform
     paths:
       - 'supabase/functions/sponsored-ads-api/sponsored-creative.ts'
+      - 'supabase/functions/shared/site-url.ts'
+      - 'supabase/functions/manager-api/**'
+      - 'supabase/functions/admin-api/**'
       - 'qa/deno/**'
       - '.github/workflows/deno-sponsored-creative.yml'
   workflow_dispatch:
@@ -22,5 +25,7 @@ jobs:
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
-      - name: Run creative metadata tests
-        run: deno test qa/deno/sponsored-creative.test.ts
+      - name: Run focused Deno unit tests
+        run: deno test qa/deno/sponsored-creative.test.ts qa/deno/site-url.test.ts
+      - name: Type-check manager and admin Edge Functions
+        run: deno check supabase/functions/manager-api/index.ts supabase/functions/admin-api/index.ts
