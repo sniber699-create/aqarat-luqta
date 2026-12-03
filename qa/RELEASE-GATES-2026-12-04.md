@@ -72,3 +72,14 @@ Required GitHub Actions secrets (must belong only to isolated QA identities in t
 `QA_MANAGER_EMAIL`, `QA_MANAGER_PASSWORD`, `QA_EMPLOYEE_EMAIL`, `QA_EMPLOYEE_PASSWORD`, `QA_ADMIN_EMAIL`, `QA_ADMIN_PASSWORD`.
 
 No secrets were created or read by this audit, and the new workflow has **not** been run. Do not add real-user credentials or service-role keys. The test source refuses to run unless the Supabase URL exactly matches the dedicated test project and a publishable key is present.
+
+## Follow-up fix staged and validated in test
+
+- Added migration `20261203233537_sponsored_ads_activation_requires_creative.sql` and applied it to the Supabase **test** project only. It adds a database constraint that blocks activating image/video ads without a stored creative path or HTTPS creative URL, and blocks text ads without final text.
+- Updated `sponsored-ads-api` source on the consolidated branch and deployed it to Supabase **test** as version 10 only. Before accepting an uploaded request or activating a stored image/video creative, the function now reads actual Storage object metadata with `storage.info(path)` and validates the stored content type and size (1 byte–10 MiB), rather than trusting browser-declared metadata. Activation now also requires final creative material.
+- TypeScript syntax transpilation of the changed logic passed.
+- Supabase test confirms the new constraint exists and the sponsored-ad table remains empty.
+- The API-only Playwright workflow was expanded to run when sponsored-ad function/migration files change. Run [47228914992](https://github.com/sniber699-create/aqarat-luqta/actions/runs/47228914992) completed successfully: **7 passed**, including all 32 protected action checks (missing/invalid bearer sessions) and public `active_ads` access. Artifact ID: `15786032206`.
+- Production was checked read-only after the test deployment: `sponsored-ads-api` remains version 2 and production sponsored-ad rows remain 0. No production migration or deployment occurred.
+
+The authenticated positive-role workflow remains prepared but unexecuted until isolated QA manager, employee, and admin credentials are securely configured. No existing user credentials or sessions were used.
