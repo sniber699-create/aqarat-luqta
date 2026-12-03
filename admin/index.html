@@ -33,7 +33,7 @@ table{width:100%;border-collapse:collapse;min-width:680px}th,td{padding:12px 9px
 <div class="top"><div><h2 style="margin:0">نظرة عامة</h2><p class="note">بيانات مباشرة من قاعدة بيانات عقارات لقطة.</p></div><button id="refresh" class="light">تحديث البيانات</button></div>
 <div id="stats" class="stats"></div><div id="overviewMsg" class="msg hidden" role="status" aria-live="polite"></div>
 <section class="panel" style="margin-bottom:16px"><div class="top"><h3>إحصائيات الزوار</h3><span class="note">تبدأ من وقت تفعيل الإحصائيات</span></div><div id="visitorStats" class="stats"></div><h4>أكثر العقارات مشاهدة خلال آخر 30 يوماً</h4><div id="topViewed" class="note">جارٍ تحميل الإحصائيات…</div></section>
-<div class="tabs"><button data-tab="users" class="active">المستخدمون</button><button data-tab="listings">الإعلانات</button><button data-tab="offices">إدارة المكاتب</button><button data-tab="sponsored">مركز الإعلانات الممولة</button></div>
+<div class="tabs"><button data-tab="users" class="active">المستخدمون</button><button data-tab="listings">الإعلانات</button><button data-tab="offices">إدارة المكاتب</button><button data-tab="sponsored">مركز الإعلانات الممولة</button><button data-tab="maintenance">إعدادات المنصة</button></div>
 <section id="usersPanel" class="panel"><div class="top"><h3>حسابات المستخدمين</h3><button id="reloadUsers" class="gold">تحديث الحسابات</button></div>
 <p class="note">يمكن إعادة إرسال رسالة التأكيد. تفعيل حساب غير مؤكد متاح فقط بعد التحقق يدوياً من هوية صاحبه خارج المنصة.</p>
 <div id="usersMsg" class="msg hidden"></div><div class="tablewrap"><table><thead><tr><th>البريد</th><th>الدور</th><th>حالة البريد</th><th>تاريخ التسجيل</th><th>الإجراءات</th></tr></thead><tbody id="usersRows"></tbody></table></div></section>
@@ -91,6 +91,15 @@ table{width:100%;border-collapse:collapse;min-width:680px}th,td{padding:12px 9px
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" id="saveSponsoredEdit" class="gold">حفظ ومراجعة الحملة</button><button type="button" id="cancelSponsoredEdit2" class="light">إلغاء</button></div>
  </section>
 </section>
+<section id="maintenancePanel" class="panel hidden">
+ <div class="top"><div><h3>إيقاف المنصة مؤقتاً</h3><p class="note">يتوقف الموقع العام عن عرض المنصة للزوار، بينما تبقى لوحة الإدارة المستقلة متاحة لك.</p></div><span id="maintenanceState" class="pill">جارٍ تحميل الحالة…</span></div>
+ <label style="display:flex;align-items:center;gap:10px;font-size:15px;color:#17283c"><input id="maintenanceEnabled" type="checkbox" style="width:auto;transform:scale(1.15)"> إيقاف المنصة العامة مؤقتاً</label>
+ <label for="maintenanceMessage">الرسالة التي ستظهر للزوار</label>
+ <textarea id="maintenanceMessage" rows="4" maxlength="1000" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:9px;font:inherit;line-height:1.8">تم إيقاف المنصة حتى إشعار آخر</textarea>
+ <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px"><button type="button" id="saveMaintenance" class="gold">حفظ الإعدادات</button><span class="note">يمكنك تعديل الرسالة أو إعادة تشغيل المنصة في أي وقت.</span></div>
+ <div id="maintenanceMsg" class="msg hidden" role="status" aria-live="polite"></div>
+ <p class="note">هذا الإعداد يوقف الواجهة العامة فقط. لا يحذف الحسابات أو الإعلانات أو بيانات المكاتب، ولا يوقف قاعدة البيانات أو لوحة الإدارة المستقلة.</p>
+</section>
 </section></main>
 <script>
 const SUPABASE_URL="https://lslcprusixcatigmaoza.supabase.co";
@@ -103,6 +112,27 @@ let officeCache=[];
 function msg(id,text,error=false){$(id).textContent=text;$(id).classList.remove("hidden","error");if(error)$(id).classList.add("error")}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 async function api(action,extra={}){const {data:{session}}=await sb.auth.getSession();if(!session)throw Error("انتهت جلسة الدخول. سجّل الدخول مجدداً.");const r=await fetch(API_URL,{method:"POST",cache:"no-store",headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token},body:JSON.stringify({action,...extra})});const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||"تعذر تنفيذ الطلب");return j}
+async function loadMaintenanceSettings(){
+ try{
+  const result=await api("get_maintenance"),settings=result.settings||{};
+  $("maintenanceEnabled").checked=!!settings.maintenance_enabled;
+  $("maintenanceMessage").value=settings.maintenance_message||"تم إيقاف المنصة حتى إشعار آخر";
+  $("maintenanceState").textContent=settings.maintenance_enabled?"المنصة متوقفة":"المنصة تعمل";
+  $("maintenanceState").className="pill "+(settings.maintenance_enabled?"bad":"ok");
+  $("maintenanceMsg").classList.add("hidden");
+ }catch(error){msg("maintenanceMsg",error.message,true);$("maintenanceState").textContent="تعذر تحميل الحالة"}
+}
+async function saveMaintenanceSettings(){
+ const button=$("saveMaintenance");button.disabled=true;button.textContent="جارٍ الحفظ…";
+ try{
+  const result=await api("set_maintenance",{enabled:$("maintenanceEnabled").checked,message:$("maintenanceMessage").value});
+  const settings=result.settings||{};
+  $("maintenanceState").textContent=settings.maintenance_enabled?"المنصة متوقفة":"المنصة تعمل";
+  $("maintenanceState").className="pill "+(settings.maintenance_enabled?"bad":"ok");
+  msg("maintenanceMsg",result.message||"تم حفظ إعدادات المنصة بنجاح.");
+ }catch(error){msg("maintenanceMsg",error.message,true)}
+ finally{button.disabled=false;button.textContent="حفظ الإعدادات"}
+}
 async function sponsoredAdminApi(action,extra={}){const {data:{session}}=await sb.auth.getSession();if(!session)throw Error("انتهت جلسة الدخول. سجّل الدخول مجدداً.");const r=await fetch(SPONSORED_API_URL,{method:"POST",cache:"no-store",headers:{"Content-Type":"application/json","apikey":SUPABASE_ANON_KEY,"Authorization":"Bearer "+session.access_token},body:JSON.stringify({action,...extra})});const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||"تعذر تنفيذ طلب الإعلان الممول");return j}
 async function showApp(){const {data:{session}}=await sb.auth.getSession();if(!session){$("login").classList.remove("hidden");$("app").classList.add("hidden");$("logout").classList.add("hidden");$("who").classList.add("hidden");return}
 try{await api("overview");$("login").classList.add("hidden");$("app").classList.remove("hidden");$("logout").classList.remove("hidden");$("who").textContent=session.user.email;$("who").classList.remove("hidden");await refreshAll()}catch(e){$("app").classList.add("hidden");$("logout").classList.add("hidden");$("who").classList.add("hidden");$("login").classList.remove("hidden");msg("loginMsg",e.message,true)}}
@@ -290,8 +320,8 @@ sb.auth.onAuthStateChange((event,nextSession)=>{
   }
  },0);
 });
-$("refresh").onclick=refreshAll;$("reloadUsers").onclick=loadUsers;$("reloadListings").onclick=loadListings;$("reloadSponsored").onclick=loadSponsoredAds;$("saveSponsoredEdit").onclick=saveSponsoredAd;$("cancelSponsoredEdit").onclick=closeSponsoredEditor;$("cancelSponsoredEdit2").onclick=closeSponsoredEditor;$("sponsoredRows").addEventListener("click",e=>{const b=e.target.closest("[data-sponsored-edit]");if(b)editSponsoredAd(b.dataset.sponsoredEdit)});
+$("saveMaintenance").onclick=saveMaintenanceSettings;$("refresh").onclick=refreshAll;$("reloadUsers").onclick=loadUsers;$("reloadListings").onclick=loadListings;$("reloadSponsored").onclick=loadSponsoredAds;$("saveSponsoredEdit").onclick=saveSponsoredAd;$("cancelSponsoredEdit").onclick=closeSponsoredEditor;$("cancelSponsoredEdit2").onclick=closeSponsoredEditor;$("sponsoredRows").addEventListener("click",e=>{const b=e.target.closest("[data-sponsored-edit]");if(b)editSponsoredAd(b.dataset.sponsoredEdit)});
 $("listingRows").addEventListener("click",e=>{const button=e.target.closest("[data-listing-status]");if(button)setListingStatus(button.dataset.listingId,button.dataset.listingStatus)});$("reloadOffices").onclick=loadOffices;$("createOfficeBtn").onclick=createOffice;
-document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));$("usersPanel").classList.toggle("hidden",b.dataset.tab!=="users");$("listingsPanel").classList.toggle("hidden",b.dataset.tab!=="listings");$("officesPanel").classList.toggle("hidden",b.dataset.tab!=="offices");$("sponsoredPanel").classList.toggle("hidden",b.dataset.tab!=="sponsored");if(b.dataset.tab==="offices")loadOffices();if(b.dataset.tab==="sponsored")loadSponsoredAds()});
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));$("usersPanel").classList.toggle("hidden",b.dataset.tab!=="users");$("listingsPanel").classList.toggle("hidden",b.dataset.tab!=="listings");$("officesPanel").classList.toggle("hidden",b.dataset.tab!=="offices");$("sponsoredPanel").classList.toggle("hidden",b.dataset.tab!=="sponsored");$("maintenancePanel").classList.toggle("hidden",b.dataset.tab!=="maintenance");if(b.dataset.tab==="offices")loadOffices();if(b.dataset.tab==="sponsored")loadSponsoredAds();if(b.dataset.tab==="maintenance")loadMaintenanceSettings()});
 showApp();
 </script></body></html>
