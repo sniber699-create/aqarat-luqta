@@ -177,6 +177,27 @@ function showPasswordRecovery(){
  $("authTitle").textContent="تعيين كلمة مرور جديدة";
  $("authMessage").textContent="أدخل كلمة المرور الجديدة لحسابك.";
 }
+async function checkMaintenanceMode(){
+ try{
+  const {data,error}=await sb.from("site_settings").select("maintenance_enabled,maintenance_message").eq("id",true).maybeSingle();
+  if(error)throw error;
+  if(!data?.maintenance_enabled)return false;
+  const message=String(data.maintenance_message||"تم إيقاف المنصة حتى إشعار آخر");
+  document.body.innerHTML="";
+  document.body.style.cssText="margin:0;min-height:100vh;background:#f3f7f5;font-family:Tahoma,Arial,sans-serif;display:grid;place-items:center;padding:22px;box-sizing:border-box";
+  const style=document.createElement("style");
+  style.textContent="*{box-sizing:border-box}.maintenance-card{width:min(620px,100%);background:#fff;border:1px solid #dce8e2;border-radius:22px;padding:38px 28px;text-align:center;box-shadow:0 16px 48px #163c2a12}.maintenance-mark{width:64px;height:64px;margin:0 auto 18px;border-radius:18px;background:#e8f3ee;color:#0b5c4b;display:grid;place-items:center;font-size:30px}.maintenance-card h1{color:#174c3e;font-size:25px;margin:0 0 14px}.maintenance-card p{color:#52665e;font-size:16px;line-height:2;white-space:pre-wrap;margin:0}.maintenance-brand{margin-top:24px;color:#0b5c4b;font-weight:bold;font-size:14px}";
+  document.head.appendChild(style);
+  const card=document.createElement("main");card.className="maintenance-card";
+  const mark=document.createElement("div");mark.className="maintenance-mark";mark.textContent="⌂";
+  const heading=document.createElement("h1");heading.textContent="عقارات لقطة";
+  const paragraph=document.createElement("p");paragraph.textContent=message;
+  const brand=document.createElement("div");brand.className="maintenance-brand";brand.textContent="منصتك العقارية في سورية";
+  card.append(mark,heading,paragraph,brand);document.body.appendChild(card);
+  return true;
+ }catch(error){console.warn("Maintenance status could not be loaded; continuing normally.",error);return false}
+}
+
 async function init(){
  fillGovs();
  if(!CONFIGURED){
@@ -184,6 +205,7 @@ async function init(){
   return;
  }
  sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+ if(await checkMaintenanceMode())return;
  trackVisit("page");
  sb.auth.onAuthStateChange((event,session)=>{
   setTimeout(async()=>{
