@@ -5,7 +5,7 @@ on:
     branches:
       - integration/consolidated-platform
     paths:
-      - 'supabase/functions/_shared/sponsored-creative.ts'
+      - 'supabase/functions/sponsored-ads-api/sponsored-creative.ts'
       - 'qa/deno/**'
       - '.github/workflows/deno-sponsored-creative.yml'
   workflow_dispatch:
