@@ -44,7 +44,7 @@ jobs:
           test -s .deploy/admin/admin/index.html
 
       - name: Deploy public website assets
-        uses: cloudflare/wrangler-action@v3
+        uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: "325ae4c8695eeb76211a19ee4f385bd1"
@@ -52,7 +52,7 @@ jobs:
           command: deploy --config wrangler.public.jsonc
 
       - name: Deploy independent admin UI assets
-        uses: cloudflare/wrangler-action@v3
+        uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: "325ae4c8695eeb76211a19ee4f385bd1"
