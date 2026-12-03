@@ -273,3 +273,11 @@
 - تحقق ما بعد التشغيل: profiles 5، listings 4، offices 1، office_members 3، delete_requests 1، sponsored_ads 0، site_visits 185. لا تغير في سجلات الأعمال؛ سجل الزيارات يتأثر بفتح صفحات QA.
 - لا تغييرات على Auth أو SQL/RLS/grants أو Edge Functions، ولا نشر على الإنتاج.
 - الخطوة التالية: اختبارات جلسات فعلية بأدوار منفصلة في test فقط، ثم رحلة sponsored request ورفع المادة والاعتماد التجريبي دون دفع حقيقي.
+
+
+## 27) اختبار Bearer tokens غير الصالحة وجرد حسابات QA — 2026-12-04
+- التشغيل: [GitHub Actions 47223008390](https://github.com/sniber699-create/aqarat-luqta/actions/runs/47223008390)، commit `9b38baaa1ca7fcbb481c29685dbb9613244e4bef`، النتيجة `9 passed (3.8s)`، artifact ID `15781224094` صالح حتى 2026-12-10.
+- أضيفت اختبارات رموز Bearer غير صالحة؛ manager-api وadmin-api وsponsored-ads-api/submit_request أعادت 401 كما ينبغي. الاختبارات السابقة لغياب الجلسة وactive_ads العامة بقيت ناجحة.
+- جرد Auth الاختباري دون بيانات شخصية: 5 مستخدمين، admin واحد، 4 members؛ مدير مكتب نشط واحد وموظفان نشطان؛ 4 مؤكدون وواحد غير مؤكد؛ 3 جلسات نشطة (admin واحدة وemployee جلستان)، ولا توجد جلسة مدير مكتب نشطة.
+- لم نستخرج كلمات مرور أو access/refresh tokens، ولم ننشئ حسابات أو نرسل دعوات. اختبارات manager/employee E2E المصادقة لا تزال غير مكتملة بسبب عدم توفر بيانات اعتماد اختبارية آمنة.
+- لا تغييرات DB أو Auth أو Edge Functions أو Cloudflare أو الإنتاج.
