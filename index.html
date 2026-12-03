@@ -53,6 +53,14 @@ footer{margin-top:40px;background:#073e34;color:#d8e8e1;padding:27px 0}.foot{dis
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="عقارات لقطة">
+<meta name="theme-color" content="#0b5c4b">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icons/icon.svg">
+<style>
+.app-update-banner{position:fixed;z-index:1000;top:12px;left:12px;right:12px;max-width:560px;margin:auto;background:#123d32;color:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 8px 28px #0003;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px}
+.app-update-banner button{border:0;border-radius:9px;padding:9px 13px;background:#d5a64b;color:#142b46;font-weight:700;white-space:nowrap}
+</style>
 </head>
 <body>
 <div class="top"><div class="container"><span><span class="syria-flag" role="img" aria-label="العلم السوري الحديث"><i class="green"></i><i class="white"></i><i class="black"></i></span> منصة عقارية سورية مجانية</span><span>دمشق نقطة الانطلاق · جميع المحافظات السورية</span></div></div>
@@ -581,6 +589,35 @@ function showDetail(id){
  $("detailModal").classList.remove("hidden");
 }
 function closeDetail(){$("detailModal").classList.add("hidden")}
+
+
+let appUpdateRegistration=null,appUpdateReloading=false;
+function showAppUpdateNotice(registration){
+ if(document.getElementById("appUpdateBanner"))return;
+ const banner=document.createElement("div");banner.id="appUpdateBanner";banner.className="app-update-banner";
+ const label=document.createElement("span");label.textContent="يتوفر تحديث جديد لمنصة عقارات لقطة.";
+ const button=document.createElement("button");button.type="button";button.textContent="تحديث الآن";
+ button.addEventListener("click",()=>{const waiting=registration.waiting;if(waiting){waiting.postMessage({type:"SKIP_WAITING"});button.disabled=true;button.textContent="جارٍ التحديث…";}});
+ banner.append(label,button);document.body.appendChild(banner);
+}
+if("serviceWorker" in navigator){
+ window.addEventListener("load",()=>{
+  navigator.serviceWorker.register("/service-worker.js",{scope:"/",updateViaCache:"none"}).then(registration=>{
+   appUpdateRegistration=registration;
+   if(registration.waiting&&navigator.serviceWorker.controller)showAppUpdateNotice(registration);
+   registration.addEventListener("updatefound",()=>{
+    const installing=registration.installing;if(!installing)return;
+    installing.addEventListener("statechange",()=>{
+     if(installing.state==="installed"&&navigator.serviceWorker.controller)showAppUpdateNotice(registration);
+    });
+   });
+   registration.update().catch(error=>console.warn("PWA update check:",error));
+  }).catch(error=>console.warn("PWA registration:",error));
+ });
+ navigator.serviceWorker.addEventListener("controllerchange",()=>{
+  if(appUpdateReloading)return;appUpdateReloading=true;window.location.reload();
+ });
+}
 
 init();
 </script>
