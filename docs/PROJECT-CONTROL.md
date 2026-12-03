@@ -264,3 +264,12 @@
 - جدولَا `office_listing_private_contacts` و`sponsored_ads` عليهما RLS؛ anon/authenticated لا يملكان SELECT أو INSERT، وservice_role فقط يملك هذه الامتيازات. هذا يتفق مع الوصول عبر Edge Functions.
 - وظائف الاختبار `admin-api v29`, `manager-api v21`, `sponsored-ads-api v9` لديها `verify_jwt=false` لكنها تتحقق داخل handler من Bearer session والدور/العضوية. أضيفت اختبارات HTTP غير مصادقة؛ نتيجتها قيد الانتظار.
 - لم نغير Auth أو SQL أو RLS أو grants أو Edge Functions في أي بيئة. نوصي بمراجعة تفعيل Leaked Password Protection قبل الإطلاق بعد اختبار التوافق، لا تغييره الآن.
+
+
+## 26) اختبارات API غير المصادقة — 2026-12-04
+- التقرير المحدث: [playwright-isolated-test.md](./audits/2026-12-04-playwright-isolated-test.md) و[Supabase security review](./audits/2026-12-04-supabase-security-review.md).
+- تشغيل GitHub Actions `47222697153` على commit `ebfa6a7a9e6502b566350da37a173ef477c19ed5` نجح: `6 passed (5.5s)`، artifact ID `15780819462` صالح حتى 2026-12-10.
+- اختبارات API أكدت أن manager-api وadmin-api وsponsored-ads-api/submit_request ترفض الطلب غير المصادق بـ 401، وأن active_ads العامة تستجيب بـ 200 وتعيد مصفوفة الإعلانات.
+- تحقق ما بعد التشغيل: profiles 5، listings 4، offices 1، office_members 3، delete_requests 1، sponsored_ads 0، site_visits 185. لا تغير في سجلات الأعمال؛ سجل الزيارات يتأثر بفتح صفحات QA.
+- لا تغييرات على Auth أو SQL/RLS/grants أو Edge Functions، ولا نشر على الإنتاج.
+- الخطوة التالية: اختبارات جلسات فعلية بأدوار منفصلة في test فقط، ثم رحلة sponsored request ورفع المادة والاعتماد التجريبي دون دفع حقيقي.
