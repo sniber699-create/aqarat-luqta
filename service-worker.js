@@ -1,5 +1,5 @@
 const CACHE_NAME = "aqarat-luqta-shell-v3";
-const SHELL_FILES = ["/", "/index.html", "/manifest.json", "/icons/icon.svg", "/icons/icon-maskable.svg"];
+const SHELL_FILES = ["/", "/index.html", "/manifest.json", "/icons/launchericon-192x192.png", "/icons/launchericon-512x512.png", "/icons/icon-512-maskable.png", "/icons/apple-touch-icon.png"];
 
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
