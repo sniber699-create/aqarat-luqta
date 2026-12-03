@@ -49,7 +49,7 @@ footer{margin-top:40px;background:#073e34;color:#d8e8e1;padding:27px 0}.foot{dis
 /* Keep the close control visible while long property details scroll. */
 #detailModal .modalhead{position:sticky;top:0;z-index:5;background:#fff;padding:8px 0;border-bottom:1px solid var(--line);margin-bottom:12px}
 
-.sponsored-slot{margin:18px 0}.sponsored-slot:empty{display:none}.sponsored-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.sponsored-card{background:#fff;border:1px solid #e6d6ad;border-radius:15px;overflow:hidden;box-shadow:0 5px 18px #173d2910}.sponsored-card .sponsored-media{width:100%;max-height:250px;object-fit:contain;background:#f3f5f2;display:block}.sponsored-card .sponsored-copy{padding:13px}.sponsored-label{display:inline-block;background:#fff2d6;color:#805700;border-radius:20px;padding:4px 9px;font-size:11px;font-weight:700;margin-bottom:7px}.sponsored-card h3{margin:0 0 7px;font-size:16px}.sponsored-card p{white-space:pre-wrap;line-height:1.7;font-size:13px;margin:6px 0}.sponsored-request{margin:28px 0;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px}.sponsored-request .formgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.sponsored-request textarea{width:100%;min-height:90px;padding:11px;border:1px solid var(--line);border-radius:9px;font:inherit}.sponsored-request input,.sponsored-request select{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;font:inherit}@media(max-width:600px){.sponsored-request .formgrid{grid-template-columns:1fr}}</style>
+</style>
 
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -67,8 +67,7 @@ footer{margin-top:40px;background:#073e34;color:#d8e8e1;padding:27px 0}.foot{dis
 <div class="top"><div class="container"><span><span class="syria-flag" role="img" aria-label="العلم السوري الحديث"><i class="green"></i><i class="white"></i><i class="black"></i></span> منصة عقارية سورية مجانية</span><span>دمشق نقطة الانطلاق · جميع المحافظات السورية</span></div></div>
 <header><div class="container nav"><div class="brand"><div class="logo">⌂</div><div><h1>عقارات لقطة</h1><small>منصتك العقارية في سورية</small></div></div><div class="actions"><span id="userLabel" class="muted"></span><button id="authBtn" class="btn light" onclick="openAuth()">دخول / حساب جديد</button><button id="myBtn" class="btn outline hidden" onclick="openDashboard()">حسابي</button><a id="officeManagerLink" class="btn outline hidden" href="/office-manager.html">إدارة المكتب</a><button id="logoutBtn" class="btn red hidden" onclick="logout()">خروج</button></div></div></header>
 <main class="container">
-<section class="hero"><h2>اعثر على عقارك القادم… أو اعرض عقارك مجاناً</h2><p>منصة تجمع عروض البيع والإيجار في دمشق وجميع المحافظات السورية. ابحث بسهولة، شاهد التفاصيل، وتواصل مباشرة مع المعلن.</p><button class="btn" onclick="startPost()">＋ أضف عقارك مجاناً</button><button class="btn light" type="button" onclick="document.getElementById('sponsoredRequest').scrollIntoView({behavior:'smooth'})">اطلب إعلاناً ممولاً</button></section>
-<div id="sponsoredTop" class="sponsored-slot"></div>
+<section class="hero"><h2>اعثر على عقارك القادم… أو اعرض عقارك مجاناً</h2><p>منصة تجمع عروض البيع والإيجار في دمشق وجميع المحافظات السورية. ابحث بسهولة، شاهد التفاصيل، وتواصل مباشرة مع المعلن.</p><button class="btn" onclick="startPost()">＋ أضف عقارك مجاناً</button></section>
 <section class="search"><div class="filters">
 <div class="field"><label>ابحث عن عقار</label><input id="q" placeholder="شقة في المزة، أرض في حلب…" oninput="render()"></div>
 <div class="field"><label>المحافظة</label><select id="gov" onchange="render()"><option value="">كل المحافظات</option></select></div>
@@ -76,7 +75,6 @@ footer{margin-top:40px;background:#073e34;color:#d8e8e1;padding:27px 0}.foot{dis
 <div class="field"><label>نوع العقار</label><select id="type" onchange="render()"><option value="">كل الأنواع</option><option>شقة</option><option>بيت</option><option>فيلا</option><option>أرض</option><option>محل تجاري</option><option>مكتب</option><option>مستودع</option><option>مزرعة</option></select></div>
 <div class="field"><label>العملة</label><select id="currency" onchange="render()"><option value="">كل العملات</option><option>ل.س</option><option>$</option><option>€</option></select></div>
 <button class="btn" onclick="render()">بحث</button></div></section>
-<div id="sponsoredMiddle" class="sponsored-slot"></div>
 <div class="stats"><div class="stat"><i>🏠</i><div><b id="count">—</b><span>إعلان منشور</span></div></div><div class="stat"><i>📍</i><div><b>14</b><span>محافظة سورية</span></div></div><div class="stat"><i>🤝</i><div><b>مجاناً</b><span>نشر الإعلانات</span></div></div></div>
 <section id="listings"><div class="heading"><div><h2>أحدث العقارات</h2><p>إعلانات منشورة ومتاحة للزوار</p></div><select class="sort" id="sort" onchange="render()"><option value="new">الأحدث أولاً</option><option value="low">السعر: الأقل</option><option value="high">السعر: الأعلى</option></select></div><div class="cards" id="cards"><div class="empty">جارٍ تحميل العقارات…</div></div></section>
 <section id="dashboard" class="panel hidden"><div class="heading"><div><h2>لوحة حسابي</h2><p>إدارة إعلاناتك المنشورة أو التي تنتظر الموافقة</p></div><button class="btn outline sm" onclick="closeDashboard()">إغلاق</button></div>
@@ -101,30 +99,6 @@ footer{margin-top:40px;background:#073e34;color:#d8e8e1;padding:27px 0}.foot{dis
 <div class="field wide"><label>وصف العقار</label><textarea id="fDesc" maxlength="1800" placeholder="اكتب تفاصيل العقار ومميزاته…"></textarea></div></div>
 <div class="row" style="margin-top:13px"><button class="btn" id="saveBtn">إرسال الإعلان للمراجعة</button><button type="button" class="btn outline" onclick="resetForm()">تفريغ الحقول</button></div>
 </form><hr style="border:0;border-top:1px solid var(--line);margin:22px 0"><h3>إعلاناتي</h3><div id="myListings" class="muted">—</div><div id="moderation" class="hidden"><hr style="border:0;border-top:1px solid var(--line);margin:22px 0"><h3>مراجعة الإعلانات (للمدير)</h3><div id="allListings"></div></div></section>
-<div id="sponsoredBottom" class="sponsored-slot"></div>
-<section class="sponsored-request" id="sponsoredRequest">
- <h2>الإعلان الممول</h2>
- <p class="muted">خدمة إعلانية مدفوعة اختيارية للأنشطة والعقارات والمنتجات والخدمات. نشر العقارات واستخدام المنصة الأساسي مجانيان دائماً. سجّل الدخول أو أنشئ حساباً مجانياً لإرسال الطلب. سنراجع المادة ونتواصل معك لتحديد السعر والمدة ومكان الظهور قبل أي نشر.</p>
- <form id="sponsoredRequestForm">
-  <div class="formgrid">
-   <div><label>اسم المعلن أو الجهة *</label><input id="sAdName" required maxlength="120"></div>
-   <div><label>رقم التواصل *</label><input id="sAdPhone" required dir="ltr" maxlength="40" placeholder="+963..."></div>
-   <div><label>البريد الإلكتروني</label><input id="sAdEmail" type="email" maxlength="160"></div>
-   <div><label>واتساب</label><input id="sAdWhatsapp" dir="ltr" maxlength="20"></div>
-   <div><label>تصنيف الإعلان</label><select id="sAdCategory"><option value="real_estate">عقارات</option><option value="clothing">ألبسة</option><option value="perfumes">عطور</option><option value="services">خدمات</option><option value="other">أخرى</option></select></div>
-   <div><label>نوع المادة الإعلانية</label><select id="sAdType"><option value="image">صورة</option><option value="video">فيديو</option><option value="text">إعلان نصي</option></select></div>
-   <div class="wide"><label>عنوان الإعلان *</label><input id="sAdTitle" required maxlength="140"></div>
-   <div class="wide"><label>نص الإعلان أو وصف ما تريد الإعلان عنه</label><textarea id="sAdContent" maxlength="5000" placeholder="اكتب تفاصيل الإعلان أو وصف التصميم المطلوب…"></textarea></div>
-   <div class="wide"><label>إرفاق صورة أو فيديو جاهز (اختياري)</label><input id="sAdFile" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"><div class="help">الحد الأقصى 10 ميغابايت. إذا لم تكن المادة جاهزة، اختر طلب تجهيز الإعلان أدناه.</div></div>
-   <div class="wide"><label>رابط المادة الإعلانية الجاهزة (اختياري)</label><input id="sAdCreativeUrl" type="url" dir="ltr" placeholder="https://..."></div>
-   <div><label>رابط الوجهة (اختياري)</label><input id="sAdTargetUrl" type="url" dir="ltr" placeholder="https://..."></div>
-   <div><label>مكان الظهور المطلوب (اختياري)</label><select id="sAdPlacement"><option value="">اتركه ليتم تحديده عند المراجعة</option><option value="home_top">أعلى الصفحة الرئيسية</option><option value="home_middle">بين البحث والعقارات</option><option value="home_bottom">أسفل العقارات</option></select></div>
-   <div><label>المدة المطلوبة بالأيام (اختياري)</label><input id="sAdDuration" type="number" min="1" max="365" placeholder="مثلاً 7"></div>
-   <div class="wide"><label style="display:flex;align-items:center;gap:8px"><input id="sAdNeedsDesign" type="checkbox" style="width:auto"> أحتاج إلى تجهيز أو تصميم المادة الإعلانية</label></div>
-  </div>
-  <div class="row" style="margin-top:13px"><button class="btn" id="sAdSubmit">إرسال طلب الإعلان</button><span id="sAdMessage" class="help" role="status" aria-live="polite"></span></div>
- </form>
-</section>
 </main>
 <footer><div class="container foot"><div><b>عقارات لقطة 🏡</b><p>منصة سورية مجانية للبيع والإيجار.</p></div><div><b>دمشق أولاً… سورية كلها</b><p>تحقق من العقار والوثائق والملكية قبل إتمام أي اتفاق.</p></div></div></footer>
 <div id="authModal" class="modal hidden"><div class="modalbox"><div class="modalhead"><h2 id="authTitle">الدخول إلى حسابك</h2><button class="close" onclick="closeAuth()">✕</button></div><p class="muted">استخدم بريدك الإلكتروني وكلمة مرورك.</p><form id="authForm" onsubmit="submitAuth(event)"><div class="field"><label>البريد الإلكتروني</label><input id="email" type="email" required autocomplete="email"></div><div class="field" style="margin-top:10px"><label>كلمة المرور (8 أحرف على الأقل)</label><input id="password" type="password" required minlength="8" autocomplete="current-password"></div><div class="row" style="margin-top:14px"><button class="btn" id="authSubmit">تسجيل الدخول</button><button type="button" class="btn light" id="toggleAuth" onclick="toggleAuthMode()">إنشاء حساب جديد</button></div></form><button type="button" id="forgotBtn" class="btn light" style="margin-top:10px;width:100%">نسيت كلمة المرور؟</button><div id="recoveryVerifyPanel" class="hidden"><hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><h3>تأكيد طلب الاستعادة</h3><p class="help">اضغط متابعة لتأكيد رابط الاستعادة ثم تعيين كلمة مرور جديدة.</p><button type="button" id="confirmRecoveryBtn" class="btn" style="margin-top:12px" onclick="confirmPasswordRecovery()">متابعة وتأكيد الرابط</button></div><div id="recoveryPanel" class="hidden"><hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><h3>تعيين كلمة مرور جديدة</h3><form onsubmit="saveNewPassword(event)"><div class="field"><label>كلمة المرور الجديدة (8 أحرف على الأقل)</label><input id="newPassword" type="password" minlength="8" required autocomplete="new-password"></div><button class="btn" style="margin-top:12px">حفظ كلمة المرور الجديدة</button></form></div><p id="authMessage" class="help"></p></div></div>
@@ -139,7 +113,6 @@ const GOVS=["دمشق","ريف دمشق","حلب","حمص","حماة","اللا�
 const $=id=>document.getElementById(id);let sb=null,user=null,role="member",profileReadError="",officeMembership=null,items=[],authMode="login",editing=null,observedAuthUserId=null;
 const MANAGER_API_URL=SUPABASE_URL+"/functions/v1/manager-api";
 const ADMIN_API_URL=SUPABASE_URL+"/functions/v1/admin-api";
-const SPONSORED_API_URL=SUPABASE_URL+"/functions/v1/sponsored-ads-api";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(s){let t=$("toast");t.textContent=s;t.style.display="block";clearTimeout(window._toastTimer);window._toastTimer=setTimeout(()=>t.style.display="none",3200)}
 function fillGovs(){["gov","fGov"].forEach(id=>GOVS.forEach(g=>{let o=document.createElement("option");o.value=g;o.textContent=g;$(id).appendChild(o)}))}
@@ -314,69 +287,6 @@ async function loadPublic(){
  }catch(e){console.warn("Public office list unavailable",e)}
  items=(data||[]).map(row=>({...fmt(row),office:officeMap.get(row.office_id)||null}));
  render();
- await loadSponsoredAds();
-}
-async function sponsoredApi(payload){
- const headers={"Content-Type":"application/json","apikey":SUPABASE_ANON_KEY};
- if(payload.action!=="active_ads"){
-  const {data:{session}}=await sb.auth.getSession();
-  if(!session){openAuth();throw Error("سجّل الدخول أو أنشئ حساباً مجانياً قبل إرسال طلب الإعلان الممول.");}
-  headers.Authorization="Bearer "+session.access_token;
- }
- const response=await fetch(SPONSORED_API_URL,{method:"POST",headers,body:JSON.stringify(payload)});
- const result=await response.json().catch(()=>({}));
- if(!response.ok)throw Error(result.error||"تعذر تنفيذ طلب الإعلان الممول.");
- return result;
-}
-function renderSponsoredSlot(id,ads){
- const target=$(id);if(!target)return;
- if(!ads.length){target.innerHTML="";return;}
- target.innerHTML=`<div class="sponsored-grid">${ads.map(ad=>{
-  let media="";
-  if(ad.media_url&&ad.creative_type==="image")media=`<img class="sponsored-media" src="${esc(ad.media_url)}" alt="${esc(ad.title)}" loading="lazy">`;
-  if(ad.media_url&&ad.creative_type==="video")media=`<video class="sponsored-media" src="${esc(ad.media_url)}" controls preload="metadata"></video>`;
-  const content=ad.content_text?`<p>${esc(ad.content_text)}</p>`:"";
-  const targetUrl=ad.target_url&&/^https:\/\//i.test(ad.target_url)?ad.target_url:"";
-  return `<article class="sponsored-card">${media}<div class="sponsored-copy"><span class="sponsored-label">إعلان ممول</span><h3>${esc(ad.title)}</h3>${content}${targetUrl?`<a class="btn sm" href="${esc(targetUrl)}" target="_blank" rel="noopener noreferrer">اعرف المزيد</a>`:""}</div></article>`;
- }).join("")}</div>`;
-}
-async function loadSponsoredAds(){
- try{
-  const result=await sponsoredApi({action:"active_ads"});
-  const ads=Array.isArray(result.ads)?result.ads:[];
-  renderSponsoredSlot("sponsoredTop",ads.filter(a=>a.placement==="home_top"));
-  renderSponsoredSlot("sponsoredMiddle",ads.filter(a=>a.placement==="home_middle"));
-  renderSponsoredSlot("sponsoredBottom",ads.filter(a=>a.placement==="home_bottom"));
- }catch(error){console.warn("Sponsored ads unavailable:",error.message)}
-}
-async function submitSponsoredRequest(event){
- event.preventDefault();
- const button=$("sAdSubmit"),message=$("sAdMessage");button.disabled=true;button.textContent="جارٍ إرسال الطلب…";message.textContent="";
- let uploadedPath=null;
- try{
-  const requestId=crypto.randomUUID(),file=$("sAdFile").files[0]||null,type=$("sAdType").value,needsDesign=$("sAdNeedsDesign").checked;
-  if(file){
-   if(file.size>10*1024*1024)throw Error("حجم الملف يتجاوز 10 ميغابايت.");
-   if(type==="image"&&!file.type.startsWith("image/"))throw Error("اختر ملف صورة لأن نوع الإعلان صورة.");
-   if(type==="video"&&!file.type.startsWith("video/"))throw Error("اختر ملف فيديو لأن نوع الإعلان فيديو.");
-   if(type==="text")throw Error("الإعلان النصي لا يحتاج إلى ملف مرفق.");
-   const upload=await sponsoredApi({action:"create_upload",request_id:requestId,file_name:file.name,content_type:file.type,file_size:file.size});
-   const {error}=await sb.storage.from("sponsored-ads").uploadToSignedUrl(upload.path,upload.token,file,{contentType:file.type,upsert:false});
-   if(error)throw error;uploadedPath=upload.path;
-  }
-  const payload={
-   action:"submit_request",request_id:requestId,advertiser_name:$("sAdName").value,
-   advertiser_email:$("sAdEmail").value,contact_phone:$("sAdPhone").value,whatsapp:$("sAdWhatsapp").value,
-   category:$("sAdCategory").value,creative_type:type,title:$("sAdTitle").value,
-   content_text:$("sAdContent").value,creative_storage_path:uploadedPath,
-   creative_url:$("sAdCreativeUrl").value,target_url:$("sAdTargetUrl").value,
-   requested_placement:$("sAdPlacement").value,requested_duration_days:$("sAdDuration").value,
-   needs_design:needsDesign
-  };
-  const result=await sponsoredApi(payload);
-  $("sponsoredRequestForm").reset();message.textContent=result.message||"تم إرسال الطلب بنجاح.";
- }catch(error){if(uploadedPath){try{await sponsoredApi({action:"cleanup_upload",path:uploadedPath})}catch(cleanupError){console.warn("Sponsored upload cleanup:",cleanupError.message)}}message.textContent=error.message||"تعذر إرسال الطلب."}
- finally{button.disabled=false;button.textContent="إرسال طلب الإعلان"}
 }
 function render(){
  let q=$("q").value.trim().toLowerCase(),gov=$("gov").value,deal=$("deal").value,type=$("type").value,cur=$("currency").value;
@@ -734,8 +644,6 @@ if("serviceWorker" in navigator){
  });
 }
 
-$("sponsoredRequestForm").addEventListener("submit",submitSponsoredRequest);
-$("sAdType").addEventListener("change",()=>{$("sAdFile").disabled=$("sAdType").value==="text";if($("sAdType").value==="text")$("sAdFile").value="";});
 init();
 </script>
 </body>
