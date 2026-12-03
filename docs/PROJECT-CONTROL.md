@@ -288,3 +288,16 @@
 - مقارنة GitHub مع `main`: ahead 89 / behind 0؛ نقطة الأساس المشتركة `8fbac2f09eb69069b8ce02b135e165632a020507`.
 - `main` لم يتغير، ولا يوجد دمج أو نشر إنتاجي.
 - آخر تشغيل Playwright `47223008390` نجح 9/9 على commit `9b38baaa1ca7fcbb481c29685dbb9613244e4bef`؛ التغييرات اللاحقة على docs فقط.
+
+
+## 29) توسيع اختبارات رفض الإجراءات الحساسة — 2026-12-04
+- أضيفت تغطية Playwright لكل الإجراءات الإدارية الحساسة المعروفة في `manager-api` و`admin-api` و`sponsored-ads-api`.
+- التغطية تشمل 24 إجراءً محمياً؛ لكل إجراء اختبار بلا جلسة واختبار Bearer token غير صالح.
+- GitHub Actions run [47224109016](https://github.com/sniber699-create/aqarat-luqta/actions/runs/47224109016) على commit `4e9db9b1046d1adb608989278e748354d0097efa` اكتمل بنجاح: **15 passed (14.1s)**.
+- Artifact `playwright-isolated-smoke-report` ID `15783536079`، صالح حتى 2026-12-10.
+- فحص ما بعد التشغيل في Supabase test أكد ثبات بيانات الأعمال: profiles=5، listings=4، offices=1، office_members=3، office_listing_delete_requests=1، sponsored_ads=0.
+- سجل الزيارات لم يدخل في مقارنة بيانات الأعمال؛ الاختبارات قد تسجل زيارات الصفحة الاعتيادية.
+- لم تُستخدم جلسات حقيقية أو كلمات مرور أو رموز جلسات، ولم تُنشأ حسابات أو ترسل دعوات. لم يحدث أي تعديل SQL/Auth/RLS/grants أو نشر Edge Functions/Cloudflare.
+- بقيت قاعدة الإنتاج و`main` دون تغيير.
+- الخطوة التالية: تجهيز جلسات QA منفصلة وآمنة في test للأدوار admin وoffice manager وemployee، ثم اختبارات الصلاحيات الموجبة والسالبة، وبعدها رحلة الإعلان الممول ورفع الملف التجريبي دون دفع حقيقي.
+- آخر commit في فرع التجميع: `4e9db9b1046d1adb608989278e748354d0097efa`.
