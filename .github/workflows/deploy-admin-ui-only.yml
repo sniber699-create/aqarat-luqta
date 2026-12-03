@@ -1,0 +1,74 @@
+name: Deploy private admin dashboard only
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirmation:
+        description: Type DEPLOY-ADMIN to publish only the private admin dashboard
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aqarat-luqta-admin-only-assets
+  cancel-in-progress: false
+
+jobs:
+  deploy-admin:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate deployment confirmation
+        shell: bash
+        env:
+          CONFIRMATION: ${{ inputs.confirmation }}
+        run: |
+          set -euo pipefail
+          if [ "$CONFIRMATION" != "DEPLOY-ADMIN" ]; then
+            echo "::error::Admin deployment not started. Enter DEPLOY-ADMIN exactly."
+            exit 1
+          fi
+
+      - name: Check out admin source
+        uses: actions/checkout@v4
+
+      - name: Prepare isolated admin assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf .deploy
+          mkdir -p .deploy/admin/icons
+          cp admin/index.html admin/manifest.webmanifest admin/admin-sw.js .deploy/admin/
+          cp -R icons/. .deploy/admin/icons/
+
+          test -s .deploy/admin/index.html
+          test -s .deploy/admin/manifest.webmanifest
+          test -s .deploy/admin/admin-sw.js
+          test -s .deploy/admin/icons/launchericon-192x192.png
+          test -s .deploy/admin/icons/launchericon-512x512.png
+          test -s .deploy/admin/icons/icon-512-maskable.png
+          test -s .deploy/admin/icons/apple-touch-icon.png
+
+      - name: Deploy only the independent admin Worker
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: "325ae4c8695eeb76211a19ee4f385bd1"
+          wranglerVersion: "4"
+          command: deploy --config wrangler.admin.jsonc
+
+      - name: Verify the admin app and PWA assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          ADMIN="https://aqarat-luqta-admin.sniber699.workers.dev"
+          curl --location --fail --silent --show-error --retry 5 --retry-delay 3 "$ADMIN/" -o /tmp/admin.html
+          curl --location --fail --silent --show-error --retry 5 --retry-delay 3 "$ADMIN/manifest.webmanifest" -o /tmp/admin-manifest.json
+          curl --location --fail --silent --show-error --retry 5 --retry-delay 3 "$ADMIN/admin-sw.js" -o /tmp/admin-sw.js
+          curl --location --fail --silent --show-error --retry 5 --retry-delay 3 "$ADMIN/icons/launchericon-192x192.png" -o /tmp/admin-icon-192.png
+
+          grep -q "لوحة الإدارة المستقلة" /tmp/admin.html
+          grep -q '"/admin-sw.js"' /tmp/admin.html
+          grep -q '"display": "standalone"' /tmp/admin-manifest.json
+          grep -q "Intentionally does not cache" /tmp/admin-sw.js
