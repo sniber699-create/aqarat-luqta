@@ -28,11 +28,11 @@ jobs:
         run: |
           set -euo pipefail
           rm -rf .deploy
-          mkdir -p .deploy/public/icons .deploy/admin/admin
+          mkdir -p .deploy/public/icons .deploy/admin
 
           cp index.html office.html office-manager.html manifest.json service-worker.js .deploy/public/
           cp -R icons/. .deploy/public/icons/
-          cp admin/index.html .deploy/admin/admin/index.html
+          cp admin/index.html .deploy/admin/index.html
 
           test -s .deploy/public/index.html
           test -s .deploy/public/office.html
@@ -41,7 +41,7 @@ jobs:
           test -s .deploy/public/service-worker.js
           test -s .deploy/public/icons/launchericon-192x192.png
           test -s .deploy/public/icons/apple-touch-icon.png
-          test -s .deploy/admin/admin/index.html
+          test -s .deploy/admin/index.html
 
       - name: Deploy public website assets
         uses: cloudflare/wrangler-action@v4
@@ -66,7 +66,7 @@ jobs:
           curl --fail --silent --show-error --retry 5 --retry-delay 3 https://aqarat-luqta.sniber699.workers.dev/ -o /tmp/public-home.html
           curl --fail --silent --show-error --retry 5 --retry-delay 3 https://aqarat-luqta.sniber699.workers.dev/office.html -o /tmp/office.html
           curl --fail --silent --show-error --retry 5 --retry-delay 3 https://aqarat-luqta.sniber699.workers.dev/office-manager.html -o /tmp/office-manager.html
-          curl --fail --silent --show-error --retry 5 --retry-delay 3 https://aqarat-luqta-admin.sniber699.workers.dev/admin/ -o /tmp/admin.html
+          curl --fail --silent --show-error --retry 5 --retry-delay 3 https://aqarat-luqta-admin.sniber699.workers.dev/ -o /tmp/admin.html
           grep -q "عقارات لقطة" /tmp/public-home.html
           grep -q "site_settings" /tmp/public-home.html
           grep -q "site_settings" /tmp/office.html
