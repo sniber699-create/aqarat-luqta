@@ -2,10 +2,9 @@
 -- Schema and security only: no test users, listings, offices, or visit rows are copied.
 -- Reviewed from the tested environment; preserve production rows.
 begin;
-
 -- Source migration: reviewed9_office_system
 -- عقارات لقطة | إضافة نظام المكاتب العقارية
-begin;
+
 create extension if not exists pgcrypto;
 create table if not exists public.offices (
  id uuid primary key default gen_random_uuid(),
@@ -608,8 +607,6 @@ revoke all privileges on table public.profiles from authenticated;
 grant select on table public.profiles to authenticated;
 
 -- Source migration: harden_listing_column_write_privileges
-
-begin;
 
 revoke insert, update on table public.listings from authenticated;
 
