@@ -59,7 +59,7 @@ Deno.serve(async (req) => {
       if (!uuidPattern.test(requestId)) return respond({ error: "معرّف طلب الإعلان غير صالح." }, 400);
       if (!allowedMime.has(contentType)) return respond({ error: "نوع الملف غير مدعوم. استخدم صورة JPG أو PNG أو WebP أو فيديو MP4 أو WebM." }, 400);
       if (!Number.isFinite(fileSize) || fileSize <= 0 || fileSize > 10 * 1024 * 1024) return respond({ error: "حجم الملف يجب ألا يتجاوز 10 ميغابايت." }, 400);
-      const safeName = fileName.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 80);
+      const safeName = fileName.replace(/[^a-zA-Z0-9._-]/g, "_").replace(/\\.[^.]*$/, "").slice(0, 70);
       const extension = contentType === "image/jpeg" ? "jpg" : contentType.split("/")[1];
       const path = `requests/${requestId}/${crypto.randomUUID()}-${safeName || "creative"}.${extension}`;
       const { data, error } = await admin.storage.from("sponsored-ads").createSignedUploadUrl(path);
