@@ -94,12 +94,14 @@ table{width:100%;border-collapse:collapse;min-width:680px}th,td{padding:12px 9px
 const SUPABASE_URL="https://lslcprusixcatigmaoza.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_K854-N0CQ_JGe8xdnxhxMw_lSn-9gyI";
 const API_URL=SUPABASE_URL+"/functions/v1/admin-api";
+const SPONSORED_API_URL=SUPABASE_URL+"/functions/v1/sponsored-ads-api";
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 const $=id=>document.getElementById(id);
 let officeCache=[];
 function msg(id,text,error=false){$(id).textContent=text;$(id).classList.remove("hidden","error");if(error)$(id).classList.add("error")}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 async function api(action,extra={}){const {data:{session}}=await sb.auth.getSession();if(!session)throw Error("انتهت جلسة الدخول. سجّل الدخول مجدداً.");const r=await fetch(API_URL,{method:"POST",cache:"no-store",headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token},body:JSON.stringify({action,...extra})});const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||"تعذر تنفيذ الطلب");return j}
+async function sponsoredAdminApi(action,extra={}){const {data:{session}}=await sb.auth.getSession();if(!session)throw Error("انتهت جلسة الدخول. سجّل الدخول مجدداً.");const r=await fetch(SPONSORED_API_URL,{method:"POST",cache:"no-store",headers:{"Content-Type":"application/json","apikey":SUPABASE_ANON_KEY,"Authorization":"Bearer "+session.access_token},body:JSON.stringify({action,...extra})});const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||"تعذر تنفيذ طلب الإعلان الممول");return j}
 async function showApp(){const {data:{session}}=await sb.auth.getSession();if(!session){$("login").classList.remove("hidden");$("app").classList.add("hidden");$("logout").classList.add("hidden");$("who").classList.add("hidden");return}
 try{await api("overview");$("login").classList.add("hidden");$("app").classList.remove("hidden");$("logout").classList.remove("hidden");$("who").textContent=session.user.email;$("who").classList.remove("hidden");await refreshAll()}catch(e){$("app").classList.add("hidden");$("logout").classList.add("hidden");$("who").classList.add("hidden");$("login").classList.remove("hidden");msg("loginMsg",e.message,true)}}
 async function refreshOverview(){
@@ -196,7 +198,7 @@ let sponsoredCache=[];
 const sponsoredStatusLabels={pending_review:"بانتظار المراجعة",approved:"موافق عليه بانتظار الدفع",active:"مفعّل",paused:"موقوف",rejected:"مرفوض",expired:"منتهي"};
 async function loadSponsoredAds(){
  try{
-  const d=await api("list_sponsored_ads");sponsoredCache=d.ads||[];
+  const d=await sponsoredAdminApi("list_admin_ads");sponsoredCache=d.ads||[];
   const now=Date.now();
   const effective=a=>a.status==="active"&&a.ends_at&&new Date(a.ends_at).getTime()<=now?"expired":a.status;
   const pending=sponsoredCache.filter(a=>effective(a)==="pending_review").length;
@@ -231,7 +233,7 @@ async function saveSponsoredAd(){
  const button=$("saveSponsoredEdit");button.disabled=true;button.textContent="جارٍ الحفظ…";
  try{
   const payload={ad_id:$("sponsoredAdId").value,status:$("sponsoredStatus").value,payment_status:$("sponsoredPayment").value,price:$("sponsoredPrice").value,currency:$("sponsoredCurrency").value,duration_days:$("sponsoredDuration").value,placement:$("sponsoredPlacement").value,starts_at:new Date($("sponsoredStart").value).toISOString(),admin_notes:$("sponsoredNotes").value};
-  const d=await api("update_sponsored_ad",payload);msg("sponsoredMsg",d.message||"تم حفظ الحملة.");closeSponsoredEditor();await loadSponsoredAds();
+  const d=await sponsoredAdminApi("update_admin_ad",payload);msg("sponsoredMsg",d.message||"تم حفظ الحملة.");closeSponsoredEditor();await loadSponsoredAds();
  }catch(e){msg("sponsoredMsg",e.message,true)}
  finally{button.disabled=false;button.textContent="حفظ ومراجعة الحملة"}
 }
