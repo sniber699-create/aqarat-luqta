@@ -198,3 +198,11 @@
 - جداول office_listing_private_contacts وsponsored_ads محمية بـ RLS ولا يملك anon/authenticated SELECT أو INSERT؛ service_role فقط.
 - Leaked Password Protection معطل في البيئتين؛ لم نغير الإعداد. لا تغييرات SQL/RLS/Auth أو نشر.
 - أضيفت اختبارات API غير مصادقة في Playwright على commit `ebfa6a7a9e6502b566350da37a173ef477c19ed5`؛ تشغيل GitHub Actions `47222697153` كان لا يزال في مرحلة تثبيت Chromium عند آخر قراءة.
+
+
+## تحديث 2026-12-04 — نجاح اختبارات API غير المصادقة
+- التشغيل `47222697153` على commit `ebfa6a7a9e6502b566350da37a173ef477c19ed5` اكتمل بنجاح: `6 passed (5.5s)`، artifact ID `15780819462` صالح حتى 2026-12-10.
+- الاختبارات الأربعة الجديدة: manager-api بلا جلسة = 401؛ admin-api بلا جلسة = 401؛ sponsored-ads-api/submit_request بلا جلسة = 401؛ sponsored-ads-api/active_ads العامة = 200 ومصفوفة ads.
+- تحقّق DB بعد التشغيل: 5 profiles، 4 listings، مكتب واحد، 3 عضويات، طلب حذف واحد، 0 حملات، 185 site_visits. لا تغيير في بيانات الأعمال.
+- تقرير مراجعة Supabase الأمني: `docs/audits/2026-12-04-supabase-security-review.md`. لم تُغيّر إعدادات Auth أو SQL/RLS أو grants أو الوظائف.
+- التالي: إعداد اختبار مصادق بحسابات أدوار منفصلة في test، ثم اختبارات المكتب والإعلانات الممولة والرفع والاعتماد التجريبي دون دفع حقيقي.
