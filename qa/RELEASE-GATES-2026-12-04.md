@@ -83,3 +83,11 @@ No secrets were created or read by this audit, and the new workflow has **not** 
 - Production was checked read-only after the test deployment: `sponsored-ads-api` remains version 2 and production sponsored-ad rows remain 0. No production migration or deployment occurred.
 
 The authenticated positive-role workflow remains prepared but unexecuted until isolated QA manager, employee, and admin credentials are securely configured. No existing user credentials or sessions were used.
+
+## Additional automated verification
+
+- Added a shared pure validator at `supabase/functions/_shared/sponsored-creative.ts`, used by `sponsored-ads-api` for the Storage metadata returned by Supabase `storage.info(path)` (`contentType` and `size`).
+- Added four Deno unit tests covering supported JPEG/PNG/MP4/WebM files, exact MIME/type matching, zero/negative/non-numeric sizes, and the 10 MiB upper bound.
+- Deno workflow run [47229916327](https://github.com/sniber699-create/aqarat-luqta/actions/runs/47229916327) completed successfully: **4 passed, 0 failed**.
+- Ran a transaction-scoped database behavior check against the test project: a pending image request with `needs_design=true` was accepted; activating an image ad without final creative was rejected by the new CHECK constraint; the table remained at **0 rows** afterward.
+- The Deno unit tests validate the pure metadata policy. A real upload through Supabase Storage and the full authenticated admin activation path remain untested until isolated QA identities and a controlled upload test are available.
