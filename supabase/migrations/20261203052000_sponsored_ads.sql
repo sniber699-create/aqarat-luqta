@@ -30,12 +30,12 @@ create table if not exists public.sponsored_ads (
   updated_at timestamptz not null default now(),
   constraint sponsored_ads_active_requires_payment check (
     status <> 'active' or (
-      payment_status = 'paid' and price > 0 and placement is not null
+      payment_status = 'paid' and price is not null and price > 0 and placement is not null
       and starts_at is not null and ends_at is not null and ends_at > starts_at
     )
   ),
   constraint sponsored_ads_creative_present check (
-    creative_type = 'text' or needs_design = true or creative_storage_path is not null or creative_url is not null
+    (creative_type = 'text' and content_text is not null and char_length(btrim(content_text)) >= 3) or (creative_type <> 'text' and (needs_design = true or creative_storage_path is not null or creative_url is not null))
   )
 );
 
