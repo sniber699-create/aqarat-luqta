@@ -1,0 +1,84 @@
+const fs = require('node:fs');
+const path = require('node:path');
+
+const repoRoot = path.resolve(__dirname, '../..');
+const outputRoot = path.join(__dirname, '.runtime-site');
+const productionUrl = 'https://lslcprusixcatigmaoza.supabase.co';
+const productionKey = 'sb_publishable_K854-N0CQ_JGe8xdnxhxMw_lSn-9gyI';
+const testUrl = process.env.SUPABASE_TEST_URL;
+const testKey = process.env.SUPABASE_TEST_PUBLISHABLE_KEY;
+
+if (testUrl !== 'https://aapduimdllxsqgohmnad.supabase.co') {
+  throw new Error('Refusing to prepare a site unless the exact isolated Supabase test URL is supplied.');
+}
+if (!testKey || !testKey.startsWith('sb_publishable_')) {
+  throw new Error('A Supabase publishable key for the isolated test project is required.');
+}
+
+const excluded = new Set(['.git', '.github', 'docs', 'supabase', 'qa', 'node_modules', '.wrangler']);
+const textExtensions = new Set(['.html', '.js', '.json', '.css', '.webmanifest', '.txt', '.svg']);
+fs.rmSync(outputRoot, { recursive: true, force: true });
+fs.mkdirSync(outputRoot, { recursive: true });
+
+function copyTree(source, destination, isRoot = false) {
+  for (const entry of fs.readdirSync(source, { withFileTypes: true })) {
+    if (isRoot && excluded.has(entry.name)) continue;
+    const from = path.join(source, entry.name);
+    const to = path.join(destination, entry.name);
+    if (entry.isDirectory()) {
+      fs.mkdirSync(to, { recursive: true });
+      copyTree(from, to, false);
+    } else if (entry.isFile()) {
+      fs.copyFileSync(from, to);
+    }
+  }
+}
+copyTree(repoRoot, outputRoot, true);
+
+let urlReplacements = 0;
+let keyReplacements = 0;
+function rewriteTree(directory) {
+  for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+    const file = path.join(directory, entry.name);
+    if (entry.isDirectory()) {
+      rewriteTree(file);
+      continue;
+    }
+    if (!textExtensions.has(path.extname(entry.name).toLowerCase())) continue;
+    let content = fs.readFileSync(file, 'utf8');
+    if (content.includes(productionUrl)) {
+      urlReplacements += content.split(productionUrl).length - 1;
+      content = content.split(productionUrl).join(testUrl);
+    }
+    if (content.includes(productionKey)) {
+      keyReplacements += content.split(productionKey).length - 1;
+      content = content.split(productionKey).join(testKey);
+    }
+    fs.writeFileSync(file, content);
+  }
+}
+rewriteTree(outputRoot);
+
+if (urlReplacements < 1 || keyReplacements < 1) {
+  throw new Error(`Expected production Supabase settings were not found (URL replacements: ${urlReplacements}, key replacements: ${keyReplacements}).`);
+}
+
+function verifyTree(directory) {
+  for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+    const file = path.join(directory, entry.name);
+    if (entry.isDirectory()) {
+      verifyTree(file);
+      continue;
+    }
+    if (!textExtensions.has(path.extname(entry.name).toLowerCase())) continue;
+    const content = fs.readFileSync(file, 'utf8');
+    if (content.includes('lslcprusixcatigmaoza') || content.includes(productionKey)) {
+      throw new Error(`Production Supabase reference remains in isolated test file: ${path.relative(outputRoot, file)}`);
+    }
+    if (content.includes('aapduimdllxsqgohmnad') && !content.includes(testUrl)) {
+      throw new Error(`Unexpected test project reference in: ${path.relative(outputRoot, file)}`);
+    }
+  }
+}
+verifyTree(outputRoot);
+console.log(`Prepared isolated local test site. Replaced ${urlReplacements} Supabase URLs and ${keyReplacements} publishable keys; production references verified absent.`);
