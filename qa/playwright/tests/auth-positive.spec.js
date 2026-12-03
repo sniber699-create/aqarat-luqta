@@ -64,6 +64,20 @@ test.describe('Authenticated QA role boundaries (isolated test project only)', (
     expect(body.office?.id).toBeTruthy();
     expect(Array.isArray(body.members)).toBeTruthy();
     expect(Array.isArray(body.listings)).toBeTruthy();
+
+    // The QA manager and employee must be active members of the same isolated office.
+    const employeeMembership = body.members.find(
+      (member) => String(member.email || '').toLowerCase() === qa.employee.email.trim().toLowerCase(),
+    );
+    expect(employeeMembership, 'QA employee must belong to the manager QA office').toBeTruthy();
+    expect(employeeMembership.member_role).toBe('employee');
+    expect(employeeMembership.status).toBe('active');
+
+    // Office dashboard responses must not expose private WhatsApp/contact fields for listings.
+    for (const listing of body.listings) {
+      expect(Object.hasOwn(listing, 'whatsapp')).toBe(false);
+      expect(Object.hasOwn(listing, 'contact_phone')).toBe(false);
+    }
   });
 
   test('employee cannot access the manager dashboard', async ({ request }) => {
