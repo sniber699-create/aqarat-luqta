@@ -112,3 +112,30 @@ commit الجديد: `0039a3e4aa4c95f35f7fd38fd51ddabaea98c06a`
 
 ## 9) حدود التنفيذ
 لم يحدث أي نشر Cloudflare، أو تعديل Supabase الإنتاجي، أو SQL تغييري، أو حذف بيانات، أو تعديل main.
+
+## 10) جرد فروقات وظائف الاختبار بعد حفظ اللقطات
+تم حفظ المصدر المنشور من مشروع الاختبار خارج مجلدات النشر المعتادة:
+- `supabase/snapshots/test-2026-12-04/README.md`
+- `supabase/snapshots/test-2026-12-04/admin-api/index.ts`
+- `supabase/snapshots/test-2026-12-04/manager-api/index.ts`
+- `supabase/snapshots/test-2026-12-04/sponsored-ads-api/index.ts`
+
+لم يعثر فحص الأنماط على JWT أو مفتاح خاص أو مفاتيح API ثابتة داخل هذه اللقطات؛ بقيت أسماء متغيرات البيئة فقط. اللقطات أرشيف للمقارنة وليست ملفات نشر.
+
+### ميزات موجودة في الاختبار وغير موجودة في وظائف الإنتاج
+| المجال | إجراءات الاختبار الإضافية | الاعتماديات |
+|---|---|---|
+| إدارة المستخدمين | `suspend_user`, `restore_user` | بيانات moderation داخل app_metadata وتدفق استعادة/إيقاف |
+| دعوات المكاتب | `cancel_manager_invite` | تحديث حالة عضوية دعوة مدير المكتب |
+| العقارات المغلقة | `list_sold_listings`, `list_rented_listings`, `delete_sold_listing`, `delete_rented_listing` | أعمدة sold/rented ودالة حذف آمنة |
+| مدير المكتب/الموظف | `mark_listing_sold`, `mark_listing_rented` | أعمدة sold_at/sold_by/rented_at/rented_by وتدفق مراجعة |
+| الإعلانات الممولة | `delete_admin_ad` | تحقق مدير المنصة وتنظيف Storage |
+
+### إثبات فجوة المخطط
+- مشروع الاختبار يحتوي أعمدة `sold_at`, `sold_by`, `rented_at`, `rented_by` على `listings).
+- الإنتاج لا يحتوي أياً من هذه الأعمدة.
+- دالة `admin_delete_sold_listing_safe(uuid)` موجودة في الاختبار فقط، وACL الخاص بها محصور بـ `service_role`، وتسمح بحذف إعلان فقط إذا كان معلماً كمباع أو مؤجر، مع فصل سجلات الزيارات وطلبات الحذف عن الإعلان قبل الحذف.
+- توجد migrations اختبارية باسم `add_listing_sold_tracking`, `safe_delete_sold_listing_preserve_history`, `add_rental_completion_tracking`، ولا توجد ضمن migrations الإنتاج الست.
+- لذلك لا يجوز نقل أزرار «تم البيع/تم التأجير» أو شاشات العقارات المغلقة أو الحذف الآمن إلى الإنتاج قبل مراجعة migrations والواجهة وRLS والتخزين وإعادة اختبار دورة الحياة كاملة.
+
+**قرار تقني:** نحافظ على هذه الميزات من خلال لقطات المصدر، ونراجعها كحزمة مترابطة لاحقاً؛ لا نقتبس إجراءات API منفردة ولا نطبق migrations الاختبارية تلقائياً.
