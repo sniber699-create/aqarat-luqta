@@ -122,6 +122,8 @@ test.describe('Supabase test Edge Function invalid-token checks', () => {
 // before it can reach any database or Storage operation.
 const protectedActions = {
   'manager-api': [
+    'accept_invite',
+    'get_dashboard',
     'invite_employee',
     'set_member_status',
     'update_listing',
@@ -134,10 +136,16 @@ const protectedActions = {
     'update_office',
   ],
   'admin-api': [
+    'get_maintenance',
     'set_maintenance',
+    'overview',
+    'list_users',
+    'resend_confirmation',
     'confirm_user',
     'delete_listing',
     'set_listing_status',
+    'list_listings',
+    'list_offices',
     'create_office',
     'update_office',
     'set_office_status',
