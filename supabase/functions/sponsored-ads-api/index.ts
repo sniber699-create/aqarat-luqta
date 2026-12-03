@@ -51,7 +51,7 @@ Deno.serve(async (req) => {
       return respond({ ads });
     }
 
-    if (action === "list_admin_ads" || action === "update_admin_ad" || action === "admin_create_upload") {
+    if (action === "list_admin_ads" || action === "update_admin_ad" || action === "admin_create_upload" || action === "admin_cleanup_upload") {
       const authHeader = req.headers.get("Authorization") || "";
       if (!authHeader.startsWith("Bearer ")) return respond({ error: "يلزم تسجيل الدخول." }, 401);
       const caller = createClient(url, anon, { global: { headers: { Authorization: authHeader } }, auth: { persistSession: false, autoRefreshToken: false } });
@@ -59,6 +59,18 @@ Deno.serve(async (req) => {
       if (authError || !authData.user) return respond({ error: "جلسة الدخول غير صالحة." }, 401);
       const { data: profile, error: profileError } = await admin.from("profiles").select("role").eq("id", authData.user.id).maybeSingle();
       if (profileError || profile?.role !== "admin") return respond({ error: "هذه الإدارة مخصصة لمدير المنصة فقط." }, 403);
+
+      if (action === "admin_cleanup_upload") {
+        const adId = String(body.ad_id || "").trim();
+        const path = String(body.path || "");
+        if (!uuidPattern.test(adId) || !path.startsWith(`approved/${adId}/`) || path.includes("..")) return respond({ error: "مسار المادة المصممة غير صالح." }, 400);
+        const { data: used, error: usedError } = await admin.from("sponsored_ads").select("id").eq("creative_storage_path", path).maybeSingle();
+        if (usedError) throw usedError;
+        if (used) return respond({ error: "المادة مرتبطة بإعلان ولا يمكن حذفها." }, 409);
+        const { error } = await admin.storage.from("sponsored-ads").remove([path]);
+        if (error) throw error;
+        return respond({ ok: true });
+      }
 
       if (action === "admin_create_upload") {
         const adId = String(body.ad_id || "").trim();
