@@ -17,9 +17,19 @@ concurrency:
 
 jobs:
   deploy:
-    if: ${{ inputs.confirmation == 'DEPLOY' }}
     runs-on: ubuntu-latest
     steps:
+      - name: Validate deployment confirmation
+        shell: bash
+        env:
+          CONFIRMATION: ${{ inputs.confirmation }}
+        run: |
+          set -euo pipefail
+          if [ "$CONFIRMATION" != "DEPLOY" ]; then
+            echo "::error::Deployment not started. Enter DEPLOY exactly in the confirmation field."
+            exit 1
+          fi
+
       - name: Check out production source
         uses: actions/checkout@v4
 
