@@ -102,3 +102,15 @@ The authenticated positive-role workflow remains prepared but unexecuted until i
 - Deno metadata tests: [47230258480](https://github.com/sniber699-create/aqarat-luqta/actions/runs/47230258480), **4 passed, 0 failed**.
 - Browser smoke run [47230163707](https://github.com/sniber699-create/aqarat-luqta/actions/runs/47230163707) also completed successfully on the consolidated branch.
 - Final read-only environment separation check: test project has the new activation constraint and 0 sponsored-ad rows; production remains on function v2, has no new activation constraint, and has 0 sponsored-ad rows. No production migration or deployment was performed.
+
+
+## 2026-12-04 follow-up: environment redirect isolation and expanded role probes
+
+- A branch-to-test deployment comparison found that the checked-in manager-api and admin-api sources still selected the production confirmation URL, while the deployed test functions used the test preview URL. This was a source/deployment drift risk; no production change had occurred.
+- Replaced the fixed production URL in both development-branch functions with a shared resolver at supabase/functions/shared/site-url.ts. It maps only the exact test Supabase project host to the test Pages preview and the exact production Supabase project host to the production Worker; unknown hosts, malformed URLs, non-HTTPS values, and URL-injection attempts fail closed. The request Origin is never trusted for this decision.
+- Added four Deno unit tests for the resolver. Deno workflow [47231362178](https://github.com/sniber699-create/aqarat-luqta/actions/runs/47231362178) completed successfully: **8 passed, 0 failed**, and deno check passed for both manager-api and admin-api after correcting a TypeScript relation-shape issue in the employee delete-request path.
+- Re-ran the isolated API boundary suite after the manager/admin source changes. Run [47231461261](https://github.com/sniber699-create/aqarat-luqta/actions/runs/47231461261) completed successfully: **65 passed**.
+- Expanded qa/playwright/tests/auth-positive.spec.js with non-writing sponsored-ad authorization probes: manager/employee denial of admin upload, admin role acceptance up to a missing-ad lookup (404), and authenticated employee request validation (400 before insert). The suite now also refuses to treat duplicated role email addresses as three independent QA identities.
+- The authenticated positive suite remains **not executed** because separate QA identity secrets are not configured. No users were created, no emails sent, no files uploaded, and no existing sessions or passwords used.
+- Browser smoke run [47231461238](https://github.com/sniber699-create/aqarat-luqta/actions/runs/47231461238) was still running when this report update was prepared; its result must be checked before treating this round's browser smoke as complete.
+- All changes above are on integration/consolidated-platform only. No Supabase Edge Function was deployed in this follow-up, no SQL/RLS/grants were changed, and Cloudflare production remains untouched.
