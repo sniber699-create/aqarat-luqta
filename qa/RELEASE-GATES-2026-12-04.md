@@ -59,3 +59,16 @@ Prepare a disposable isolated QA authentication environment (preferably local Su
 ## Environment boundary
 
 This report is documentation only. It does not apply migrations, alter RLS/grants, create users, upload files, deploy Edge Functions, or change Cloudflare production.
+
+## New authenticated QA harness (prepared, not yet executed)
+
+Three repository changes were added on the consolidated development branch:
+
+- `qa/playwright/tests/auth-positive.spec.js`: opt-in, API-only tests for manager dashboard access, employee denial of the manager dashboard, manager/employee denial of platform-admin overview, and admin overview access.
+- `qa/playwright/package.json`: `npm run test:auth` script.
+- `.github/workflows/playwright-auth-positive.yml`: manual-only workflow. It runs only when all six isolated QA credential secrets are present; otherwise it reports a skip. It does not create users, send invitations, or modify database records.
+
+Required GitHub Actions secrets (must belong only to isolated QA identities in the test project):
+`QA_MANAGER_EMAIL`, `QA_MANAGER_PASSWORD`, `QA_EMPLOYEE_EMAIL`, `QA_EMPLOYEE_PASSWORD`, `QA_ADMIN_EMAIL`, `QA_ADMIN_PASSWORD`.
+
+No secrets were created or read by this audit, and the new workflow has **not** been run. Do not add real-user credentials or service-role keys. The test source refuses to run unless the Supabase URL exactly matches the dedicated test project and a publishable key is present.
