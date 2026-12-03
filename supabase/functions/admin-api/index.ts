@@ -17,7 +17,20 @@ Deno.serve(async (req) => {
     const {data:authData,error:authError}=await caller.auth.getUser();
     if(authError||!authData.user) return respond({error:"جلسة الدخول غير صالحة."},401);
     const admin=createClient(url,service,{auth:{persistSession:false,autoRefreshToken:false}});
-    const productionSiteUrl=():string=>"https://aqarat-luqta.sniber699.workers.dev/";
+    const safeSiteUrl=():string|null=>{
+      try{
+        const projectHost=new URL(url).hostname.toLowerCase();
+        const destination=projectHost==="aapduimdllxsqgohmnad.supabase.co"
+          ?"https://aqarat-luqta-test-ui.pages.dev/"
+          :projectHost==="lslcprusixcatigmaoza.supabase.co"
+            ?"https://aqarat-luqta.sniber699.workers.dev/"
+            :null;
+        if(!destination)return null;
+        const parsed=new URL(destination);
+        if(parsed.protocol!=="https:"||parsed.username||parsed.password||parsed.port||parsed.pathname!=="/"||parsed.search||parsed.hash)return null;
+        return parsed.origin+"/";
+      }catch{return null;}
+    };
     const {data:profile,error:profileError}=await admin.from("profiles").select("role").eq("id",authData.user.id).maybeSingle();
     if(profileError||profile?.role!=="admin") return respond({error:"غير مصرح: هذه الوظيفة لمدير المنصة فقط."},403);
     const body=await req.json().catch(()=>({})), action=String(body.action||"");
@@ -101,7 +114,7 @@ Deno.serve(async (req) => {
       }
       case "resend_confirmation":{
         const email=String(body.email||"").trim().toLowerCase();if(!email)return respond({error:"البريد الإلكتروني مطلوب."},400);
-        const redirectTo=productionSiteUrl();if(!redirectTo)return respond({error:"إعداد تعذر تحديد رابط تأكيد الإنتاج؛ تم إيقاف إرسال التأكيد."},503);
+        const redirectTo=safeSiteUrl();if(!redirectTo)return respond({error:"تعذر تحديد رابط التأكيد الآمن لهذه البيئة؛ تم إيقاف إرسال التأكيد."},503);
         const {error}=await admin.auth.resend({type:"signup",email,options:{emailRedirectTo:redirectTo}});if(error)throw error;return respond({ok:true});
       }
       case "confirm_user":{
@@ -167,9 +180,9 @@ Deno.serve(async (req) => {
         let createdAuthUser=false,inviteSent=false;
         let redirectTo:string|null=null;
         if(!managerUser||!managerUser.email_confirmed_at){
-          const safeProductionSiteUrl=productionSiteUrl();
-          if(!safeProductionSiteUrl){await admin.from("offices").delete().eq("id",office.id);return respond({error:"تعذر تحديد رابط المنصة الأساسية لإرسال الدعوة؛ تم إيقاف إرسال الدعوة."},503);}
-          redirectTo=safeProductionSiteUrl;
+          const redirectTarget=safeSiteUrl();
+          if(!redirectTarget){await admin.from("offices").delete().eq("id",office.id);return respond({error:"تعذر تحديد رابط التأكيد الآمن لهذه البيئة؛ تم إيقاف إرسال الدعوة."},503);}
+          redirectTo=redirectTarget;
         }
         try{
           if(!managerUser){
