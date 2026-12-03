@@ -1,0 +1,46 @@
+name: Playwright read-only smoke tests
+
+on:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: 'Isolated test preview URL (never use the production site)'
+        required: true
+        default: 'https://aqarat-luqta-test-ui.pages.dev'
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  browser-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: qa/playwright/package.json
+      - name: Install test dependencies
+        working-directory: qa/playwright
+        run: npm install --no-audit --no-fund
+      - name: Install Chromium
+        working-directory: qa/playwright
+        run: npx playwright install --with-deps chromium
+      - name: Run read-only smoke tests
+        working-directory: qa/playwright
+        env:
+          CI: 'true'
+          BASE_URL: ${{ inputs.base_url }}
+        run: npm test
+      - name: Upload browser report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-readonly-smoke-report
+          path: qa/playwright/playwright-report/
+          retention-days: 7
