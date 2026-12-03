@@ -25,6 +25,28 @@ Deno.serve(async (req) => {
     const action = String(body.action || "");
     const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
 
+    // Inspect the stored object itself; client-declared MIME type and size are not trusted.
+    const inspectCreative = async (path: string, creativeType: string) => {
+      const { data, error } = await admin.storage.from("sponsored-ads").info(path);
+      if (error || !data) {
+        return { valid: false, message: "تعذر التحقق من ملف المادة الإعلانية المخزّن." };
+      }
+      const contentType = String(data.contentType || "").toLowerCase();
+      const size = Number(data.size || 0);
+      const typeMatches = creativeType === "image"
+        ? contentType.startsWith("image/")
+        : creativeType === "video" ? contentType.startsWith("video/") : false;
+      const valid = allowedMime.has(contentType)
+        && typeMatches
+        && Number.isFinite(size)
+        && size > 0
+        && size <= 10 * 1024 * 1024;
+      return {
+        valid,
+        message: "نوع الملف الفعلي أو حجمه لا يطابق شروط الإعلان الممول.",
+      };
+    };
+
     if (action === "active_ads") {
       const now = new Date().toISOString();
       const { data, error } = await admin.from("sponsored_ads")
@@ -122,7 +144,7 @@ Deno.serve(async (req) => {
       if (rawPrice !== null && (!Number.isFinite(rawPrice) || rawPrice < 0)) return respond({ error: "السعر غير صالح." }, 400);
       if (duration !== null && (!Number.isInteger(duration) || duration < 1 || duration > 365)) return respond({ error: "المدة يجب أن تكون بين يوم و365 يوماً." }, 400);
       if (placement && !["home_top","home_middle","home_bottom"].includes(placement)) return respond({ error: "مكان الظهور غير صالح." }, 400);
-      const { data: existing, error: lookupError } = await admin.from("sponsored_ads").select("id,creative_type").eq("id", id).maybeSingle();
+      const { data: existing, error: lookupError } = await admin.from("sponsored_ads").select("id,creative_type,content_text,creative_storage_path,creative_url").eq("id", id).maybeSingle();
       if (lookupError) throw lookupError;
       if (!existing) return respond({ error: "الإعلان الممول غير موجود." }, 404);
       const patch: Record<string, unknown> = {
@@ -161,6 +183,29 @@ Deno.serve(async (req) => {
         patch.creative_url = creativeUrl;
         patch.creative_storage_path = null;
       }
+      if (status === "active") {
+        const finalPath = Object.prototype.hasOwnProperty.call(patch, "creative_storage_path")
+          ? patch.creative_storage_path as string | null
+          : existing.creative_storage_path;
+        const finalUrl = Object.prototype.hasOwnProperty.call(patch, "creative_url")
+          ? patch.creative_url as string | null
+          : existing.creative_url;
+
+        if (existing.creative_type === "text") {
+          if (String(existing.content_text || "").trim().length < 3) {
+            return respond({ error: "لا يمكن تفعيل الإعلان النصي قبل وجود نص نهائي." }, 409);
+          }
+        } else {
+          if (!finalPath && !finalUrl) {
+            return respond({ error: "لا يمكن تفعيل الإعلان قبل إرفاق المادة الإعلانية النهائية." }, 409);
+          }
+          if (finalPath) {
+            const inspected = await inspectCreative(String(finalPath), existing.creative_type);
+            if (!inspected.valid) return respond({ error: inspected.message }, 400);
+          }
+        }
+      }
+
       const { data: updated, error: updateError } = await admin.from("sponsored_ads").update(patch).eq("id", id).select("*").single();
       if (updateError) throw updateError;
       return respond({ ok: true, ad: updated, message: status === "active" ? "تم تفعيل الإعلان الممول." : status === "rejected" ? "تم رفض طلب الإعلان." : "تم حفظ بيانات الإعلان الممول." });
@@ -256,11 +301,8 @@ Deno.serve(async (req) => {
 
       if (creativePath) {
         if (!creativePath.startsWith(`requests/${userId}/${requestId}/`) || creativePath.includes("..")) return respond({ error: "مسار ملف الإعلان غير صالح." }, 400);
-        const folder = `requests/${userId}/${requestId}`;
-        const { data: files, error: listError } = await admin.storage.from("sponsored-ads").list(folder);
-        if (listError) throw listError;
-        const leaf = creativePath.split("/").pop();
-        if (!(files || []).some(file => file.name === leaf)) return respond({ error: "لم يتم العثور على الملف المرفق. أعد رفعه ثم أرسل الطلب." }, 400);
+        const inspected = await inspectCreative(creativePath, creativeType);
+        if (!inspected.valid) return respond({ error: inspected.message }, 400);
       }
 
       const { data, error } = await admin.from("sponsored_ads").insert({
