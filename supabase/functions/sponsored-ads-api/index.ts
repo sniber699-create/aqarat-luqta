@@ -27,8 +27,6 @@ Deno.serve(async (req) => {
 
     if (action === "active_ads") {
       const now = new Date().toISOString();
-      await admin.from("sponsored_ads").update({ status: "expired", updated_at: now })
-        .eq("status", "active").lte("ends_at", now);
       const { data, error } = await admin.from("sponsored_ads")
         .select("id,category,creative_type,title,content_text,creative_storage_path,creative_url,target_url,placement,starts_at,ends_at")
         .eq("status", "active").lte("starts_at", now).gt("ends_at", now)
