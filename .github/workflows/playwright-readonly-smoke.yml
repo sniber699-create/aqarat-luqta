@@ -1,4 +1,4 @@
-name: Playwright read-only smoke tests
+name: Playwright isolated Supabase smoke tests
 
 on:
   push:
@@ -8,12 +8,6 @@ on:
       - 'qa/playwright/**'
       - '.github/workflows/playwright-readonly-smoke.yml'
   workflow_dispatch:
-    inputs:
-      base_url:
-        description: 'Only the isolated QA preview hostname is allowed'
-        required: true
-        default: 'https://aqarat-luqta-test-ui.pages.dev'
-        type: string
 
 permissions:
   contents: read
@@ -21,9 +15,10 @@ permissions:
 jobs:
   browser-smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     env:
-      BASE_URL: ${{ inputs.base_url || 'https://aqarat-luqta-test-ui.pages.dev' }}
+      SUPABASE_TEST_URL: https://aapduimdllxsqgohmnad.supabase.co
+      SUPABASE_TEST_PUBLISHABLE_KEY: sb_publishable_zzKEGJKAyRRM4UJ--IZ-BQ_ecWHgjTh
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -34,13 +29,13 @@ jobs:
       - name: Install test dependencies
         working-directory: qa/playwright
         run: npm install --no-audit --no-fund
+      - name: Prepare isolated test site
+        working-directory: qa/playwright
+        run: node prepare-test-site.js
       - name: Install Chromium
         working-directory: qa/playwright
         run: npx playwright install --with-deps chromium
-      - name: Enforce isolated QA target
-        run: |
-          node -e "const u = new URL(process.env.BASE_URL); if (u.protocol !== 'https:' || u.hostname !== 'aqarat-luqta-test-ui.pages.dev' || u.username || u.password) { console.error('Only the approved isolated QA preview is allowed.'); process.exit(1); }"
-      - name: Run read-only smoke tests
+      - name: Run isolated browser smoke tests
         working-directory: qa/playwright
         env:
           CI: 'true'
@@ -49,6 +44,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-readonly-smoke-report
+          name: playwright-isolated-smoke-report
           path: qa/playwright/playwright-report/
           retention-days: 7
