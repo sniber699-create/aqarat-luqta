@@ -1,0 +1,61 @@
+# Release gate audit — 2026-12-04
+
+Scope: read-only review of the consolidated development branch and the Supabase **test** project. No production resources were changed.
+
+## Verified current state
+
+- Supabase test Edge Function `sponsored-ads-api` is version 9.
+- `public.sponsored_ads` has RLS enabled and no direct table policies; direct table privileges are restricted to `service_role`. Application access is routed through the Edge Function.
+- The test database currently has 0 sponsored-ad rows and 0 objects in the `sponsored-ads` bucket.
+- The existing Playwright API suite covers missing and invalid bearer sessions for all 32 protected actions. The latest recorded API-only run passed 7 tests; this audit did not start a new run.
+- No positive authenticated manager/employee/admin workflow was exercised in this audit.
+
+## Sponsored ads release gates
+
+### 1. Block activation until final creative exists — release blocker
+
+The migration's `sponsored_ads_creative_present` constraint permits an image/video request with `needs_design = true` and no uploaded file or creative URL. That is appropriate for a pending request, but the same condition currently remains valid when status becomes `active`.
+
+The `update_admin_ad` handler checks payment, positive price, duration, placement, and dates before activation, but it does not require final creative material for image/video ads. Before release, enforce all of the following at activation time:
+
+- text creative: non-empty final `content_text`;
+- image/video creative: a final `creative_storage_path` or HTTPS `creative_url`;
+- never treat `needs_design` by itself as publishable creative.
+
+Enforce this in both the Edge Function and a database constraint/trigger so a direct database write cannot bypass the rule. Pending requests may continue to have `needs_design = true` without final creative.
+
+### 2. Verify uploaded media metadata before accepting or activating
+
+The current upload path validates client-declared MIME type and size, and the private bucket applies an overall 10 MiB limit and a general MIME allowlist. However, `submit_request` and the admin update path check that the object name exists in the expected folder; they do not compare stored object MIME/size metadata against the ad's `creative_type`.
+
+Before release, verify server-side storage metadata:
+- image creative must resolve to JPEG, PNG, or WebP;
+- video creative must resolve to MP4 or WebM;
+- stored object size must be positive and no more than 10 MiB.
+
+Do not rely only on browser-supplied `file.type` or `file.size`.
+
+### 3. Exercise the full sponsored-ad lifecycle
+
+Still unverified because the test project has no sponsored-ad QA rows and no isolated authenticated admin session:
+1. authenticated user submits text, image, and video requests;
+2. upload succeeds and a failed submission cleans up its orphaned upload;
+3. another user's path is rejected;
+4. admin reviews, sets price/placement/duration, and confirms payment;
+5. activation is rejected without final creative and succeeds with valid final creative;
+6. public `active_ads` returns only active, in-window ads and usable media URLs;
+7. pause/expiry stops public display.
+
+## Authentication and office-system release gates
+
+- Positive-session tests for office manager, employee, and platform admin are still required. Do not use existing real-user sessions or credentials. Use isolated QA identities and secrets supplied only through a secure runtime/CI secret store.
+- Verify office isolation, manager-vs-employee permissions, employee delete-request workflow, reassignment before member removal, and public office branding using those isolated identities.
+- Existing negative tests prove that missing and invalid sessions are rejected; they do not prove the authorization matrix for valid users.
+
+## Safe next step
+
+Prepare a disposable isolated QA authentication environment (preferably local Supabase + Mailpit, or a dedicated disposable test project) with independently managed QA identities. Do not disable email confirmation on the shared test project, do not reuse existing sessions, and do not place service-role keys or passwords in the repository or artifacts.
+
+## Environment boundary
+
+This report is documentation only. It does not apply migrations, alter RLS/grants, create users, upload files, deploy Edge Functions, or change Cloudflare production.
