@@ -34,11 +34,21 @@
 3. عدم ظهور أخطاء JavaScript غير معالجة في الصفحتين.
 4. عدم اتصال المتصفح بمشروع Supabase الإنتاجي.
 
+## اختبار حماية Edge Functions — تشغيل إضافي
+- GitHub Actions run: [47222697153](https://github.com/sniber699-create/aqarat-luqta/actions/runs/47222697153).
+- Commit: `ebfa6a7a9e6502b566350da37a173ef477c19ed5`.
+- النتيجة النهائية: **success — 6 passed (5.5s)**.
+- manager-api رفض طلب لوحة المدير بلا جلسة بـ 401.
+- admin-api رفض طلب overview بلا جلسة مدير منصة بـ 401.
+- sponsored-ads-api رفض submit_request بلا جلسة بـ 401.
+- sponsored-ads-api قبل قراءة active_ads العامة وأعاد 200 مع مصفوفة ads.
+- Artifact: `playwright-isolated-smoke-report`, ID `15780819462`, صالح حتى 2026-12-10.
+
 ## حدود الاختبار
 - لم نسجل الدخول بحساب موظف أو مدير.
 - لم نرسل طلب إعلان ممول، ولم نرفع ملفاً، ولم ننفذ أي إجراء إداري.
 - قد تسجل الصفحة زياراتها الاعتيادية في جدول الزيارات بمشروع الاختبار؛ لم نغيّر الإعلانات أو العضويات أو طلب الحذف أو الحملات.
-- قراءة ما بعد الاختبار أكدت: profiles=5، listings=4، offices=1، office_members=3، delete_requests=1، sponsored_ads=0. ارتفع عداد site_visits إلى 184 مع زيارات الاختبارات والمعاينات؛ لم تتغير سجلات الأعمال المذكورة.
+- قراءة ما بعد الاختبار أكدت: profiles=5، listings=4، offices=1، office_members=3، delete_requests=1، sponsored_ads=0. بعد تشغيل API الإضافي بقيت هذه الأعداد كما هي، وبلغ site_visits=185 مع زيارات الاختبارات والمعاينات؛ لم تتغير سجلات الأعمال المذكورة.
 - لم تتغير قاعدة الإنتاج أو Workers الإنتاج أو `main`.
 
 ## الخطوة التالية
