@@ -88,3 +88,31 @@ test.describe('Supabase test Edge Function access controls', () => {
     expect(Array.isArray(body.ads)).toBe(true);
   });
 });
+
+test.describe('Supabase test Edge Function invalid-token checks', () => {
+  const invalidSession = { Authorization: 'Bearer invalid.qa.token' };
+
+  test('manager API rejects an invalid bearer token', async ({ request }) => {
+    const response = await request.post(testFunctionUrl('manager-api'), {
+      headers: { ...testApiHeaders(), ...invalidSession },
+      data: { action: 'get_dashboard' },
+    });
+    expect(response.status()).toBe(401);
+  });
+
+  test('admin API rejects an invalid bearer token', async ({ request }) => {
+    const response = await request.post(testFunctionUrl('admin-api'), {
+      headers: { ...testApiHeaders(), ...invalidSession },
+      data: { action: 'overview' },
+    });
+    expect(response.status()).toBe(401);
+  });
+
+  test('sponsored request API rejects an invalid bearer token', async ({ request }) => {
+    const response = await request.post(testFunctionUrl('sponsored-ads-api'), {
+      headers: { ...testApiHeaders(), ...invalidSession },
+      data: { action: 'submit_request' },
+    });
+    expect(response.status()).toBe(401);
+  });
+});
