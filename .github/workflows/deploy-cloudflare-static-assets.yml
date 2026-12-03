@@ -73,10 +73,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          curl --fail --silent --show-error --retry 5 --retry-delay 3 https://aqarat-luqta.sniber699.workers.dev/ -o /tmp/public-home.html
-          curl --fail --silent --show-error --retry 5 --retry-delay 3 https://aqarat-luqta.sniber699.workers.dev/office.html -o /tmp/office.html
-          curl --fail --silent --show-error --retry 5 --retry-delay 3 https://aqarat-luqta.sniber699.workers.dev/office-manager.html -o /tmp/office-manager.html
-          curl --fail --silent --show-error --retry 5 --retry-delay 3 https://aqarat-luqta-admin.sniber699.workers.dev/ -o /tmp/admin.html
+          # Follow redirects because the office routes may normalize their .html URLs.
+          curl --location --fail --silent --show-error --retry 5 --retry-delay 3 https://aqarat-luqta.sniber699.workers.dev/ -o /tmp/public-home.html
+          curl --location --fail --silent --show-error --retry 5 --retry-delay 3 https://aqarat-luqta.sniber699.workers.dev/office.html -o /tmp/office.html
+          curl --location --fail --silent --show-error --retry 5 --retry-delay 3 https://aqarat-luqta.sniber699.workers.dev/office-manager.html -o /tmp/office-manager.html
+          curl --location --fail --silent --show-error --retry 5 --retry-delay 3 https://aqarat-luqta-admin.sniber699.workers.dev/ -o /tmp/admin.html
           # Verify each published HTML page by its stable brand marker.
           # Avoid checking internal JavaScript implementation strings that may not be
           # present in the rendered/served HTML response.
