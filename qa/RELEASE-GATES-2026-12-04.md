@@ -114,3 +114,13 @@ The authenticated positive-role workflow remains prepared but unexecuted until i
 - The authenticated positive suite remains **not executed** because separate QA identity secrets are not configured. No users were created, no emails sent, no files uploaded, and no existing sessions or passwords used.
 - Browser smoke run [47231461238](https://github.com/sniber699-create/aqarat-luqta/actions/runs/47231461238) subsequently completed successfully: **74 passed**.
 - All changes above are on integration/consolidated-platform only. No Supabase Edge Function was deployed in this follow-up, no SQL/RLS/grants were changed, and Cloudflare production remains untouched.
+
+
+## 2026-12-04 follow-up: stronger positive-role fixture assertions
+
+- Extended the authenticated manager dashboard test to require the isolated QA employee to appear as an active employee in the same manager office. This prevents a false-positive role test where manager and employee accounts exist but are not linked to the same office.
+- Added assertions that manager dashboard listing payloads do not expose private `whatsapp` or `contact_phone` fields.
+- The changed browser suite was parsed and exercised by the isolated browser workflow [47232200066](https://github.com/sniber699-create/aqarat-luqta/actions/runs/47232200066): **74 passed**. The isolated API workflow [47232200073](https://github.com/sniber699-create/aqarat-luqta/actions/runs/47232200073) also completed: **65 passed**.
+- The authenticated role suite remains intentionally skipped until the three separate QA accounts and their credentials are configured; these passing runs do not claim that positive authenticated tests ran.
+- Local Supabase + Mailpit is not currently reproducible from this repository: it has no `supabase/config.toml`, no seed file, and the checked-in migrations depend on a pre-existing base schema (the test-only base schema setup is not included). Starting a local stack from these files alone would therefore not create a faithful app database. No local or hosted database was modified to work around this.
+- Current safe path: keep the isolated test project unchanged, and only enable positive authenticated tests once dedicated QA identities can be provisioned in a disposable environment without using existing accounts or sending real invitations. A new Supabase branch/project may have usage charges, so do not create one without checking and agreeing to its cost first.
