@@ -28,6 +28,27 @@
 const SUPABASE_URL="https://lslcprusixcatigmaoza.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_K854-N0CQ_JGe8xdnxhxMw_lSn-9gyI";
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+async function checkMaintenanceMode(){
+ try{
+  const {data,error}=await sb.from("site_settings").select("maintenance_enabled,maintenance_message").eq("id",true).maybeSingle();
+  if(error)throw error;
+  if(!data?.maintenance_enabled)return false;
+  const message=String(data.maintenance_message||"تم إيقاف المنصة حتى إشعار آخر");
+  document.body.innerHTML="";
+  document.body.style.cssText="margin:0;min-height:100vh;background:#f3f7f5;font-family:Tahoma,Arial,sans-serif;display:grid;place-items:center;padding:22px;box-sizing:border-box";
+  const style=document.createElement("style");
+  style.textContent="*{box-sizing:border-box}.maintenance-card{width:min(620px,100%);background:#fff;border:1px solid #dce8e2;border-radius:22px;padding:38px 28px;text-align:center;box-shadow:0 16px 48px #163c2a12}.maintenance-mark{width:64px;height:64px;margin:0 auto 18px;border-radius:18px;background:#e8f3ee;color:#0b5c4b;display:grid;place-items:center;font-size:30px}.maintenance-card h1{color:#174c3e;font-size:25px;margin:0 0 14px}.maintenance-card p{color:#52665e;font-size:16px;line-height:2;white-space:pre-wrap;margin:0}.maintenance-brand{margin-top:24px;color:#0b5c4b;font-weight:bold;font-size:14px}";
+  document.head.appendChild(style);
+  const card=document.createElement("main");card.className="maintenance-card";
+  const mark=document.createElement("div");mark.className="maintenance-mark";mark.textContent="⌂";
+  const heading=document.createElement("h1");heading.textContent="عقارات لقطة";
+  const paragraph=document.createElement("p");paragraph.textContent=message;
+  const brand=document.createElement("div");brand.className="maintenance-brand";brand.textContent="منصتك العقارية في سورية";
+  card.append(mark,heading,paragraph,brand);document.body.appendChild(card);
+  return true;
+ }catch(error){console.warn("Maintenance status could not be loaded; continuing normally.",error);return false}
+}
+
 const $=id=>document.getElementById(id);
 let officeData=null;
 function visitorId(){try{let id=localStorage.getItem("aqarat_luqta_visitor_id");if(!id){id=crypto.randomUUID();localStorage.setItem("aqarat_luqta_visitor_id",id)}return id}catch(e){return crypto.randomUUID()}}
@@ -46,6 +67,6 @@ function render(data){
 }
 function showListing(id){const x=(officeData?.listings||[]).find(v=>v.id===id);if(!x)return;trackVisit("listing",id);const imgs=(x.images||[]).map(u=>`<img src="${esc(u)}" alt="صورة العقار">`).join("");const o=officeData.office||{};const wa=String(o.whatsapp||"").replace(/\D/g,"");const phone=String(o.contact_phone||"").replace(/\D/g,"");$("detailTitle").textContent=x.title||"تفاصيل العقار";$("detailContent").innerHTML=`<div class="muted">📍 ${esc(x.governorate||"")}${x.area?" – "+esc(x.area):""}</div><div class="price">${money(x)}</div><div class="meta">${esc(x.deal_type||"")} · ${esc(x.property_type||"")}${x.area_m2?" · "+esc(x.area_m2)+" م²":""}${x.rooms?" · "+esc(x.rooms)+" غرف":""}${x.floor?" · الطابق: "+esc(x.floor):""}${x.ownership_type?" · الملكية: "+esc(x.ownership_type):""}${x.salon_count!==null&&x.salon_count!==undefined?" · الصالونات: "+esc(x.salon_count):""}${x.balcony?" · "+esc(x.balcony):""}</div>${imgs?`<div class="gallery">${imgs}</div>`:""}<p style="white-space:pre-wrap">${esc(x.description||"لا يوجد وصف إضافي.")}</p>${wa?`<a class="btn" target="_blank" rel="noopener" href="https://wa.me/${esc(wa)}">واتساب المكتب</a>`:""}${phone?`<a class="btn" style="background:#eaf4ef;color:#0b5c4b" href="tel:${esc(phone)}">اتصال بالمكتب</a>`:""}`;$("detailModal").classList.remove("hidden")}
 function closeDetail(){$("detailModal").classList.add("hidden")}
-async function init(){trackVisit("page");const slug=new URLSearchParams(location.search).get("slug");if(!slug){$("profile").innerHTML='<div class="loading">رابط المكتب غير مكتمل.</div>';return}const {data,error}=await sb.rpc("get_public_office_by_slug",{p_slug:slug});if(error||!data?.office){$("profile").innerHTML='<div class="loading">لم نعثر على هذا المكتب أو أن صفحته غير متاحة حالياً.</div>';$("cards").innerHTML="";return}render(data)}
+async function init(){if(await checkMaintenanceMode())return;trackVisit("page");const slug=new URLSearchParams(location.search).get("slug");if(!slug){$("profile").innerHTML='<div class="loading">رابط المكتب غير مكتمل.</div>';return}const {data,error}=await sb.rpc("get_public_office_by_slug",{p_slug:slug});if(error||!data?.office){$("profile").innerHTML='<div class="loading">لم نعثر على هذا المكتب أو أن صفحته غير متاحة حالياً.</div>';$("cards").innerHTML="";return}render(data)}
 init();
 </script></body></html>

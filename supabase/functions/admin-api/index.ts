@@ -60,6 +60,19 @@ Deno.serve(async (req) => {
         return {ok:true,count:removable.length};
     };
     switch(action){
+      case "get_maintenance":{
+        const {data,error}=await admin.from("site_settings").select("maintenance_enabled,maintenance_message,updated_at").eq("id",true).single();
+        if(error)throw error;
+        return respond({settings:data});
+      }
+      case "set_maintenance":{
+        if(typeof body.enabled!=="boolean")return respond({error:"حدد ما إذا كانت المنصة متوقفة أو تعمل."},400);
+        const message=String(body.message||"").trim();
+        if(message.length<3||message.length>1000)return respond({error:"اكتب رسالة بين 3 و1000 حرف."},400);
+        const {data,error}=await admin.from("site_settings").update({maintenance_enabled:body.enabled,maintenance_message:message,updated_at:new Date().toISOString(),updated_by:authData.user.id}).eq("id",true).select("maintenance_enabled,maintenance_message,updated_at").single();
+        if(error)throw error;
+        return respond({ok:true,settings:data,message:body.enabled?"تم إيقاف المنصة العامة مؤقتاً.":"تمت إعادة تشغيل المنصة العامة."});
+      }
       case "overview":{
         const [users,listings,pending,published,offices]=await Promise.all([
           admin.auth.admin.listUsers({page:1,perPage:1000}),
