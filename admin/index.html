@@ -141,7 +141,7 @@ async function loadUsers(){
  try{
   const d=await api("list_users");
   $("usersRows").innerHTML=(d.users||[]).map(u=>{
-   const suspended=!!u.suspended, moderation=u.moderation||{};
+   const moderation=u.moderation||{}, suspended=!!u.suspended||moderation.status==="suspended";
    const accountStatus=suspended?'<span class="pill warn">موقوف</span>':'<span class="pill ok">نشط</span>';
    const accountAction=u.role==="admin"?"حساب مدير المنصة محمي":suspended
     ?'<button class="gold" data-user-id="'+esc(u.id)+'" data-email="'+esc(u.email)+'" onclick="restoreUserFromButton(this)">إعادة تفعيل</button>'
@@ -158,14 +158,14 @@ async function confirmUser(id,email){if(!confirm("هل تحققت بنفسك م�
 function suspendUserFromButton(button){return suspendUser(button.dataset.userId,button.dataset.email)}
 function restoreUserFromButton(button){return restoreUser(button.dataset.userId,button.dataset.email)}
 async function suspendUser(id,email){
- const reason=prompt("اكتب سبب إيقاف الحساب "+email+" (سيُحفظ في سجل الحساب):");
+ const reason=prompt("اكتب سبب إيقاف الحساب "+email+" (سيُحفظ مع حالة الحساب):");
  if(reason===null)return;
  if(reason.trim().length<3){msg("usersMsg","سبب الإيقاف قصير جداً.",true);return}
  if(!confirm("سيُمنع الحساب من تسجيل الدخول وتجديد الجلسة. ستبقى إعلاناته وبيانات المكتب محفوظة دون حذف. هل تريد المتابعة؟"))return;
  try{await api("suspend_user",{user_id:id,reason:reason.trim()});msg("usersMsg","تم إيقاف الحساب مع حفظ سبب الإجراء. قد تبقى جلسة مفتوحة قائمة حتى انتهاء صلاحية رمز الدخول الحالي.");await loadUsers()}catch(e){msg("usersMsg",e.message,true)}
 }
 async function restoreUser(id,email){
- const reason=prompt("اكتب سبب إعادة تفعيل الحساب "+email+" (سيُحفظ في سجل الحساب):");
+ const reason=prompt("اكتب سبب إعادة تفعيل الحساب "+email+" (سيُحفظ مع حالة الحساب):");
  if(reason===null)return;
  if(reason.trim().length<3){msg("usersMsg","سبب إعادة التفعيل قصير جداً.",true);return}
  if(!confirm("إعادة السماح للحساب بتسجيل الدخول وتجديد الجلسة؟"))return;
