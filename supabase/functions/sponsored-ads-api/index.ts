@@ -77,7 +77,7 @@ Deno.serve(async (req) => {
         const { data: ad, error: adError } = await admin.from("sponsored_ads").select("id,creative_type").eq("id", adId).maybeSingle();
         if (adError) throw adError;
         if (!ad) return respond({ error: "الإعلان الممول غير موجود." }, 404);
-        const fileName = String(body.file_name || "").split(/[\\\\/]/).pop() || "creative";
+        const fileName = String(body.file_name || "").split(/[\\/]/).pop() || "creative";
         const contentType = String(body.content_type || "").toLowerCase();
         const fileSize = Number(body.file_size || 0);
         if (!allowedMime.has(contentType)) return respond({ error: "نوع الملف غير مدعوم." }, 400);
@@ -85,7 +85,7 @@ Deno.serve(async (req) => {
         if (ad.creative_type === "video" && !contentType.startsWith("video/")) return respond({ error: "هذا الإعلان يحتاج إلى فيديو." }, 400);
         if (ad.creative_type === "text") return respond({ error: "الإعلان النصي لا يحتاج إلى ملف." }, 400);
         if (!Number.isFinite(fileSize) || fileSize <= 0 || fileSize > 10 * 1024 * 1024) return respond({ error: "حجم الملف يجب ألا يتجاوز 10 ميغابايت." }, 400);
-        const safeName = fileName.replace(/[^a-zA-Z0-9._-]/g, "_").replace(/\\.[^.]*$/, "").slice(0, 70);
+        const safeName = fileName.replace(/[^a-zA-Z0-9._-]/g, "_").replace(/\.[^.]*$/, "").slice(0, 70);
         const extension = contentType === "image/jpeg" ? "jpg" : contentType.split("/")[1];
         const path = `approved/${adId}/${crypto.randomUUID()}-${safeName || "creative"}.${extension}`;
         const { data, error } = await admin.storage.from("sponsored-ads").createSignedUploadUrl(path);
@@ -178,9 +178,13 @@ Deno.serve(async (req) => {
       const requestId = String(body.request_id || "");
       const fileName = String(body.file_name || "").split(/[\\/]/).pop() || "creative";
       const contentType = String(body.content_type || "").toLowerCase();
+      const creativeType = String(body.creative_type || "");
       const fileSize = Number(body.file_size || 0);
       if (!uuidPattern.test(requestId)) return respond({ error: "معرّف طلب الإعلان غير صالح." }, 400);
+      if (!["image", "video"].includes(creativeType)) return respond({ error: "نوع الإعلان لا يقبل ملفاً مرفقاً." }, 400);
       if (!allowedMime.has(contentType)) return respond({ error: "نوع الملف غير مدعوم. استخدم صورة JPG أو PNG أو WebP أو فيديو MP4 أو WebM." }, 400);
+      if (creativeType === "image" && !contentType.startsWith("image/")) return respond({ error: "نوع الإعلان صورة؛ ارفع ملف صورة." }, 400);
+      if (creativeType === "video" && !contentType.startsWith("video/")) return respond({ error: "نوع الإعلان فيديو؛ ارفع ملف فيديو." }, 400);
       if (!Number.isFinite(fileSize) || fileSize <= 0 || fileSize > 10 * 1024 * 1024) return respond({ error: "حجم الملف يجب ألا يتجاوز 10 ميغابايت." }, 400);
       const safeName = fileName.replace(/[^a-zA-Z0-9._-]/g, "_").replace(/\.[^.]*$/, "").slice(0, 70);
       const extension = contentType === "image/jpeg" ? "jpg" : contentType.split("/")[1];
@@ -218,7 +222,7 @@ Deno.serve(async (req) => {
       const advertiserName = String(body.advertiser_name || "").trim();
       const email = String(body.advertiser_email || "").trim().toLowerCase();
       const phone = String(body.contact_phone || "").trim();
-      const whatsapp = String(body.whatsapp || "").replace(/\\D/g, "").slice(0, 20);
+      const whatsapp = String(body.whatsapp || "").replace(/\D/g, "").slice(0, 20);
       const category = String(body.category || "other");
       const creativeType = String(body.creative_type || "");
       const title = String(body.title || "").trim();
@@ -234,7 +238,7 @@ Deno.serve(async (req) => {
       if (!uuidPattern.test(requestId)) return respond({ error: "معرّف الطلب غير صالح." }, 400);
       if (advertiserName.length < 2 || advertiserName.length > 120) return respond({ error: "اكتب اسم المعلن بشكل صحيح." }, 400);
       if (phone.replace(/[^0-9+]/g, "").length < 6) return respond({ error: "رقم التواصل مطلوب." }, 400);
-      if (email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return respond({ error: "البريد الإلكتروني غير صالح." }, 400);
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return respond({ error: "البريد الإلكتروني غير صالح." }, 400);
       if (!["real_estate","clothing","perfumes","services","other"].includes(category)) return respond({ error: "تصنيف الإعلان غير صالح." }, 400);
       if (!["image","video","text"].includes(creativeType)) return respond({ error: "نوع الإعلان غير صالح." }, 400);
       if (title.length < 2 || title.length > 140) return respond({ error: "عنوان الإعلان مطلوب (2 إلى 140 حرفاً)." }, 400);
