@@ -119,6 +119,12 @@ Deno.serve(async (req) => {
     }
 
     if (action === "create_upload") {
+      const authHeader = req.headers.get("Authorization") || "";
+      if (!authHeader.startsWith("Bearer ")) return respond({ error: "سجّل الدخول بحسابك المجاني قبل إرسال طلب الإعلان." }, 401);
+      const caller = createClient(url, anon, { global: { headers: { Authorization: authHeader } }, auth: { persistSession: false, autoRefreshToken: false } });
+      const { data: authData, error: authError } = await caller.auth.getUser();
+      if (authError || !authData.user) return respond({ error: "جلسة الدخول غير صالحة. سجّل الدخول مجدداً." }, 401);
+      const userId = authData.user.id;
       const requestId = String(body.request_id || "");
       const fileName = String(body.file_name || "").split(/[\\/]/).pop() || "creative";
       const contentType = String(body.content_type || "").toLowerCase();
@@ -128,15 +134,21 @@ Deno.serve(async (req) => {
       if (!Number.isFinite(fileSize) || fileSize <= 0 || fileSize > 10 * 1024 * 1024) return respond({ error: "حجم الملف يجب ألا يتجاوز 10 ميغابايت." }, 400);
       const safeName = fileName.replace(/[^a-zA-Z0-9._-]/g, "_").replace(/\.[^.]*$/, "").slice(0, 70);
       const extension = contentType === "image/jpeg" ? "jpg" : contentType.split("/")[1];
-      const path = `requests/${requestId}/${crypto.randomUUID()}-${safeName || "creative"}.${extension}`;
+      const path = `requests/${userId}/${requestId}/${crypto.randomUUID()}-${safeName || "creative"}.${extension}`;
       const { data, error } = await admin.storage.from("sponsored-ads").createSignedUploadUrl(path);
       if (error) throw error;
       return respond({ request_id: requestId, path, token: data.token, signed_url: data.signedUrl });
     }
 
     if (action === "cleanup_upload") {
+      const authHeader = req.headers.get("Authorization") || "";
+      if (!authHeader.startsWith("Bearer ")) return respond({ error: "يلزم تسجيل الدخول." }, 401);
+      const caller = createClient(url, anon, { global: { headers: { Authorization: authHeader } }, auth: { persistSession: false, autoRefreshToken: false } });
+      const { data: authData, error: authError } = await caller.auth.getUser();
+      if (authError || !authData.user) return respond({ error: "جلسة الدخول غير صالحة." }, 401);
+      const userId = authData.user.id;
       const path = String(body.path || "");
-      if (!/^requests\/[0-9a-f-]{36}\/[A-Za-z0-9._-]{1,140}$/.test(path) || path.includes("..")) return respond({ error: "مسار الملف غير صالح." }, 400);
+      if (!path.startsWith(`requests/${userId}/`) || !/^requests\/[0-9a-f-]{36}\/[0-9a-f-]{36}\/[A-Za-z0-9._-]{1,140}$/.test(path) || path.includes("..")) return respond({ error: "مسار الملف غير صالح." }, 400);
       const { data: used, error: usedError } = await admin.from("sponsored_ads").select("id").eq("creative_storage_path", path).maybeSingle();
       if (usedError) throw usedError;
       if (used) return respond({ error: "الملف مرتبط بطلب إعلان ولا يمكن حذفه." }, 409);
@@ -146,6 +158,12 @@ Deno.serve(async (req) => {
     }
 
     if (action === "submit_request") {
+      const authHeader = req.headers.get("Authorization") || "";
+      if (!authHeader.startsWith("Bearer ")) return respond({ error: "سجّل الدخول بحسابك المجاني قبل إرسال طلب الإعلان." }, 401);
+      const caller = createClient(url, anon, { global: { headers: { Authorization: authHeader } }, auth: { persistSession: false, autoRefreshToken: false } });
+      const { data: authData, error: authError } = await caller.auth.getUser();
+      if (authError || !authData.user) return respond({ error: "جلسة الدخول غير صالحة. سجّل الدخول مجدداً." }, 401);
+      const userId = authData.user.id;
       const requestId = String(body.request_id || "");
       const advertiserName = String(body.advertiser_name || "").trim();
       const email = String(body.advertiser_email || "").trim().toLowerCase();
@@ -185,8 +203,8 @@ Deno.serve(async (req) => {
       if (creativeType !== "text" && needsDesign && !creativePath && !creativeUrl && contentText.length < 5) return respond({ error: "اكتب وصفاً مختصراً للمادة التي تريد تجهيزها." }, 400);
 
       if (creativePath) {
-        if (!creativePath.startsWith(`requests/${requestId}/`) || creativePath.includes("..")) return respond({ error: "مسار ملف الإعلان غير صالح." }, 400);
-        const folder = `requests/${requestId}`;
+        if (!creativePath.startsWith(`requests/${userId}/${requestId}/`) || creativePath.includes("..")) return respond({ error: "مسار ملف الإعلان غير صالح." }, 400);
+        const folder = `requests/${userId}/${requestId}`;
         const { data: files, error: listError } = await admin.storage.from("sponsored-ads").list(folder);
         if (listError) throw listError;
         const leaf = creativePath.split("/").pop();
