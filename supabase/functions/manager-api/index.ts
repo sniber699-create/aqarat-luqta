@@ -13,7 +13,20 @@ Deno.serve(async(req)=>{
   const {data:authData,error:authError}=await caller.auth.getUser();
   if(authError||!authData.user)return respond({error:"جلسة الدخول غير صالحة."},401);
   const user=authData.user,admin=createClient(url,service,{auth:{persistSession:false,autoRefreshToken:false}});
-  const productionSiteUrl=():string=>"https://aqarat-luqta.sniber699.workers.dev/";
+  const safeSiteUrl=():string|null=>{
+      try{
+        const projectHost=new URL(url).hostname.toLowerCase();
+        const destination=projectHost==="aapduimdllxsqgohmnad.supabase.co"
+          ?"https://aqarat-luqta-test-ui.pages.dev/"
+          :projectHost==="lslcprusixcatigmaoza.supabase.co"
+            ?"https://aqarat-luqta.sniber699.workers.dev/"
+            :null;
+        if(!destination)return null;
+        const parsed=new URL(destination);
+        if(parsed.protocol!=="https:"||parsed.username||parsed.password||parsed.port||parsed.pathname!=="/"||parsed.search||parsed.hash)return null;
+        return parsed.origin+"/";
+      }catch{return null;}
+    };
   const safeOfficeAssetUrl=(value:unknown,officeId:string):string|null=>{
    if(value===null||value===undefined||value==="")return null;
    const raw=String(value);let parsed:URL;try{parsed=new URL(raw)}catch{throw new Error("رابط شعار أو غلاف المكتب غير صالح.");}
@@ -155,10 +168,10 @@ Deno.serve(async(req)=>{
    let sentInvite=false,createdAuthUser=false;
    let redirectTo:string|null=null;
    if(!targetUser||!targetUser.email_confirmed_at){
-    // Use the fixed production origin for confirmation links.
-    const safeProductionSiteUrl=productionSiteUrl();
-    if(!safeProductionSiteUrl)return respond({error:"تعذر تحديد رابط المنصة الأساسية لإرسال الدعوة؛ تم إيقاف إرسال الدعوة."},503);
-    redirectTo=safeProductionSiteUrl;
+    // Resolve the confirmation destination from the Supabase project, never from the request origin.
+    const redirectTarget=safeSiteUrl();
+    if(!redirectTarget)return respond({error:"تعذر تحديد رابط التأكيد الآمن لهذه البيئة؛ تم إيقاف إرسال الدعوة."},503);
+    redirectTo=redirectTarget;
    }
    if(!targetUser){
     const {data,error}=await admin.auth.admin.createUser({email,email_confirm:false,user_metadata:{invited_to_office:officeId}});
