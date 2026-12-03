@@ -134,3 +134,14 @@
 - مشروع الاختبار لديه أعمدة `sold_at/sold_by/rented_at/rented_by` ودالة `admin_delete_sold_listing_safe`؛ الإنتاج يفتقد هذه الأعمدة والدالة.
 - هذه الميزات مترابطة مع migrations والواجهات والصلاحيات والتخزين، لذلك لا تنقل منفردة ولا تطبق migrations الاختبارية مباشرة.
 - تقرير التفاصيل: `docs/audits/2026-12-04-runtime-integration-audit.md`.
+
+
+## 14) مصالحة نظام المكاتب مع الإنتاج — 2026-12-04
+- التقرير الجديد: [docs/audits/2026-12-04-office-system-source-reconciliation.md](./audits/2026-12-04-office-system-source-reconciliation.md).
+- تأكد أن migration نظام المكاتب موجودة على main بنفس blob SHA الموجود على فرع office-system-production-review، وأنها مسجلة فعلياً ضمن migrations الإنتاج. لا حاجة لإعادة تطبيقها.
+- الحالة الحية: production ACTIVE_HEALTHY، migrations 6، listings 15، offices 1، office_members 3، private contacts 0، delete requests 0، sponsored_ads 0، site_settings 1.
+- وظائف الإنتاج admin-api v4 وmanager-api v1 وsponsored-ads-api v2؛ الاختبار 29/21/8 و28 migration.
+- راجعنا سياسات RLS الحية: الموظف يطلب حذف إعلانه المسند إليه، والمدير يقرأ الطلبات ويحذف/يدير إعلانات المكتب؛ الحذف المباشر للموظف غير مسموح في سياسات listings. مراجعة ساكنة فقط، لم يتم اختبار حسابات منفصلة.
+- RPC الحساسة لإدارة العضويات وإعادة الإسناد ومراجعة الحذف محصورة بـ service_role. Storage الخاص بالمكتب مقيد بمدير المكتب مع سياسات restrictive.
+- لا تزال هناك حاجة لاختبار تكاملي فعلي بحساب موظف ومدير ومكتب ثانٍ، وإزالة التناقض بين مجانية المنصة ونصوص الإعلان الممول.
+- لم يحدث أي تعديل على Cloudflare أو Supabase أو بيانات المستخدمين.
