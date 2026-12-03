@@ -116,3 +116,61 @@ test.describe('Supabase test Edge Function invalid-token checks', () => {
     expect(response.status()).toBe(401);
   });
 });
+
+
+// Every privileged API action must reject both a missing and an invalid session
+// before it can reach any database or Storage operation.
+const protectedActions = {
+  'manager-api': [
+    'invite_employee',
+    'set_member_status',
+    'update_listing',
+    'request_delete_listing',
+    'review_delete_request',
+    'reassign_listing',
+    'delete_listing',
+    'delete_my_listing',
+    'cleanup_my_images',
+    'update_office',
+  ],
+  'admin-api': [
+    'set_maintenance',
+    'confirm_user',
+    'delete_listing',
+    'set_listing_status',
+    'create_office',
+    'update_office',
+    'set_office_status',
+  ],
+  'sponsored-ads-api': [
+    'list_admin_ads',
+    'update_admin_ad',
+    'admin_create_upload',
+    'admin_cleanup_upload',
+    'create_upload',
+    'cleanup_upload',
+    'submit_request',
+  ],
+};
+
+for (const [functionName, actions] of Object.entries(protectedActions)) {
+  test(`${functionName} rejects missing sessions for every privileged action`, async ({ request }) => {
+    for (const action of actions) {
+      const response = await request.post(testFunctionUrl(functionName), {
+        headers: testApiHeaders(),
+        data: { action },
+      });
+      expect(response.status(), `${functionName} action ${action} must reject unauthenticated calls`).toBe(401);
+    }
+  });
+
+  test(`${functionName} rejects invalid bearer sessions for every privileged action`, async ({ request }) => {
+    for (const action of actions) {
+      const response = await request.post(testFunctionUrl(functionName), {
+        headers: { ...testApiHeaders(), Authorization: 'Bearer invalid.qa.token' },
+        data: { action },
+      });
+      expect(response.status(), `${functionName} action ${action} must reject invalid sessions`).toBe(401);
+    }
+  });
+}
