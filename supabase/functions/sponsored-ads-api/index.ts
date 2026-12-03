@@ -134,6 +134,17 @@ Deno.serve(async (req) => {
       return respond({ request_id: requestId, path, token: data.token, signed_url: data.signedUrl });
     }
 
+    if (action === "cleanup_upload") {
+      const path = String(body.path || "");
+      if (!/^requests\\/[0-9a-f-]{36}\\/[A-Za-z0-9._-]{1,140}$/.test(path) || path.includes("..")) return respond({ error: "مسار الملف غير صالح." }, 400);
+      const { data: used, error: usedError } = await admin.from("sponsored_ads").select("id").eq("creative_storage_path", path).maybeSingle();
+      if (usedError) throw usedError;
+      if (used) return respond({ error: "الملف مرتبط بطلب إعلان ولا يمكن حذفه." }, 409);
+      const { error } = await admin.storage.from("sponsored-ads").remove([path]);
+      if (error) throw error;
+      return respond({ ok: true });
+    }
+
     if (action === "submit_request") {
       const requestId = String(body.request_id || "");
       const advertiserName = String(body.advertiser_name || "").trim();
@@ -171,6 +182,7 @@ Deno.serve(async (req) => {
       }
       if (creativeType === "text" && contentText.length < 3) return respond({ error: "اكتب نص الإعلان." }, 400);
       if (creativeType !== "text" && !needsDesign && !creativePath && !creativeUrl) return respond({ error: "أرفق صورة أو فيديو جاهزاً، أو اختر طلب تجهيز الإعلان." }, 400);
+      if (creativeType !== "text" && needsDesign && !creativePath && !creativeUrl && contentText.length < 5) return respond({ error: "اكتب وصفاً مختصراً للمادة التي تريد تجهيزها." }, 400);
 
       if (creativePath) {
         if (!creativePath.startsWith(`requests/${requestId}/`) || creativePath.includes("..")) return respond({ error: "مسار ملف الإعلان غير صالح." }, 400);
