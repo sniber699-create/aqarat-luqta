@@ -1,5 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { validateSponsoredCreativeMetadata } from "./sponsored-creative.ts";
+// Stored creative metadata policy is covered by the isolated Deno unit suite.
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
