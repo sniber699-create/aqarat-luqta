@@ -91,3 +91,14 @@ The authenticated positive-role workflow remains prepared but unexecuted until i
 - Deno workflow run [47229916327](https://github.com/sniber699-create/aqarat-luqta/actions/runs/47229916327) completed successfully: **4 passed, 0 failed**.
 - Ran a transaction-scoped database behavior check against the test project: a pending image request with `needs_design=true` was accepted; activating an image ad without final creative was rejected by the new CHECK constraint; the table remained at **0 rows** afterward.
 - The Deno unit tests validate the pure metadata policy. A real upload through Supabase Storage and the full authenticated admin activation path remain untested until isolated QA identities and a controlled upload test are available.
+
+## Final verification after test function v11 deployment
+
+- Moved the pure metadata validator inside the deployable function directory at `supabase/functions/sponsored-ads-api/sponsored-creative.ts`; `index.ts` imports it locally, so the deployed bundle includes the exact code covered by unit tests.
+- Deployed this source to Supabase **test** only as `sponsored-ads-api v11`. It remains version 2 in production.
+- The first grouped 7-test API run had one transient 30-second timeout in the manager no-session batch. To make failures actionable, API coverage was changed to one test per action instead of hiding 12 actions in one test.
+- The subsequent run against the test environment after v11 deployment, [47230423019](https://github.com/sniber699-create/aqarat-luqta/actions/runs/47230423019), completed successfully: **65 passed** (32 protected actions × missing/invalid sessions, plus public `active_ads`).
+- Artifact ID: `15786635777`, available until 2026-12-10.
+- Deno metadata tests: [47230258480](https://github.com/sniber699-create/aqarat-luqta/actions/runs/47230258480), **4 passed, 0 failed**.
+- Browser smoke run [47230163707](https://github.com/sniber699-create/aqarat-luqta/actions/runs/47230163707) also completed successfully on the consolidated branch.
+- Final read-only environment separation check: test project has the new activation constraint and 0 sponsored-ad rows; production remains on function v2, has no new activation constraint, and has 0 sponsored-ad rows. No production migration or deployment was performed.
