@@ -205,8 +205,8 @@ async function init(){
   return;
  }
  sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
- if(await checkMaintenanceMode())return;
- trackVisit("page");
+ // Register the auth listener immediately after client creation. Supabase may
+ // process a recovery URL during initialization; do not await maintenance checks first.
  sb.auth.onAuthStateChange((event,session)=>{
   setTimeout(async()=>{
    const nextUserId=session?.user?.id||null;
@@ -226,6 +226,8 @@ async function init(){
    if(event==="PASSWORD_RECOVERY") showPasswordRecovery();
   },0);
  });
+ if(await checkMaintenanceMode())return;
+ trackVisit("page");
  await refreshUser();
  const recoveryParams=new URLSearchParams(window.location.search);
  if(recoveryParams.get("type")==="recovery" && recoveryParams.get("token_hash")){
