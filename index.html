@@ -50,9 +50,6 @@ footer{margin-top:40px;background:#073e34;color:#d8e8e1;padding:27px 0}.foot{dis
 
 </style>
 
-<link rel="manifest" href="/manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="/icons/launchericon-192x192.png">
-<link rel="apple-touch-icon" href="/icons/launchericon-192x192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="عقارات لقطة">
@@ -585,14 +582,6 @@ function showDetail(id){
 }
 function closeDetail(){$("detailModal").classList.add("hidden")}
 
-// Register the app-shell service worker for PWA/offline shell support.
-if ("serviceWorker" in navigator) {
- window.addEventListener("load", () => {
-  navigator.serviceWorker.register("/service-worker.js", {scope:"/", updateViaCache:"none"})
-   .then(registration => registration.update().catch(error => console.warn("Service worker update check failed:", error)))
-   .catch(error => console.warn("Service worker registration failed:", error));
- });
-}
 init();
 </script>
 </body>
