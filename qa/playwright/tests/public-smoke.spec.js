@@ -40,3 +40,51 @@ test.describe('Aqarat Luqta — isolated Supabase test smoke checks', () => {
     expect(pageErrors, 'Unexpected uncaught browser errors').toEqual([]);
   });
 });
+
+function testFunctionUrl(slug) {
+  if (!process.env.SUPABASE_TEST_URL || !process.env.SUPABASE_TEST_PUBLISHABLE_KEY) {
+    throw new Error('Isolated Supabase test configuration is required for API smoke tests.');
+  }
+  return new URL(`/functions/v1/${slug}`, process.env.SUPABASE_TEST_URL).toString();
+}
+
+const testApiHeaders = () => ({
+  apikey: process.env.SUPABASE_TEST_PUBLISHABLE_KEY,
+  'Content-Type': 'application/json',
+});
+
+test.describe('Supabase test Edge Function access controls', () => {
+  test('manager dashboard API rejects requests without a user session', async ({ request }) => {
+    const response = await request.post(testFunctionUrl('manager-api'), {
+      headers: testApiHeaders(),
+      data: { action: 'get_dashboard' },
+    });
+    expect(response.status()).toBe(401);
+  });
+
+  test('admin API rejects requests without an admin session', async ({ request }) => {
+    const response = await request.post(testFunctionUrl('admin-api'), {
+      headers: testApiHeaders(),
+      data: { action: 'overview' },
+    });
+    expect(response.status()).toBe(401);
+  });
+
+  test('sponsored request API rejects submissions without a user session', async ({ request }) => {
+    const response = await request.post(testFunctionUrl('sponsored-ads-api'), {
+      headers: testApiHeaders(),
+      data: { action: 'submit_request' },
+    });
+    expect(response.status()).toBe(401);
+  });
+
+  test('public active sponsored ads endpoint responds without mutating data', async ({ request }) => {
+    const response = await request.post(testFunctionUrl('sponsored-ads-api'), {
+      headers: testApiHeaders(),
+      data: { action: 'active_ads' },
+    });
+    expect(response.status()).toBe(200);
+    const body = await response.json();
+    expect(Array.isArray(body.ads)).toBe(true);
+  });
+});
