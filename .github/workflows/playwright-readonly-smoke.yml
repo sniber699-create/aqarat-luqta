@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       base_url:
-        description: 'Isolated test preview URL (never use the production site)'
+        description: 'Isolated test preview URL (production hosts are blocked)'
         required: true
         default: 'https://aqarat-luqta-test-ui.pages.dev'
         type: string
@@ -23,14 +23,22 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: qa/playwright/package.json
       - name: Install test dependencies
         working-directory: qa/playwright
         run: npm install --no-audit --no-fund
       - name: Install Chromium
         working-directory: qa/playwright
         run: npx playwright install --with-deps chromium
+      - name: Block production targets
+        env:
+          BASE_URL: ${{ inputs.base_url }}
+        run: |
+          case "$BASE_URL" in
+            https://aqarat-luqta.sniber699.workers.dev*|https://aqarat-luqta-admin.sniber699.workers.dev*)
+              echo "Production URLs are forbidden for this read-only QA workflow."
+              exit 1
+              ;;
+          esac
       - name: Run read-only smoke tests
         working-directory: qa/playwright
         env:
