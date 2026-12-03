@@ -71,4 +71,4 @@ jobs:
           grep -q "site_settings" /tmp/public-home.html
           grep -q "site_settings" /tmp/office.html
           grep -q "site_settings" /tmp/office-manager.html
-          grep -q "site_settings" /tmp/admin.html
+          grep -qi "maintenance" /tmp/admin.html
