@@ -51,7 +51,7 @@ Deno.serve(async (req) => {
       return respond({ ads });
     }
 
-    if (action === "list_admin_ads" || action === "update_admin_ad") {
+    if (action === "list_admin_ads" || action === "update_admin_ad" || action === "admin_create_upload" || action === "admin_cleanup_upload") {
       const authHeader = req.headers.get("Authorization") || "";
       if (!authHeader.startsWith("Bearer ")) return respond({ error: "يلزم تسجيل الدخول." }, 401);
       const caller = createClient(url, anon, { global: { headers: { Authorization: authHeader } }, auth: { persistSession: false, autoRefreshToken: false } });
@@ -59,6 +59,40 @@ Deno.serve(async (req) => {
       if (authError || !authData.user) return respond({ error: "جلسة الدخول غير صالحة." }, 401);
       const { data: profile, error: profileError } = await admin.from("profiles").select("role").eq("id", authData.user.id).maybeSingle();
       if (profileError || profile?.role !== "admin") return respond({ error: "هذه الإدارة مخصصة لمدير المنصة فقط." }, 403);
+
+      if (action === "admin_cleanup_upload") {
+        const adId = String(body.ad_id || "").trim();
+        const path = String(body.path || "");
+        if (!uuidPattern.test(adId) || !path.startsWith(`approved/${adId}/`) || path.includes("..")) return respond({ error: "مسار المادة المصممة غير صالح." }, 400);
+        const { data: used, error: usedError } = await admin.from("sponsored_ads").select("id").eq("creative_storage_path", path).maybeSingle();
+        if (usedError) throw usedError;
+        if (used) return respond({ error: "المادة مرتبطة بإعلان ولا يمكن حذفها." }, 409);
+        const { error } = await admin.storage.from("sponsored-ads").remove([path]);
+        if (error) throw error;
+        return respond({ ok: true });
+      }
+
+      if (action === "admin_create_upload") {
+        const adId = String(body.ad_id || "").trim();
+        if (!uuidPattern.test(adId)) return respond({ error: "معرّف الإعلان غير صالح." }, 400);
+        const { data: ad, error: adError } = await admin.from("sponsored_ads").select("id,creative_type").eq("id", adId).maybeSingle();
+        if (adError) throw adError;
+        if (!ad) return respond({ error: "الإعلان الممول غير موجود." }, 404);
+        const fileName = String(body.file_name || "").split(/[\\\\/]/).pop() || "creative";
+        const contentType = String(body.content_type || "").toLowerCase();
+        const fileSize = Number(body.file_size || 0);
+        if (!allowedMime.has(contentType)) return respond({ error: "نوع الملف غير مدعوم." }, 400);
+        if (ad.creative_type === "image" && !contentType.startsWith("image/")) return respond({ error: "هذا الإعلان يحتاج إلى صورة." }, 400);
+        if (ad.creative_type === "video" && !contentType.startsWith("video/")) return respond({ error: "هذا الإعلان يحتاج إلى فيديو." }, 400);
+        if (ad.creative_type === "text") return respond({ error: "الإعلان النصي لا يحتاج إلى ملف." }, 400);
+        if (!Number.isFinite(fileSize) || fileSize <= 0 || fileSize > 10 * 1024 * 1024) return respond({ error: "حجم الملف يجب ألا يتجاوز 10 ميغابايت." }, 400);
+        const safeName = fileName.replace(/[^a-zA-Z0-9._-]/g, "_").replace(/\\.[^.]*$/, "").slice(0, 70);
+        const extension = contentType === "image/jpeg" ? "jpg" : contentType.split("/")[1];
+        const path = `approved/${adId}/${crypto.randomUUID()}-${safeName || "creative"}.${extension}`;
+        const { data, error } = await admin.storage.from("sponsored-ads").createSignedUploadUrl(path);
+        if (error) throw error;
+        return respond({ ad_id: adId, path, token: data.token, signed_url: data.signedUrl });
+      }
 
       if (action === "list_admin_ads") {
         const now = new Date().toISOString();
@@ -91,7 +125,7 @@ Deno.serve(async (req) => {
       if (rawPrice !== null && (!Number.isFinite(rawPrice) || rawPrice < 0)) return respond({ error: "السعر غير صالح." }, 400);
       if (duration !== null && (!Number.isInteger(duration) || duration < 1 || duration > 365)) return respond({ error: "المدة يجب أن تكون بين يوم و365 يوماً." }, 400);
       if (placement && !["home_top","home_middle","home_bottom"].includes(placement)) return respond({ error: "مكان الظهور غير صالح." }, 400);
-      const { data: existing, error: lookupError } = await admin.from("sponsored_ads").select("id").eq("id", id).maybeSingle();
+      const { data: existing, error: lookupError } = await admin.from("sponsored_ads").select("id,creative_type").eq("id", id).maybeSingle();
       if (lookupError) throw lookupError;
       if (!existing) return respond({ error: "الإعلان الممول غير موجود." }, 404);
       const patch: Record<string, unknown> = {
@@ -112,6 +146,23 @@ Deno.serve(async (req) => {
         if (Number.isNaN(startsAt.getTime())) return respond({ error: "تاريخ بداية الإعلان غير صالح." }, 400);
         patch.starts_at = startsAt.toISOString();
         if (duration) patch.ends_at = new Date(startsAt.getTime() + duration * 86400000).toISOString();
+      }
+      if (body.creative_storage_path) {
+        const creativePath = String(body.creative_storage_path);
+        if (!creativePath.startsWith(`approved/${id}/`) || creativePath.includes("..")) return respond({ error: "مسار المادة الإعلانية غير صالح." }, 400);
+        const folder = `approved/${id}`;
+        const { data: files, error: filesError } = await admin.storage.from("sponsored-ads").list(folder);
+        if (filesError) throw filesError;
+        const leaf = creativePath.split("/").pop();
+        if (!(files || []).some(file => file.name === leaf)) return respond({ error: "لم يتم العثور على الملف المصمم المرفق." }, 400);
+        patch.creative_storage_path = creativePath;
+        patch.creative_url = null;
+      } else if (Object.prototype.hasOwnProperty.call(body, "creative_url") && String(body.creative_url || "").trim()) {
+        const creativeUrl = String(body.creative_url).trim();
+        let parsed: URL; try { parsed = new URL(creativeUrl); } catch { return respond({ error: "رابط المادة الإعلانية غير صالح." }, 400); }
+        if (parsed.protocol !== "https:") return respond({ error: "يجب أن يبدأ رابط المادة الإعلانية بـ HTTPS." }, 400);
+        patch.creative_url = creativeUrl;
+        patch.creative_storage_path = null;
       }
       const { data: updated, error: updateError } = await admin.from("sponsored_ads").update(patch).eq("id", id).select("*").single();
       if (updateError) throw updateError;
