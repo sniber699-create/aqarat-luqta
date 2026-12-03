@@ -12,7 +12,8 @@ module.exports = defineConfig({
     screenshot: 'only-on-failure',
     ...devices['Desktop Chrome'],
   },
-  webServer: {
+  // API-only suites use Playwright's request fixture and must not wait for the static browser site.
+  webServer: process.env.API_ONLY ? undefined : {
     command: 'node serve-test-site.js',
     url: 'http://127.0.0.1:4173',
     reuseExistingServer: !process.env.CI,
