@@ -27,6 +27,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Validate deployment confirmation
+        if: github.event_name == 'workflow_dispatch'
         shell: bash
         env:
           CONFIRMATION: ${{ inputs.confirmation }}
