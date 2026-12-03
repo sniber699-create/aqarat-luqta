@@ -6,6 +6,8 @@ on:
       - integration/consolidated-platform
     paths:
       - 'qa/playwright/**'
+      - 'supabase/functions/sponsored-ads-api/**'
+      - 'supabase/migrations/*sponsored_ads*'
       - '.github/workflows/playwright-api-access.yml'
   workflow_dispatch:
 
