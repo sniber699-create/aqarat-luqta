@@ -1,5 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { validateSponsoredCreativeMetadata } from "../_shared/sponsored-creative.ts";
+import { validateSponsoredCreativeMetadata } from "./sponsored-creative.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
