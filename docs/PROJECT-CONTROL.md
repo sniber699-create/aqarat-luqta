@@ -255,3 +255,12 @@
 - بعد التشغيل: profiles 5، listings 4، offices 1، office_members 3، delete_requests 1، sponsored_ads 0. سجل الزيارات ارتفع مع فتح الصفحات في الاختبارات والمعاينات؛ لا تغيير في بيانات العقارات أو عضويات المكتب أو طلبات الحذف أو الحملات.
 - لم تُختبر بعد جلسات الدخول الفعلية أو عمليات API المصادقة أو رفع الملفات أو إجراءات الإدارة. هذه تبقى بوابة مستقلة قبل اعتماد النظام من طرف إلى طرف.
 - لا تغيير على `main` أو Cloudflare Pages/Workers أو Supabase الإنتاج، ولا SQL تغييري أو نشر.
+
+
+## 25) مراجعة أمن Supabase للبيئتين — 2026-12-04
+- التقرير: [supabase-security-review.md](./audits/2026-12-04-supabase-security-review.md).
+- Security Advisor أعاد التحذيرات نفسها في الاختبار والإنتاج: دوال SECURITY DEFINER عامة/للمستخدم المسجل، Leaked Password Protection معطل، وجدولا RLS بلا policies.
+- مراجعة تعريفات 8 دوال في الاختبار أكدت `search_path='' ` واستخدام أسماء schemas مؤهلة؛ دوال العرض العام تعيد حقول المكاتب العامة والإعلانات المنشورة فقط، ودوال الأدوار تعتمد على `auth.uid()`، و`admin_visitor_stats` يفحص `is_admin()` داخلياً.
+- جدولَا `office_listing_private_contacts` و`sponsored_ads` عليهما RLS؛ anon/authenticated لا يملكان SELECT أو INSERT، وservice_role فقط يملك هذه الامتيازات. هذا يتفق مع الوصول عبر Edge Functions.
+- وظائف الاختبار `admin-api v29`, `manager-api v21`, `sponsored-ads-api v9` لديها `verify_jwt=false` لكنها تتحقق داخل handler من Bearer session والدور/العضوية. أضيفت اختبارات HTTP غير مصادقة؛ نتيجتها قيد الانتظار.
+- لم نغير Auth أو SQL أو RLS أو grants أو Edge Functions في أي بيئة. نوصي بمراجعة تفعيل Leaked Password Protection قبل الإطلاق بعد اختبار التوافق، لا تغييره الآن.
