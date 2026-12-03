@@ -9,9 +9,10 @@ const qa = {
   admin: { email: process.env.QA_ADMIN_EMAIL, password: process.env.QA_ADMIN_PASSWORD },
 };
 
+const qaEmails = Object.values(qa).map((account) => String(account.email || '').trim().toLowerCase());
 const credentialsReady = Object.values(qa).every(
   (account) => Boolean(account.email && account.password),
-);
+) && new Set(qaEmails).size === qaEmails.length;
 
 function assertIsolatedTestConfig() {
   if (process.env.SUPABASE_TEST_URL !== TEST_URL) {
@@ -92,4 +93,48 @@ test.describe('Authenticated QA role boundaries (isolated test project only)', (
     expect(Number.isInteger(body.listings)).toBeTruthy();
     expect(Number.isInteger(body.offices)).toBeTruthy();
   });
+
+  test('manager cannot create sponsored-ad admin uploads', async ({ request }) => {
+    const token = await signIn(request, qa.manager);
+    const response = await request.post(`${TEST_URL}/functions/v1/sponsored-ads-api`, {
+      headers: { apikey: TEST_KEY, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      data: { action: 'admin_create_upload', ad_id: '00000000-0000-4000-8000-000000000000', file_name: 'qa.png', content_type: 'image/png', file_size: 100 },
+    });
+    expect(response.status()).toBe(403);
+  });
+
+  test('employee cannot create sponsored-ad admin uploads', async ({ request }) => {
+    const token = await signIn(request, qa.employee);
+    const response = await request.post(`${TEST_URL}/functions/v1/sponsored-ads-api`, {
+      headers: { apikey: TEST_KEY, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      data: { action: 'admin_create_upload', ad_id: '00000000-0000-4000-8000-000000000000', file_name: 'qa.png', content_type: 'image/png', file_size: 100 },
+    });
+    expect(response.status()).toBe(403);
+  });
+
+  test('platform admin passes role check but cannot upload for a missing ad', async ({ request }) => {
+    const token = await signIn(request, qa.admin);
+    const response = await request.post(`${TEST_URL}/functions/v1/sponsored-ads-api`, {
+      headers: { apikey: TEST_KEY, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      data: { action: 'admin_create_upload', ad_id: '00000000-0000-4000-8000-000000000000', file_name: 'qa.png', content_type: 'image/png', file_size: 100 },
+    });
+    expect(response.status()).toBe(404);
+  });
+
+  test('authenticated employee reaches sponsored-request validation without creating data', async ({ request }) => {
+    const token = await signIn(request, qa.employee);
+    const response = await request.post(`${TEST_URL}/functions/v1/sponsored-ads-api`, {
+      headers: { apikey: TEST_KEY, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      data: {
+        action: 'submit_request',
+        request_id: '00000000-0000-4000-8000-000000000000',
+        advertiser_name: 'x',
+        contact_phone: '123456',
+        creative_type: 'image',
+        title: 'QA validation probe',
+      },
+    });
+    expect(response.status()).toBe(400);
+  });
+
 });
