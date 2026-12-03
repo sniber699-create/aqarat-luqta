@@ -221,6 +221,59 @@ Deno.serve(async (req) => {
         if(updateError)throw updateError;
         return respond({ok:true,office:updated});
       }
+      case "list_sponsored_ads":{
+        const now=new Date().toISOString();
+        const {error:expireError}=await admin.from("sponsored_ads").update({status:"expired",updated_at:now}).eq("status","active").lte("ends_at",now);
+        if(expireError)throw expireError;
+        const {data,error}=await admin.from("sponsored_ads").select("*").order("created_at",{ascending:false}).limit(500);
+        if(error)throw error;
+        const ads=await Promise.all((data||[]).map(async ad=>{
+          let preview_url=ad.creative_url||null;
+          if(ad.creative_storage_path){
+            const {data:signed,error:signedError}=await admin.storage.from("sponsored-ads").createSignedUrl(ad.creative_storage_path,900);
+            if(!signedError)preview_url=signed?.signedUrl||null;
+          }
+          return {...ad,preview_url,effective_status:ad.status==="active"&&ad.ends_at&&new Date(ad.ends_at)<=new Date()?"expired":ad.status};
+        }));
+        return respond({ads});
+      }
+      case "update_sponsored_ad":{
+        const id=String(body.ad_id||"").trim();
+        if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id))return respond({error:"معرّف الإعلان الممول غير صالح."},400);
+        const status=String(body.status||"pending_review");
+        const paymentStatus=String(body.payment_status||"unpaid");
+        const placement=String(body.placement||"");
+        const currency=String(body.currency||"ل.س");
+        const rawPrice=body.price===""||body.price==null?null:Number(body.price);
+        const duration=body.duration_days===""||body.duration_days==null?null:Number(body.duration_days);
+        const allowedStatuses=["pending_review","approved","active","paused","rejected","expired"];
+        if(!allowedStatuses.includes(status))return respond({error:"حالة الإعلان الممول غير صحيحة."},400);
+        if(!["unpaid","paid"].includes(paymentStatus))return respond({error:"حالة الدفع غير صحيحة."},400);
+        if(!["ل.س","$","€"].includes(currency))return respond({error:"العملة غير صحيحة."},400);
+        if(rawPrice!==null&&(!Number.isFinite(rawPrice)||rawPrice<0))return respond({error:"السعر غير صالح."},400);
+        if(duration!==null&&(!Number.isInteger(duration)||duration<1||duration>365))return respond({error:"المدة يجب أن تكون بين يوم و365 يوماً."},400);
+        if(placement&&!["home_top","home_middle","home_bottom"].includes(placement))return respond({error:"مكان الظهور غير صالح."},400);
+        const {data:existing,error:lookupError}=await admin.from("sponsored_ads").select("id").eq("id",id).maybeSingle();
+        if(lookupError)throw lookupError;if(!existing)return respond({error:"الإعلان الممول غير موجود."},404);
+        const patch:any={status,payment_status:paymentStatus,price:rawPrice,currency,duration_days:duration,placement:placement||null,admin_notes:String(body.admin_notes||"").slice(0,2000),reviewed_by:authData.user.id,updated_at:new Date().toISOString()};
+        if(status==="active"){
+          if(paymentStatus!=="paid")return respond({error:"لا يمكن تفعيل الإعلان قبل تأكيد استلام المبلغ."},409);
+          if(rawPrice===null||rawPrice<=0)return respond({error:"حدد قيمة الإعلان قبل التفعيل."},400);
+          if(!duration||!placement)return respond({error:"حدد مدة الإعلان ومكان ظهوره قبل التفعيل."},400);
+          const startsAt=body.starts_at?new Date(String(body.starts_at)):new Date();
+          if(Number.isNaN(startsAt.getTime()))return respond({error:"تاريخ بداية الإعلان غير صالح."},400);
+          patch.starts_at=startsAt.toISOString();
+          patch.ends_at=new Date(startsAt.getTime()+duration*86400000).toISOString();
+        }else if(body.starts_at){
+          const startsAt=new Date(String(body.starts_at));
+          if(Number.isNaN(startsAt.getTime()))return respond({error:"تاريخ بداية الإعلان غير صالح."},400);
+          patch.starts_at=startsAt.toISOString();
+          if(duration)patch.ends_at=new Date(startsAt.getTime()+duration*86400000).toISOString();
+        }
+        const {data:updated,error:updateError}=await admin.from("sponsored_ads").update(patch).eq("id",id).select("*").single();
+        if(updateError)throw updateError;
+        return respond({ok:true,ad:updated,message:status==="active"?"تم تفعيل الإعلان الممول.":status==="rejected"?"تم رفض طلب الإعلان.":"تم حفظ بيانات الإعلان الممول."});
+      }
       default:return respond({error:"طلب غير معروف."},400);
     }
   }catch(e){return respond({error:e instanceof Error?e.message:"حدث خطأ غير متوقع."},500);}
