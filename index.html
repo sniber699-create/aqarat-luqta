@@ -345,7 +345,7 @@ async function submitSponsoredRequest(event){
   };
   const result=await sponsoredApi(payload);
   $("sponsoredRequestForm").reset();message.textContent=result.message||"تم إرسال الطلب بنجاح.";
- }catch(error){message.textContent=error.message||"تعذر إرسال الطلب."}
+ }catch(error){if(uploadedPath){try{await sponsoredApi({action:"cleanup_upload",path:uploadedPath})}catch(cleanupError){console.warn("Sponsored upload cleanup:",cleanupError.message)}}message.textContent=error.message||"تعذر إرسال الطلب."}
  finally{button.disabled=false;button.textContent="إرسال طلب الإعلان"}
 }
 function render(){
