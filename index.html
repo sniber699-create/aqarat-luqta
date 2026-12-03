@@ -361,7 +361,7 @@ async function submitSponsoredRequest(event){
    if(type==="image"&&!file.type.startsWith("image/"))throw Error("اختر ملف صورة لأن نوع الإعلان صورة.");
    if(type==="video"&&!file.type.startsWith("video/"))throw Error("اختر ملف فيديو لأن نوع الإعلان فيديو.");
    if(type==="text")throw Error("الإعلان النصي لا يحتاج إلى ملف مرفق.");
-   const upload=await sponsoredApi({action:"create_upload",request_id:requestId,file_name:file.name,content_type:file.type,file_size:file.size});
+   const upload=await sponsoredApi({action:"create_upload",request_id:requestId,creative_type:type,file_name:file.name,content_type:file.type,file_size:file.size});
    const {error}=await sb.storage.from("sponsored-ads").uploadToSignedUrl(upload.path,upload.token,file,{contentType:file.type,upsert:false});
    if(error)throw error;uploadedPath=upload.path;
   }
