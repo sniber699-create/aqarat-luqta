@@ -136,7 +136,7 @@ Deno.serve(async (req) => {
 
     if (action === "cleanup_upload") {
       const path = String(body.path || "");
-      if (!/^requests\\/[0-9a-f-]{36}\\/[A-Za-z0-9._-]{1,140}$/.test(path) || path.includes("..")) return respond({ error: "مسار الملف غير صالح." }, 400);
+      if (!/^requests\/[0-9a-f-]{36}\/[A-Za-z0-9._-]{1,140}$/.test(path) || path.includes("..")) return respond({ error: "مسار الملف غير صالح." }, 400);
       const { data: used, error: usedError } = await admin.from("sponsored_ads").select("id").eq("creative_storage_path", path).maybeSingle();
       if (usedError) throw usedError;
       if (used) return respond({ error: "الملف مرتبط بطلب إعلان ولا يمكن حذفه." }, 409);
