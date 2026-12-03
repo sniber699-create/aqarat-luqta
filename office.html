@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b5c4b"><title>المكتب العقاري | عقارات لقطة</title>
+<style>
+:root{--g:#0b5c4b;--g2:#12836b;--bg:#f4f7f5;--ink:#1c2924;--muted:#68766f;--line:#e1e9e4;--gold:#d6ad5e}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,"Segoe UI",Arial,sans-serif;line-height:1.65}.wrap{width:min(1100px,calc(100% - 24px));margin:auto}header{background:#073e34;color:white;padding:10px 0}.head{display:flex;align-items:center;justify-content:space-between;gap:12px}.head a{color:white;text-decoration:none}.btn{display:inline-block;background:var(--g);color:white;text-decoration:none;border:0;border-radius:10px;padding:9px 14px;font-weight:bold}.hero{margin:20px 0;background:white;border:1px solid var(--line);border-radius:18px;overflow:hidden}.cover{height:220px;background:linear-gradient(120deg,#0b5c4b,#159879);background-size:cover;background-position:center}.profile{padding:18px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}.logo{width:100px;height:100px;object-fit:cover;border-radius:18px;border:4px solid white;background:#eaf4ef;margin-top:-55px}.name{flex:1;min-width:220px}.name h1{margin:0;color:var(--g)}.muted{color:var(--muted);font-size:13px}.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0 40px}.card{background:white;border:1px solid var(--line);border-radius:15px;overflow:hidden}.photo{height:190px;background:#eaf1ec;display:grid;place-items:center}.photo img{width:100%;height:100%;object-fit:cover}.body{padding:13px}.price{font-size:19px;font-weight:bold;color:var(--g)}.meta{font-size:12px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}.empty{padding:35px;text-align:center;background:white;border-radius:14px;color:var(--muted);grid-column:1/-1}.contact{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.loading{text-align:center;padding:55px;color:var(--muted)}.modal{position:fixed;inset:0;background:#0b211bd9;z-index:30;display:grid;place-items:stretch;padding:0}.modalbox{background:#fff;border-radius:0;padding:24px;width:100vw;height:100vh;height:100dvh;min-height:100vh;min-height:100dvh;max-height:100vh;max-height:100dvh;margin:0;overflow-y:auto}@media(max-width:560px){.modalbox{padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))}}.modalhead{display:flex;justify-content:space-between;align-items:center;gap:10px}.gallery{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.gallery img{width:100%;height:180px;object-fit:cover;border-radius:10px}.hidden{display:none!important}@media(max-width:850px){.cards{grid-template-columns:repeat(2,1fr)}}@media(max-width:560px){.cards{grid-template-columns:1fr}.cover{height:160px}.logo{width:82px;height:82px}}
+
+/* Larger uncropped property photo gallery inside full-screen details. */
+#detailModal .gallery{grid-template-columns:repeat(auto-fit,minmax(280px,1fr));align-items:start}
+#detailModal .gallery img{height:auto;max-height:55vh;object-fit:contain;background:#f1f5f2}
+@media(max-width:600px){
+ #detailModal .gallery{grid-template-columns:1fr}
+ #detailModal .gallery img{max-height:45vh}
+}
+
+
+/* Keep the close control visible while long property details scroll. */
+#detailModal .modalhead{position:sticky;top:0;z-index:5;background:#fff;padding:8px 0;border-bottom:1px solid var(--line);margin-bottom:12px}
+
+</style></head>
+<body>
+<header><div class="wrap head"><b>🏡 عقارات لقطة</b><a href="/">العودة إلى المنصة</a></div></header>
+<main class="wrap"><section id="profile" class="hero"><div class="loading">جارٍ تحميل صفحة المكتب…</div></section><h2>عقارات المكتب</h2><div id="cards" class="cards"><div class="loading">جارٍ تحميل الإعلانات…</div></div></main>
+<div id="detailModal" class="modal hidden"><div class="modalbox"><div class="modalhead"><h2 id="detailTitle"></h2><button class="btn" onclick="closeDetail()">إغلاق</button></div><div id="detailContent"></div></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL="https://lslcprusixcatigmaoza.supabase.co";
+const SUPABASE_ANON_KEY="sb_publishable_K854-N0CQ_JGe8xdnxhxMw_lSn-9gyI";
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const $=id=>document.getElementById(id);
+let officeData=null;
+function visitorId(){try{let id=localStorage.getItem("aqarat_luqta_visitor_id");if(!id){id=crypto.randomUUID();localStorage.setItem("aqarat_luqta_visitor_id",id)}return id}catch(e){return crypto.randomUUID()}}
+function trackVisit(type="page",listingId=null){try{if(type==="page"){const key="aqarat_luqta_seen_"+location.pathname+location.search;if(sessionStorage.getItem(key))return;sessionStorage.setItem(key,"1")}sb.from("site_visits").insert({visitor_id:visitorId(),event_type:type,path:location.pathname+location.search,listing_id:listingId}).then(({error})=>{if(error)console.warn("Visitor tracking:",error.message)})}catch(e){console.warn("Visitor tracking unavailable",e)}}
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=x=>Number(x.price||0).toLocaleString("ar-SY")+" "+esc(x.currency||"ل.س");
+function render(data){
+ officeData=data;
+ const o=data.office||{};document.title=(o.name||"المكتب العقاري")+" | عقارات لقطة";
+ const cover=o.cover_url?`background-image:url('${esc(o.cover_url)}')`:"";
+ const logo=o.logo_url?`<img class="logo" src="${esc(o.logo_url)}" alt="شعار ${esc(o.name)}">`:`<div class="logo" style="display:grid;place-items:center;color:#0b5c4b;font-size:35px">⌂</div>`;
+ const phone=String(o.contact_phone||"").replace(/\D/g,"");const wa=String(o.whatsapp||"").replace(/\D/g,"");
+ $("profile").innerHTML=`<div class="cover" style="${cover}"></div><div class="profile">${logo}<div class="name"><h1>${esc(o.name||"مكتب عقاري")}</h1><div class="muted">${esc(o.description||"")}</div><div class="contact">${wa?`<a class="btn" target="_blank" rel="noopener" href="https://wa.me/${esc(wa)}">تواصل عبر واتساب</a>`:""}${phone?`<a class="btn" style="background:#eaf4ef;color:#0b5c4b" href="tel:${esc(phone)}">اتصال بالمكتب</a>`:""}</div></div></div>`;
+ const a=data.listings||[];
+ $("cards").innerHTML=a.length?a.map(x=>`<article class="card"><div class="photo">${x.images?.[0]?`<img src="${esc(x.images[0])}" alt="${esc(x.title)}" loading="lazy">`:"🏡"}</div><div class="body"><h3>${esc(x.title)}</h3><div class="muted">📍 ${esc(x.governorate||"")}${x.area?" – "+esc(x.area):""}</div><div class="price">${money(x)}</div><div class="meta"><span>${esc(x.property_type||"")}</span>${x.area_m2?`<span>${esc(x.area_m2)} م²</span>`:""}${x.rooms?`<span>${esc(x.rooms)} غرف</span>`:""}${x.floor?`<span>الطابق: ${esc(x.floor)}</span>`:""}${x.ownership_type?`<span>الملكية: ${esc(x.ownership_type)}</span>`:""}${x.salon_count!==null&&x.salon_count!==undefined?`<span>الصالونات: ${esc(x.salon_count)}</span>`:""}${x.balcony?`<span>${esc(x.balcony)}</span>`:""}</div><div class="muted" style="white-space:pre-wrap">${esc(x.description||"")}</div><button class="btn" style="margin-top:10px" onclick="showListing('${x.id}')">تفاصيل العقار</button></div></article>`).join(""):'<div class="empty">لا توجد إعلانات منشورة لهذا المكتب حالياً.</div>';
+}
+function showListing(id){const x=(officeData?.listings||[]).find(v=>v.id===id);if(!x)return;trackVisit("listing",id);const imgs=(x.images||[]).map(u=>`<img src="${esc(u)}" alt="صورة العقار">`).join("");const o=officeData.office||{};const wa=String(o.whatsapp||"").replace(/\D/g,"");const phone=String(o.contact_phone||"").replace(/\D/g,"");$("detailTitle").textContent=x.title||"تفاصيل العقار";$("detailContent").innerHTML=`<div class="muted">📍 ${esc(x.governorate||"")}${x.area?" – "+esc(x.area):""}</div><div class="price">${money(x)}</div><div class="meta">${esc(x.deal_type||"")} · ${esc(x.property_type||"")}${x.area_m2?" · "+esc(x.area_m2)+" م²":""}${x.rooms?" · "+esc(x.rooms)+" غرف":""}${x.floor?" · الطابق: "+esc(x.floor):""}${x.ownership_type?" · الملكية: "+esc(x.ownership_type):""}${x.salon_count!==null&&x.salon_count!==undefined?" · الصالونات: "+esc(x.salon_count):""}${x.balcony?" · "+esc(x.balcony):""}</div>${imgs?`<div class="gallery">${imgs}</div>`:""}<p style="white-space:pre-wrap">${esc(x.description||"لا يوجد وصف إضافي.")}</p>${wa?`<a class="btn" target="_blank" rel="noopener" href="https://wa.me/${esc(wa)}">واتساب المكتب</a>`:""}${phone?`<a class="btn" style="background:#eaf4ef;color:#0b5c4b" href="tel:${esc(phone)}">اتصال بالمكتب</a>`:""}`;$("detailModal").classList.remove("hidden")}
+function closeDetail(){$("detailModal").classList.add("hidden")}
+async function init(){trackVisit("page");const slug=new URLSearchParams(location.search).get("slug");if(!slug){$("profile").innerHTML='<div class="loading">رابط المكتب غير مكتمل.</div>';return}const {data,error}=await sb.rpc("get_public_office_by_slug",{p_slug:slug});if(error||!data?.office){$("profile").innerHTML='<div class="loading">لم نعثر على هذا المكتب أو أن صفحته غير متاحة حالياً.</div>';$("cards").innerHTML="";return}render(data)}
+init();
+</script></body></html>
