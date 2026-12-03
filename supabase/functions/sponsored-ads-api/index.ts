@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { validateSponsoredCreativeMetadata } from "../_shared/sponsored-creative.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -31,18 +32,9 @@ Deno.serve(async (req) => {
       if (error || !data) {
         return { valid: false, message: "تعذر التحقق من ملف المادة الإعلانية المخزّن." };
       }
-      const contentType = String(data.contentType || "").toLowerCase();
-      const size = Number(data.size || 0);
-      const typeMatches = creativeType === "image"
-        ? contentType.startsWith("image/")
-        : creativeType === "video" ? contentType.startsWith("video/") : false;
-      const valid = allowedMime.has(contentType)
-        && typeMatches
-        && Number.isFinite(size)
-        && size > 0
-        && size <= 10 * 1024 * 1024;
+      const validation = validateSponsoredCreativeMetadata(data, creativeType);
       return {
-        valid,
+        valid: validation.valid,
         message: "نوع الملف الفعلي أو حجمه لا يطابق شروط الإعلان الممول.",
       };
     };
