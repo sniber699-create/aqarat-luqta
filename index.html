@@ -290,6 +290,7 @@ async function loadPublic(){
  }catch(e){console.warn("Public office list unavailable",e)}
  items=(data||[]).map(row=>({...fmt(row),office:officeMap.get(row.office_id)||null}));
  render();
+ await loadSponsoredAds();
 }
 async function sponsoredApi(payload){
  const response=await fetch(SPONSORED_API_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_ANON_KEY},body:JSON.stringify(payload)});
@@ -674,13 +675,13 @@ function showDetail(id){
 function closeDetail(){$("detailModal").classList.add("hidden")}
 
 
-let appUpdateRegistration=null,appUpdateReloading=false;
+let appUpdateRegistration=null,appUpdateReloading=false,appUpdateApproved=false;
 function showAppUpdateNotice(registration){
  if(document.getElementById("appUpdateBanner"))return;
  const banner=document.createElement("div");banner.id="appUpdateBanner";banner.className="app-update-banner";
  const label=document.createElement("span");label.textContent="يتوفر تحديث جديد لمنصة عقارات لقطة.";
  const button=document.createElement("button");button.type="button";button.textContent="تحديث الآن";
- button.addEventListener("click",()=>{const waiting=registration.waiting;if(waiting){waiting.postMessage({type:"SKIP_WAITING"});button.disabled=true;button.textContent="جارٍ التحديث…";}});
+ button.addEventListener("click",()=>{const waiting=registration.waiting;if(waiting){appUpdateApproved=true;waiting.postMessage({type:"SKIP_WAITING"});button.disabled=true;button.textContent="جارٍ التحديث…";}});
  banner.append(label,button);document.body.appendChild(banner);
 }
 if("serviceWorker" in navigator){
@@ -698,7 +699,7 @@ if("serviceWorker" in navigator){
   }).catch(error=>console.warn("PWA registration:",error));
  });
  navigator.serviceWorker.addEventListener("controllerchange",()=>{
-  if(appUpdateReloading)return;appUpdateReloading=true;window.location.reload();
+  if(!appUpdateApproved||appUpdateReloading)return;appUpdateReloading=true;window.location.reload();
  });
 }
 
