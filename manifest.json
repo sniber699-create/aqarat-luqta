@@ -1,0 +1,39 @@
+{
+  "id": "/",
+  "name": "عقارات لقطة - المنصة العقارية السورية",
+  "short_name": "عقارات لقطة",
+  "description": "منصة سورية مجانية لعرض وطلب العقارات للبيع والإيجار في جميع المحافظات السورية، وتسهّل التواصل بين المالكين والباحثين عن العقارات.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b5c4b",
+  "theme_color": "#0b5c4b",
+  "categories": [
+    "business",
+    "lifestyle"
+  ],
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "/icons/launchericon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/launchericon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
