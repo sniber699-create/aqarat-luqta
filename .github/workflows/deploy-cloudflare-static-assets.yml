@@ -42,7 +42,8 @@ jobs:
 
           cp index.html office.html office-manager.html manifest.json service-worker.js .deploy/public/
           cp -R icons/. .deploy/public/icons/
-          cp admin/index.html .deploy/admin/index.html
+          cp admin/index.html admin/manifest.webmanifest admin/admin-sw.js .deploy/admin/
+          cp -R icons/. .deploy/admin/icons/
 
           test -s .deploy/public/index.html
           test -s .deploy/public/office.html
@@ -52,6 +53,11 @@ jobs:
           test -s .deploy/public/icons/launchericon-192x192.png
           test -s .deploy/public/icons/apple-touch-icon.png
           test -s .deploy/admin/index.html
+          test -s .deploy/admin/manifest.webmanifest
+          test -s .deploy/admin/admin-sw.js
+          test -s .deploy/admin/icons/launchericon-192x192.png
+          test -s .deploy/admin/icons/launchericon-512x512.png
+          test -s .deploy/admin/icons/apple-touch-icon.png
 
       - name: Deploy public website assets
         uses: cloudflare/wrangler-action@v4
@@ -78,6 +84,9 @@ jobs:
           curl --location --fail --silent --show-error --retry 5 --retry-delay 3 https://aqarat-luqta.sniber699.workers.dev/office.html -o /tmp/office.html
           curl --location --fail --silent --show-error --retry 5 --retry-delay 3 https://aqarat-luqta.sniber699.workers.dev/office-manager.html -o /tmp/office-manager.html
           curl --location --fail --silent --show-error --retry 5 --retry-delay 3 https://aqarat-luqta-admin.sniber699.workers.dev/ -o /tmp/admin.html
+          curl --location --fail --silent --show-error --retry 5 --retry-delay 3 https://aqarat-luqta-admin.sniber699.workers.dev/manifest.webmanifest -o /tmp/admin-manifest.json
+          curl --location --fail --silent --show-error --retry 5 --retry-delay 3 https://aqarat-luqta-admin.sniber699.workers.dev/admin-sw.js -o /tmp/admin-sw.js
+          curl --location --fail --silent --show-error --retry 5 --retry-delay 3 https://aqarat-luqta-admin.sniber699.workers.dev/icons/launchericon-192x192.png -o /tmp/admin-icon-192.png
           # Verify each published HTML page by its stable brand marker.
           # Avoid checking internal JavaScript implementation strings that may not be
           # present in the rendered/served HTML response.
@@ -85,3 +94,5 @@ jobs:
           grep -q "عقارات لقطة" /tmp/office.html
           grep -q "عقارات لقطة" /tmp/office-manager.html
           grep -q "عقارات لقطة" /tmp/admin.html
+          grep -q '"start_url"' /tmp/admin-manifest.json
+          grep -q '"/admin-sw.js"' /tmp/admin.html
