@@ -435,7 +435,8 @@ revoke all on function public.admin_visitor_stats() from public,anon;
 grant execute on function public.admin_visitor_stats() to authenticated;
 
 -- Source migration: reviewed9_restore_top_listing_stats_secure
--- Production-safe visitor statistics function\ncreate or replace function public.admin_visitor_stats()
+-- Production-safe visitor statistics function
+create or replace function public.admin_visitor_stats()
 returns jsonb
 language plpgsql
 security definer
@@ -520,7 +521,8 @@ with check (
 );
 
 -- Source migration: reviewed9_cleanup_private_contact_on_return
--- Restore original private WhatsApp contact when a listing returns to its owner\ncreate or replace function public.manager_reassign_listing_safe(
+-- Restore original private WhatsApp contact when a listing returns to its owner
+create or replace function public.manager_reassign_listing_safe(
   p_office_id uuid,
   p_listing_id uuid,
   p_target_user_id uuid default null,
