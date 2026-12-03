@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { resolveSiteUrlForSupabaseProject } from "../shared/site-url.ts";
 const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -17,20 +18,7 @@ Deno.serve(async (req) => {
     const {data:authData,error:authError}=await caller.auth.getUser();
     if(authError||!authData.user) return respond({error:"جلسة الدخول غير صالحة."},401);
     const admin=createClient(url,service,{auth:{persistSession:false,autoRefreshToken:false}});
-    const safeSiteUrl=():string|null=>{
-      try{
-        const projectHost=new URL(url).hostname.toLowerCase();
-        const destination=projectHost==="aapduimdllxsqgohmnad.supabase.co"
-          ?"https://aqarat-luqta-test-ui.pages.dev/"
-          :projectHost==="lslcprusixcatigmaoza.supabase.co"
-            ?"https://aqarat-luqta.sniber699.workers.dev/"
-            :null;
-        if(!destination)return null;
-        const parsed=new URL(destination);
-        if(parsed.protocol!=="https:"||parsed.username||parsed.password||parsed.port||parsed.pathname!=="/"||parsed.search||parsed.hash)return null;
-        return parsed.origin+"/";
-      }catch{return null;}
-    };
+    const safeSiteUrl=():string|null=>resolveSiteUrlForSupabaseProject(url);
     const {data:profile,error:profileError}=await admin.from("profiles").select("role").eq("id",authData.user.id).maybeSingle();
     if(profileError||profile?.role!=="admin") return respond({error:"غير مصرح: هذه الوظيفة لمدير المنصة فقط."},403);
     const body=await req.json().catch(()=>({})), action=String(body.action||"");
