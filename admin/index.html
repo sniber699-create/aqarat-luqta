@@ -33,7 +33,7 @@ table{width:100%;border-collapse:collapse;min-width:680px}th,td{padding:12px 9px
 <div class="top"><div><h2 style="margin:0">نظرة عامة</h2><p class="note">بيانات مباشرة من قاعدة بيانات عقارات لقطة.</p></div><button id="refresh" class="light">تحديث البيانات</button></div>
 <div id="stats" class="stats"></div><div id="overviewMsg" class="msg hidden" role="status" aria-live="polite"></div>
 <section class="panel" style="margin-bottom:16px"><div class="top"><h3>إحصائيات الزوار</h3><span class="note">تبدأ من وقت تفعيل الإحصائيات</span></div><div id="visitorStats" class="stats"></div><h4>أكثر العقارات مشاهدة خلال آخر 30 يوماً</h4><div id="topViewed" class="note">جارٍ تحميل الإحصائيات…</div></section>
-<div class="tabs"><button data-tab="users" class="active">المستخدمون</button><button data-tab="listings">الإعلانات</button><button data-tab="offices">إدارة المكاتب</button></div>
+<div class="tabs"><button data-tab="users" class="active">المستخدمون</button><button data-tab="listings">الإعلانات</button><button data-tab="offices">إدارة المكاتب</button><button data-tab="sponsored">مركز الإعلانات الممولة</button></div>
 <section id="usersPanel" class="panel"><div class="top"><h3>حسابات المستخدمين</h3><button id="reloadUsers" class="gold">تحديث الحسابات</button></div>
 <p class="note">يمكن إعادة إرسال رسالة التأكيد. تفعيل حساب غير مؤكد متاح فقط بعد التحقق يدوياً من هوية صاحبه خارج المنصة.</p>
 <div id="usersMsg" class="msg hidden"></div><div class="tablewrap"><table><thead><tr><th>البريد</th><th>الدور</th><th>حالة البريد</th><th>تاريخ التسجيل</th><th>الإجراءات</th></tr></thead><tbody id="usersRows"></tbody></table></div></section>
@@ -66,17 +66,42 @@ table{width:100%;border-collapse:collapse;min-width:680px}th,td{padding:12px 9px
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" id="saveOfficeEdit" class="gold">حفظ بيانات المكتب</button><button type="button" id="cancelOfficeEdit2" class="light">إلغاء</button></div>
  </section>
 </section>
+<section id="sponsoredPanel" class="panel hidden">
+ <div class="top"><div><h3>مركز الإعلانات الممولة</h3><p class="note">المنصة والإعلانات العقارية العادية مجانية. لا يظهر الإعلان الممول قبل مراجعتك وتأكيد الدفع والتفعيل من هنا.</p></div><button id="reloadSponsored" class="gold">تحديث الطلبات</button></div>
+ <div id="sponsoredStats" class="stats"></div><div id="sponsoredMsg" class="msg hidden"></div>
+ <h4>الطلبات والحملات</h4>
+ <div class="tablewrap"><table><thead><tr><th>الإعلان والمعلن</th><th>النوع</th><th>الحالة</th><th>الدفع</th><th>القيمة</th><th>المدة / الانتهاء</th><th>إجراءات</th></tr></thead><tbody id="sponsoredRows"></tbody></table></div>
+ <section id="sponsoredEditor" class="panel hidden" style="margin-top:18px;border:2px solid #d5a64b">
+  <div class="top"><h3 style="margin:0">مراجعة وتحديد الحملة</h3><button type="button" class="light" id="cancelSponsoredEdit">إغلاق</button></div>
+  <input type="hidden" id="sponsoredAdId">
+  <div id="sponsoredPreview" class="note"></div>
+  <div class="grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+   <div><label>حالة الطلب</label><select id="sponsoredStatus" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:9px"><option value="pending_review">بانتظار المراجعة</option><option value="approved">موافق عليه بانتظار الدفع</option><option value="active">مفعّل</option><option value="paused">موقوف مؤقتاً</option><option value="rejected">مرفوض</option><option value="expired">منتهي</option></select></div>
+   <div><label>حالة الدفع</label><select id="sponsoredPayment" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:9px"><option value="unpaid">لم يُستلم</option><option value="paid">تم استلام المبلغ</option></select></div>
+   <div><label>قيمة الإعلان</label><input id="sponsoredPrice" type="number" min="0" step="0.01" placeholder="حدد السعر"></div>
+   <div><label>العملة</label><select id="sponsoredCurrency" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:9px"><option>ل.س</option><option>$</option><option>€</option></select></div>
+   <div><label>مدة الإعلان بالأيام</label><input id="sponsoredDuration" type="number" min="1" max="365" placeholder="عدد الأيام"></div>
+   <div><label>مكان الظهور</label><select id="sponsoredPlacement" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:9px"><option value="">اختر مكان الظهور</option><option value="home_top">أعلى الصفحة الرئيسية</option><option value="home_middle">بين البحث والعقارات</option><option value="home_bottom">أسفل العقارات</option></select></div>
+   <div><label>بداية الحملة</label><input id="sponsoredStart" type="datetime-local"></div>
+   <div style="grid-column:1/-1"><label>ملاحظات الإدارة</label><textarea id="sponsoredNotes" rows="3" maxlength="2000" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:9px;font:inherit"></textarea></div>
+  </div>
+  <p class="note">لا يمكن تفعيل الحملة إلا بعد تحديد السعر والمدة والمكان وتأكيد استلام المبلغ. تنتهي تلقائياً عند تاريخ الانتهاء ولا تعود للظهور.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" id="saveSponsoredEdit" class="gold">حفظ ومراجعة الحملة</button><button type="button" id="cancelSponsoredEdit2" class="light">إلغاء</button></div>
+ </section>
+</section>
 </section></main>
 <script>
 const SUPABASE_URL="https://lslcprusixcatigmaoza.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_K854-N0CQ_JGe8xdnxhxMw_lSn-9gyI";
 const API_URL=SUPABASE_URL+"/functions/v1/admin-api";
+const SPONSORED_API_URL=SUPABASE_URL+"/functions/v1/sponsored-ads-api";
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 const $=id=>document.getElementById(id);
 let officeCache=[];
 function msg(id,text,error=false){$(id).textContent=text;$(id).classList.remove("hidden","error");if(error)$(id).classList.add("error")}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 async function api(action,extra={}){const {data:{session}}=await sb.auth.getSession();if(!session)throw Error("انتهت جلسة الدخول. سجّل الدخول مجدداً.");const r=await fetch(API_URL,{method:"POST",cache:"no-store",headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token},body:JSON.stringify({action,...extra})});const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||"تعذر تنفيذ الطلب");return j}
+async function sponsoredAdminApi(action,extra={}){const {data:{session}}=await sb.auth.getSession();if(!session)throw Error("انتهت جلسة الدخول. سجّل الدخول مجدداً.");const r=await fetch(SPONSORED_API_URL,{method:"POST",cache:"no-store",headers:{"Content-Type":"application/json","apikey":SUPABASE_ANON_KEY,"Authorization":"Bearer "+session.access_token},body:JSON.stringify({action,...extra})});const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||"تعذر تنفيذ طلب الإعلان الممول");return j}
 async function showApp(){const {data:{session}}=await sb.auth.getSession();if(!session){$("login").classList.remove("hidden");$("app").classList.add("hidden");$("logout").classList.add("hidden");$("who").classList.add("hidden");return}
 try{await api("overview");$("login").classList.add("hidden");$("app").classList.remove("hidden");$("logout").classList.remove("hidden");$("who").textContent=session.user.email;$("who").classList.remove("hidden");await refreshAll()}catch(e){$("app").classList.add("hidden");$("logout").classList.add("hidden");$("who").classList.add("hidden");$("login").classList.remove("hidden");msg("loginMsg",e.message,true)}}
 async function refreshOverview(){
@@ -92,7 +117,7 @@ async function refreshAll(){
  try{
   // Fetch overview explicitly and independently before loading the detailed tables.
   const overview=await refreshOverview();
-  await Promise.all([loadUsers(),loadListings(),loadOffices(),loadVisitorStats()]);
+  await Promise.all([loadUsers(),loadListings(),loadOffices(),loadVisitorStats(),loadSponsoredAds()]);
   console.info("Aqarat Luqta production admin overview refreshed",overview);
  }catch(e){
   const message=String(e?.message||e||"خطأ غير معروف");
@@ -169,6 +194,49 @@ async function setOfficeStatus(office_id,status){
  try{await api("set_office_status",{office_id,status});msg("officesMsg",success);closeOfficeEditor();await loadOffices()}
  catch(e){msg("officesMsg",e.message,true)}
 }
+let sponsoredCache=[];
+const sponsoredStatusLabels={pending_review:"بانتظار المراجعة",approved:"موافق عليه بانتظار الدفع",active:"مفعّل",paused:"موقوف",rejected:"مرفوض",expired:"منتهي"};
+async function loadSponsoredAds(){
+ try{
+  const d=await sponsoredAdminApi("list_admin_ads");sponsoredCache=d.ads||[];
+  const now=Date.now();
+  const effective=a=>a.status==="active"&&a.ends_at&&new Date(a.ends_at).getTime()<=now?"expired":a.status;
+  const pending=sponsoredCache.filter(a=>effective(a)==="pending_review").length;
+  const active=sponsoredCache.filter(a=>effective(a)==="active").length;
+  const expired=sponsoredCache.filter(a=>effective(a)==="expired").length;
+  const paid=sponsoredCache.filter(a=>a.payment_status==="paid").reduce((n,a)=>n+Number(a.price||0),0);
+  const due=sponsoredCache.filter(a=>a.payment_status!=="paid"&&Number(a.price||0)>0).reduce((n,a)=>n+Number(a.price||0),0);
+  $("sponsoredStats").innerHTML=[["طلبات جديدة",pending],["حملات فعّالة",active],["حملات منتهية",expired],["مبالغ مستلمة",paid.toLocaleString("ar-SY")],["مبالغ بانتظار التحصيل",due.toLocaleString("ar-SY")]].map(x=>`<div class="stat"><span>${x[0]}</span><strong>${x[1]}</strong></div>`).join("");
+  $("sponsoredRows").innerHTML=sponsoredCache.map(a=>{
+   const st=effective(a),date=a.ends_at?new Date(a.ends_at).toLocaleString("ar-SY"):"لم تحدد";
+   const type=a.creative_type==="image"?"صورة":a.creative_type==="video"?"فيديو":"نصي";
+   const preview=a.preview_url?`<div class="note"><a href="${esc(a.preview_url)}" target="_blank" rel="noopener">معاينة المادة الإعلانية</a></div>`:"";
+   return `<tr><td><b>${esc(a.title)}</b><div class="note">${esc(a.advertiser_name)} · ${esc(a.contact_phone)}</div>${preview}</td><td>${type}</td><td><span class="pill ${st==="active"?"ok":st==="pending_review"?"warn":st==="rejected"?"bad":""}">${sponsoredStatusLabels[st]||esc(st)}</span></td><td>${a.payment_status==="paid"?'<span class="pill ok">مستلم</span>':'<span class="pill warn">غير مستلم</span>'}</td><td>${a.price==null?"لم يحدد":Number(a.price).toLocaleString("ar-SY")+" "+esc(a.currency)}</td><td>${Number(a.duration_days||a.requested_duration_days||0)||"—"} يوم<div class="note">${date}</div></td><td><button class="light" data-sponsored-edit="${esc(a.id)}">مراجعة / تعديل</button></td></tr>`;
+  }).join("")||'<tr><td colspan="7">لا توجد طلبات إعلانات ممولة حتى الآن.</td></tr>';
+  $("sponsoredMsg").classList.add("hidden");
+ }catch(e){msg("sponsoredMsg",e.message,true)}
+}
+function editSponsoredAd(id){
+ const a=sponsoredCache.find(x=>x.id===id);if(!a)return;
+ $("sponsoredAdId").value=a.id;$("sponsoredStatus").value=a.status;$("sponsoredPayment").value=a.payment_status;
+ $("sponsoredPrice").value=a.price??"";$("sponsoredCurrency").value=a.currency||"ل.س";
+ $("sponsoredDuration").value=a.duration_days??a.requested_duration_days??"";
+ $("sponsoredPlacement").value=a.placement||"";
+ $("sponsoredStart").value=a.starts_at?new Date(a.starts_at).toISOString().slice(0,16):new Date().toISOString().slice(0,16);
+ $("sponsoredNotes").value=a.admin_notes||"";
+ const preview=a.preview_url?(a.creative_type==="image"?`<img src="${esc(a.preview_url)}" alt="" style="max-width:220px;max-height:160px;object-fit:contain">`:a.creative_type==="video"?`<video src="${esc(a.preview_url)}" controls style="max-width:260px;max-height:180px"></video>`:""):"";
+ $("sponsoredPreview").innerHTML=`<b>${esc(a.title)}</b> · ${esc(a.advertiser_name)} · ${esc(a.contact_phone)}<p>${esc(a.content_text||"")}</p>${preview}<p class="note">التصنيف: ${esc(a.category)} · طلب مكان: ${esc(a.requested_placement||"غير محدد")} · المدة المطلوبة: ${esc(a.requested_duration_days||"غير محددة")} يوم · طلب تجهيز: ${a.needs_design?"نعم":"لا"}</p>`;
+ $("sponsoredEditor").classList.remove("hidden");$("sponsoredEditor").scrollIntoView({behavior:"smooth"});
+}
+function closeSponsoredEditor(){$("sponsoredEditor").classList.add("hidden")}
+async function saveSponsoredAd(){
+ const button=$("saveSponsoredEdit");button.disabled=true;button.textContent="جارٍ الحفظ…";
+ try{
+  const payload={ad_id:$("sponsoredAdId").value,status:$("sponsoredStatus").value,payment_status:$("sponsoredPayment").value,price:$("sponsoredPrice").value,currency:$("sponsoredCurrency").value,duration_days:$("sponsoredDuration").value,placement:$("sponsoredPlacement").value,starts_at:new Date($("sponsoredStart").value).toISOString(),admin_notes:$("sponsoredNotes").value};
+  const d=await sponsoredAdminApi("update_admin_ad",payload);msg("sponsoredMsg",d.message||"تم حفظ الحملة.");closeSponsoredEditor();await loadSponsoredAds();
+ }catch(e){msg("sponsoredMsg",e.message,true)}
+ finally{button.disabled=false;button.textContent="حفظ ومراجعة الحملة"}
+}
 async function createOffice(){
  const name=$("newOfficeName").value.trim(),manager_email=$("newManagerEmail").value.trim();
  if(!name||!manager_email){msg("officesMsg","أدخل اسم المكتب وبريد مديره.",true);return}
@@ -209,8 +277,8 @@ sb.auth.onAuthStateChange((event,nextSession)=>{
   }
  },0);
 });
-$("refresh").onclick=refreshAll;$("reloadUsers").onclick=loadUsers;$("reloadListings").onclick=loadListings;
+$("refresh").onclick=refreshAll;$("reloadUsers").onclick=loadUsers;$("reloadListings").onclick=loadListings;$("reloadSponsored").onclick=loadSponsoredAds;$("saveSponsoredEdit").onclick=saveSponsoredAd;$("cancelSponsoredEdit").onclick=closeSponsoredEditor;$("cancelSponsoredEdit2").onclick=closeSponsoredEditor;$("sponsoredRows").addEventListener("click",e=>{const b=e.target.closest("[data-sponsored-edit]");if(b)editSponsoredAd(b.dataset.sponsoredEdit)});
 $("listingRows").addEventListener("click",e=>{const button=e.target.closest("[data-listing-status]");if(button)setListingStatus(button.dataset.listingId,button.dataset.listingStatus)});$("reloadOffices").onclick=loadOffices;$("createOfficeBtn").onclick=createOffice;
-document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));$("usersPanel").classList.toggle("hidden",b.dataset.tab!=="users");$("listingsPanel").classList.toggle("hidden",b.dataset.tab!=="listings");$("officesPanel").classList.toggle("hidden",b.dataset.tab!=="offices");if(b.dataset.tab==="offices")loadOffices()});
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));$("usersPanel").classList.toggle("hidden",b.dataset.tab!=="users");$("listingsPanel").classList.toggle("hidden",b.dataset.tab!=="listings");$("officesPanel").classList.toggle("hidden",b.dataset.tab!=="offices");$("sponsoredPanel").classList.toggle("hidden",b.dataset.tab!=="sponsored");if(b.dataset.tab==="offices")loadOffices();if(b.dataset.tab==="sponsored")loadSponsoredAds()});
 showApp();
 </script></body></html>
