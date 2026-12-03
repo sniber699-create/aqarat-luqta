@@ -221,3 +221,13 @@
 - مقارنة GitHub مع `main`: ahead 89 / behind 0؛ نقطة الأساس المشتركة `8fbac2f09eb69069b8ce02b135e165632a020507`.
 - `main` لم يتغير، ولا يوجد دمج أو نشر إنتاجي.
 - آخر تشغيل Playwright `47223008390` نجح 9/9 على commit `9b38baaa1ca7fcbb481c29685dbb9613244e4bef`؛ التغييرات اللاحقة على docs فقط.
+
+
+## تحديث 2026-12-04 — نجاح تغطية الإجراءات الحساسة في Playwright
+- أضيفت اختبارات رفض الطلبات غير المصادقة والرموز غير الصالحة لكل 24 إجراءً حساساً عبر manager-api وadmin-api وsponsored-ads-api.
+- التشغيل [47224109016](https://github.com/sniber699-create/aqarat-luqta/actions/runs/47224109016) على commit `4e9db9b1046d1adb608989278e748354d0097efa` اكتمل بنجاح: **15 passed (14.1s)**.
+- Artifact ID `15783536079` صالح حتى 2026-12-10.
+- إعادة قراءة counts في Supabase test بعد التشغيل: profiles=5، listings=4، offices=1، office_members=3، office_listing_delete_requests=1، sponsored_ads=0. لا تغيير في سجلات الأعمال.
+- لم تُستخدم كلمات مرور أو رموز جلسات ولم تُنشأ حسابات أو ترسل دعوات. لم يتغير Auth أو SQL/RLS/grants أو الوظائف المنشورة.
+- لم يتغير الإنتاج أو Cloudflare أو main.
+- التالي: تجهيز جلسات QA آمنة منفصلة للأدوار الثلاثة في test؛ بعدها اختبارات صلاحيات موجبة وسالبة، ثم رحلة sponsored ads ورفع ملف تجريبي دون دفع حقيقي.
