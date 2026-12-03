@@ -8,9 +8,6 @@ const cors = {
 };
 const allowedMime = new Set(["image/jpeg","image/png","image/webp","video/mp4","video/webm"]);
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-// Paid sponsored placements are parked while the platform is free for everyone.
-const SPONSORED_ADS_ENABLED = false;
-
 Deno.serve(async (req) => {
   const respond = (body: unknown, status = 200) =>
     new Response(JSON.stringify(body), { status, headers: cors });
@@ -26,7 +23,6 @@ Deno.serve(async (req) => {
     if (raw.length > 200_000) return respond({ error: "حجم الطلب أكبر من المسموح." }, 413);
     const body = JSON.parse(raw || "{}");
     const action = String(body.action || "");
-    if (!SPONSORED_ADS_ENABLED) return respond({ error: "ميزة الإعلانات الممولة مؤجلة حالياً؛ المنصة مجانية بالكامل." }, 410);
     const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
 
     if (action === "active_ads") {
