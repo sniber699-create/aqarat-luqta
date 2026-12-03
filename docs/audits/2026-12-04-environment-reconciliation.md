@@ -148,3 +148,23 @@
 - امتيازات الأعمدة في `listings`: الإنتاج 149، الاختبار 192. الامتيازات الإضافية في الاختبار تخص `service_role`، وتشمل INSERT على أعمدة الإعلانات، إضافة إلى صلاحيات أعمدة البيع/الإيجار الأربعة الجديدة.
 - سياسات `storage` على `objects`: الإنتاج 10، الاختبار 9. السياسة الزائدة في الإنتاج هي `objects.users delete own property images` (DELETE).
 - لا نستنتج أن زيادة صلاحيات الاختبار تعني ضرورة نسخها للإنتاج؛ يجب تحديد سبب كل منحة والتحقق من حدود RLS وعمليات الوظائف قبل أي تغيير.
+
+
+## 12) فروق الإجراءات الفعلية داخل Edge Functions
+تم استخراج أسماء إجراءات API من ملفات الوظائف نفسها، وليس الاعتماد على رقم الإصدار فقط:
+
+### manager-api
+- مشتركة بين الاختبار والإنتاج: `accept_invite`, `cleanup_my_images`, `delete_listing`, `delete_my_listing`, `get_dashboard`, `invite_employee`, `reassign_listing`, `request_delete_listing`, `review_delete_request`, `set_member_status`, `update_listing`, `update_office`.
+- موجودة في الاختبار فقط: `mark_listing_rented`, `mark_listing_sold`.
+- لم يظهر إجراء حصري للإنتاج في قائمة الإجراءات المستخرجة.
+
+### admin-api
+- مشتركة: `confirm_user`, `create_office`, `delete_listing`, `get_maintenance`, `list_listings`, `list_offices`, `list_users`, `overview`, `resend_confirmation`, `set_listing_status`, `set_maintenance`, `set_office_status`, `update_office`.
+- موجودة في الاختبار فقط: `cancel_manager_invite`, `delete_rented_listing`, `delete_sold_listing`, `list_rented_listings`, `list_sold_listings`, `restore_user`, `suspend_user`.
+- لم يظهر إجراء حصري للإنتاج في قائمة الإجراءات المستخرجة.
+
+### sponsored-ads-api
+- مشتركة: `active_ads`, `admin_cleanup_upload`, `admin_create_upload`, `cleanup_upload`, `create_upload`, `list_admin_ads`, `submit_request`, `update_admin_ad`.
+- موجودة في الاختبار فقط: `delete_admin_ad`.
+
+هذه الفروق تعني أن عدداً من قدرات الاختبار (البيع/الإيجار، إدارة الحسابات، إلغاء دعوة مدير، حذف إعلان ممول) لم تكن موجودة في نسخ Edge Functions الإنتاج عند هذا الفحص. يلزم ربط كل إجراء بواجهة الاستخدام واختبار صلاحياته قبل إعداد النقل.
