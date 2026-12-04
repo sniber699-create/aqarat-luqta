@@ -29,6 +29,11 @@ jobs:
           QA_ADMIN_PASSWORD: ${{ secrets.QA_ADMIN_PASSWORD }}
         shell: bash
         run: |
+          if [[ -n "$QA_MANAGER_EMAIL" && -n "$QA_MANAGER_PASSWORD" ]]; then
+            echo "manager_ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "manager_ready=false" >> "$GITHUB_OUTPUT"
+          fi
           if [[ -n "$QA_MANAGER_EMAIL" && -n "$QA_MANAGER_PASSWORD" && -n "$QA_EMPLOYEE_EMAIL" && -n "$QA_EMPLOYEE_PASSWORD" && -n "$QA_ADMIN_EMAIL" && -n "$QA_ADMIN_PASSWORD" ]]; then
             echo "ready=true" >> "$GITHUB_OUTPUT"
           else
@@ -58,9 +63,20 @@ jobs:
           QA_ADMIN_EMAIL: ${{ secrets.QA_ADMIN_EMAIL }}
           QA_ADMIN_PASSWORD: ${{ secrets.QA_ADMIN_PASSWORD }}
         run: npx playwright test tests/auth-positive.spec.js
+      - name: Run office asset Storage lifecycle check
+        if: steps.qa-secrets.outputs.manager_ready == 'true' && steps.qa-secrets.outputs.ready != 'true'
+        working-directory: qa/playwright
+        env:
+          CI: 'true'
+          API_ONLY: 'true'
+          SUPABASE_TEST_URL: https://aapduimdllxsqgohmnad.supabase.co
+          SUPABASE_TEST_PUBLISHABLE_KEY: sb_publishable_zzKEGJKAyRRM4UJ--IZ-BQ_ecWHgjTh
+          QA_MANAGER_EMAIL: ${{ secrets.QA_MANAGER_EMAIL }}
+          QA_MANAGER_PASSWORD: ${{ secrets.QA_MANAGER_PASSWORD }}
+        run: npx playwright test tests/auth-positive.spec.js -g "office manager can upload, publicly read, and delete an office identity image"
       - name: Explain why authenticated checks were skipped
-        if: steps.qa-secrets.outputs.ready != 'true'
-        run: echo "Authenticated QA checks were skipped because isolated QA credentials are not configured. No existing user sessions or credentials were used."
+        if: steps.qa-secrets.outputs.manager_ready != 'true'
+        run: echo "Live office Storage and authenticated-role checks were skipped because isolated QA manager credentials are not configured. No existing user sessions or credentials were used."
       - name: Upload API report
         if: always()
         uses: actions/upload-artifact@v4
