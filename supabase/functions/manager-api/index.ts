@@ -80,7 +80,7 @@ Deno.serve(async(req)=>{
         if(image.startsWith("draft:")){
           const path=draftImagePath(image);if(!path)throw new Error("مسار صورة مؤقتة غير صالح.");next.push(image);continue;
         }
-        const path=propertyImagePaths([image])[0];if(!path){next.push(image);continue;}
+        const path=propertyImagePaths([image])[0];if(!path)throw new Error("إحدى الصور القديمة ليست ضمن مخزن الصور المعروف؛ أوقفنا التعديل لحماية خصوصيتها.");
         const slash=path.lastIndexOf("/"),folder=path.slice(0,slash),name=path.slice(slash+1);
         const {data:found,error:listError}=await admin.storage.from("property-images-draft-qa").list(folder,{search:name});
         if(listError)throw new Error("تعذر التحقق من النسخة الخاصة للصورة: "+listError.message);
@@ -128,8 +128,19 @@ Deno.serve(async(req)=>{
     const path=draftImagePath(image);
     if(!path||!path.startsWith(user.id+"/"))return respond({error:"تحتوي قائمة الصور على صورة لا تملك صلاحية استخدامها."},403);
    }
+   const title=String(requested.title||"").trim(),governorate=String(requested.governorate||""),dealType=String(requested.deal_type||""),price=Number(requested.price),currency=String(requested.currency||"ل.س");
+   const validGovernorates=["دمشق","ريف دمشق","حلب","حمص","حماة","اللاذقية","طرطوس","إدلب","درعا","السويداء","القنيطرة","دير الزور","الرقة","الحسكة"];
+   if(title.length<3||title.length>110)return respond({error:"عنوان الإعلان يجب أن يكون بين 3 و110 أحرف."},400);
+   if(!validGovernorates.includes(governorate))return respond({error:"اختر محافظة صحيحة."},400);
+   if(!["للبيع","للإيجار"].includes(dealType))return respond({error:"نوع العرض غير صحيح."},400);
+   if(!Number.isFinite(price)||price<0)return respond({error:"السعر غير صحيح."},400);
+   if(!["ل.س","$","€"].includes(currency))return respond({error:"العملة غير صحيحة."},400);
+   const areaM2=requested.area_m2===null||requested.area_m2===""?null:Number(requested.area_m2),rooms=requested.rooms===null||requested.rooms===""?null:Number(requested.rooms),salonCount=requested.salon_count===null||requested.salon_count===""||requested.salon_count===undefined?null:Number(requested.salon_count);
+   if(areaM2!==null&&(!Number.isFinite(areaM2)||areaM2<0))return respond({error:"المساحة غير صحيحة."},400);
+   if(rooms!==null&&(!Number.isInteger(rooms)||rooms<0))return respond({error:"عدد الغرف غير صحيح."},400);
+   if(salonCount!==null&&(!Number.isInteger(salonCount)||salonCount<0||salonCount>20))return respond({error:"عدد الصالونات غير صحيح."},400);
    const moved=await privatizeListingImages(images);
-   const patch={title:String(requested.title||"").trim(),governorate:String(requested.governorate||""),area:String(requested.area||"").slice(0,150),property_type:String(requested.property_type||"شقة").slice(0,60),deal_type:String(requested.deal_type||""),price:Number(requested.price),currency:String(requested.currency||"ل.س"),area_m2:requested.area_m2??null,rooms:requested.rooms??null,floor:requested.floor??null,ownership_type:requested.ownership_type??null,salon_count:requested.salon_count??null,balcony:requested.balcony??null,whatsapp:String(requested.whatsapp||"").replace(/\D/g,"").slice(0,20),description:String(requested.description||"").slice(0,1800),images:moved.images,status:"pending",updated_at:new Date().toISOString()};
+   const patch={title,governorate,area:String(requested.area||"").slice(0,150),property_type:String(requested.property_type||"شقة").slice(0,60),deal_type:dealType,price,currency,area_m2:areaM2,rooms,floor:String(requested.floor||"").slice(0,40)||null,ownership_type:String(requested.ownership_type||"").slice(0,80)||null,salon_count:salonCount,balcony:String(requested.balcony||"").slice(0,160)||null,whatsapp:String(requested.whatsapp||"").replace(/\D/g,"").slice(0,20),description:String(requested.description||"").slice(0,1800),images:moved.images,status:"pending",updated_at:new Date().toISOString()};
    try{
     const {data:updated,error:updateError}=await admin.from("listings").update(patch).eq("id",listingId).eq("owner_id",user.id).is("office_id",null).select("id,status").maybeSingle();
     if(updateError)throw updateError;if(!updated)throw new Error("تعذر تحديث الإعلان؛ لم يتم العثور عليه.");
