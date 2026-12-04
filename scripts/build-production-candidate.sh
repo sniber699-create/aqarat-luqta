@@ -62,15 +62,19 @@ Closed review items:
 - Manual-only admin deployment guard merged to the default branch in PR #16 (commit c9d02f2d3810b45dc5b788654ffe7570b0e5f7ec). The main-branch admin workflow now has no push trigger and requires workflow_dispatch with exact DEPLOY-ADMIN confirmation.
 
 Open release gates:
-- End-to-end signup email confirmation, admin resend-confirmation, and password-recovery email delivery/return flow.
-- Complete final production migration, Edge Function, Auth/Storage, and Cloudflare configuration parity review, including the production release SQL guard and deployment sequencing.
+- Confirm/configure custom SMTP for both QA and production. Supabase's default hosted email provider only sends to organization team addresses and currently allows 2 messages/hour; available project inspection tools do not expose whether custom SMTP is already configured.
+- Complete controlled real-email end-to-end tests for signup confirmation, Admin resend-confirmation, and password recovery after SMTP is verified. Current browser tests mock email endpoints and intentionally send no real messages.
+- Complete final production migration, Edge Function, Auth/Storage, and Cloudflare configuration parity review, then confirm deployment sequencing and obtain explicit owner approval.
 
-Latest QA evidence (2026-12-04, authenticated workflow [47295814153](https://github.com/sniber699-create/aqarat-luqta/actions/runs/47295814153)):
-- Authenticated manager/employee/admin, property-image lifecycle, office asset Storage, office branding UI, public logo/cover rendering, and failed-save cleanup: **13 passed, 0 failed**.
-- The office UI test restored the original logo/cover bytes and URLs and removed temporary uploads; a read-only QA query confirmed exactly two original office-assets objects remain.
-- API boundary suite: **69 passed, 0 failed**.
-- Browser smoke suite: **83 passed, 13 skipped**; the 13 skipped opt-in authenticated-role cases ran separately and all 13 passed in the dedicated authenticated workflow.
-- Candidate package integrity was verified: inner ZIP integrity passed, sidecar SHA-256 matched, all 71 entries in SHA256SUMS verified, and all 8 JavaScript files passed node --check.
+Latest QA evidence (2026-12-04):
+- Authenticated manager/employee/admin, property-image lifecycle, office asset Storage, office branding UI/public logo+cover rendering, rollback cleanup, signup/reset request handling, recovery event timing, and resend authorization: **17 passed, 0 failed** in workflow [47297814857](https://github.com/sniber699-create/aqarat-luqta/actions/runs/47297814857).
+- The office branding test restored the original logo/cover and reconciled the full Storage listing; a read-only query confirmed exactly **2** original office-assets objects remain.
+- API boundary suite: **69 passed, 0 failed** in workflow [47297815229](https://github.com/sniber699-create/aqarat-luqta/actions/runs/47297815229).
+- Browser smoke suite: **87 passed, 14 skipped** in workflow [47297814867](https://github.com/sniber699-create/aqarat-luqta/actions/runs/47297814867). The 14 credential-gated cases are covered by the dedicated authenticated workflow, which ran 17 tests and passed all 17.
+- Auth email UI tests mock the Auth endpoints. They verify the request payloads and redirect handling but do not prove SMTP delivery. No real email was sent.
+- Read-only parity snapshot: production migration ledger has 6 entries; QA contains additional release and test migrations. The guarded production SQL adds the three release migrations absent from production. Deployed Edge Function versions differ: production `admin-api v4`, `manager-api v1`, `sponsored-ads-api v2`; QA `admin-api v36`, `manager-api v33`, `sponsored-ads-api v12`, plus QA-only `qa-release-runner v2`.
+- See `docs/audits/2026-12-04-auth-email-flow-review.md` and `qa/RELEASE-GATES-2026-12-04.md` for evidence and remaining limits.
+- Candidate remains **NOT APPROVED FOR PRODUCTION**.
 No production database, Auth, Storage, Edge Function, or Cloudflare Worker was changed while preparing this package.
 Do not deploy until the release gates are closed and the owner explicitly approves production deployment.
 EOF
