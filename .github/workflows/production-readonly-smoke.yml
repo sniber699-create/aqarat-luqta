@@ -84,3 +84,25 @@ jobs:
               exit 1
             fi
           done
+
+      - name: Check production private-data and draft-storage boundaries
+        shell: bash
+        run: |
+          set -euo pipefail
+          status=$(curl --silent --show-error -o /tmp/private-contact-response.json -w '%{http_code}' \
+            "$SUPABASE_URL/rest/v1/office_listing_private_contacts?select=listing_id,owner_id,whatsapp" \
+            -H "apikey: $SUPABASE_KEY")
+          if [ "$status" != "401" ] && [ "$status" != "403" ]; then
+            echo "Expected private office contacts to reject anonymous REST access, received $status"
+            cat /tmp/private-contact-response.json
+            exit 1
+          fi
+          status=$(curl --silent --show-error -o /tmp/draft-upload-response.json -w '%{http_code}' \
+            "$SUPABASE_URL/storage/v1/object/property-images-draft/anonymous-check.jpg" \
+            -H "apikey: $SUPABASE_KEY" -H "Content-Type: image/jpeg" \
+            --data-binary $'\xFF\xD8\xFF\xD9')
+          if [ "$status" != "400" ] && [ "$status" != "401" ] && [ "$status" != "403" ]; then
+            echo "Expected anonymous draft upload to be denied, received $status"
+            cat /tmp/draft-upload-response.json
+            exit 1
+          fi
