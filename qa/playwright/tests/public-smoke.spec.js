@@ -8,6 +8,10 @@ test('UI-only release candidate preserves the production sponsored upload reques
   const candidate = fs.readFileSync(candidatePath, 'utf8');
   expect(candidate).toContain('sponsoredApi({action:"create_upload",request_id:requestId,file_name:file.name,content_type:file.type,file_size:file.size})');
   expect(candidate).not.toContain('action:"create_upload",request_id:requestId,creative_type:type');
+  expect(candidate).toContain('body.detail-open{overflow:hidden}');
+  const authHandler = candidate.slice(candidate.indexOf('sb.auth.onAuthStateChange'), candidate.indexOf('await refreshUser'));
+  expect((authHandler.match(/if\\(event===\\"PASSWORD_RECOVERY\\"\\)/g) || [])).toHaveLength(1);
+  expect(authHandler.indexOf('if(event==="PASSWORD_RECOVERY")')).toBeLessThan(authHandler.indexOf('await loadProfile()'));
 });
 
 function watchForProductionRequests(page) {
