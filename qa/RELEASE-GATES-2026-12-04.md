@@ -632,3 +632,11 @@ Using existing QA fixture identities only, Postgres was set to the `authenticate
 - The consolidated branch now contains 9 migration files: the 6 already recorded in production plus 3 new production candidates: sponsored creative activation guard (`20261203233537`), private draft image bucket (`20261204032321`), and listing publication lock (`20261204032654`).
 - No migration was applied to production or QA in this reconciliation. Production ledger/schema remain unchanged; this was a source-file alignment only.
 - The QA project's historical migration ledger still includes test-only migrations and a different maintenance version. Keep QA deployment/function tests on the existing test project, but do not use a blanket CLI `db push` against QA from this production-aligned migration directory.
+
+
+## 2026-12-04 follow-up: Cloudflare full-release workflow PWA asset fix
+
+- Reviewed the manual-only full Cloudflare production asset workflow and found it copied only `admin/index.html` into the independent admin Worker bundle. It omitted the admin PWA manifest, network-only admin service worker, and icon directory; a full deployment would therefore have left the admin page available but its PWA assets missing.
+- Fixed `.github/workflows/deploy-cloudflare-static-assets.yml` on the consolidated branch to copy `admin/manifest.webmanifest`, `admin/admin-sw.js`, and the required icons into the separate admin asset bundle.
+- Added pre-deploy file checks and post-deploy HTTP verification for the admin manifest, service worker, and 192px icon, matching the existing admin-only deployment workflow.
+- The workflow remains `workflow_dispatch` only and requires the exact `DEPLOY` confirmation. It was **not run**; no Cloudflare Worker or production asset was changed.
