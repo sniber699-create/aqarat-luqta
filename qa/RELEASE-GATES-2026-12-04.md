@@ -139,3 +139,11 @@ The authenticated positive-role workflow remains prepared but unexecuted until i
 - Expanded its path filter to rerun when any file under `supabase/functions/sponsored-ads-api/**` changes, not only the creative validator.
 - Workflow change committed on `integration/consolidated-platform`: `28813e3afb100c5419a72ada8d75e614333c096d`.
 - No paid service, new project, database operation, deployment, or production change was involved. No workflow run was returned for this connector-created commit at the time of this report update, so the additional type-check is configured but **not yet verified by a new CI run**.
+
+## 2026-12-04 follow-up: free Deno workflow verification and platform health snapshot
+
+- The expanded Deno workflow ran successfully on commit `28813e3afb100c5419a72ada8d75e614333c096d`: [run 47232848798](https://github.com/sniber699-create/aqarat-luqta/actions/runs/47232848798), all steps completed successfully.
+- The run log confirms `deno check` covered `manager-api/index.ts`, `admin-api/index.ts`, and `sponsored-ads-api/index.ts`. The existing focused Deno tests also passed in that run.
+- Read-only project status check: both existing Supabase test and production projects reported `ACTIVE_HEALTHY`. No project, branch, paid add-on, database change, deployment, or billing-related action was created.
+- Supabase advisor snapshot (warning severity) returned several existing findings in both environments: three public office RPCs callable by anon as SECURITY DEFINER; eight SECURITY DEFINER functions callable by authenticated users (including role helpers and admin visitor stats); leaked-password protection disabled; and duplicate-index findings in test. Production additionally reports RLS init-plan and multiple permissive profile policy performance findings. These are advisor warnings requiring function-by-function intent review, not automatic proof of an exploitable issue; no grants, policies, indexes, Auth settings, or SQL were changed in response.
+- Cost policy reaffirmed: use only currently available free tooling and existing projects; do not create Supabase branches/projects or enable paid services. Existing free-tier quotas can still impose limits, so stop before any action that could create charges.
