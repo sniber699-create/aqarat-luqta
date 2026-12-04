@@ -501,3 +501,17 @@ No source application code, database, Auth settings, RLS, grants, Edge Function 
 5. Keep the QA-only sold/rented schema drift excluded. External HTTPS creative URLs remain a manual admin-review trust boundary because remote MIME/size are not verified.
 
 No production release or migration was performed.
+
+## 2026-12-04 follow-up: sponsored upload backward compatibility and QA v12
+
+- A compatibility review found that the current production public UI omits `creative_type` from the `create_upload` request, while the initial candidate `sponsored-ads-api v11` required it. Deploying v11 before updating the UI would therefore have broken uploads from the currently deployed client.
+- Added `inferSponsoredCreativeType` to `sponsored-creative.ts`: if the field is absent, image/video type is inferred from the declared MIME; if the field is present, it must match the MIME. Unsupported MIME and mismatched declarations are rejected.
+- The current integration UI continues to send `creative_type`; the API also remains compatible with the legacy request shape from `main`.
+- Expanded Deno tests for legacy inference and mismatch rejection. Run [47262851200](https://github.com/sniber699-create/aqarat-luqta/actions/runs/47262851200): **12 passed, 0 failed**, and all three Edge Function entrypoints passed `deno check`.
+- Deployed the updated source to QA only as `sponsored-ads-api v12`; retrieved `index.ts` and `sponsored-creative.ts` match the integration branch exactly.
+- API-only access run [47262944310](https://github.com/sniber699-create/aqarat-luqta/actions/runs/47262944310): **67 passed**. Browser run [47262943559](https://github.com/sniber699-create/aqarat-luqta/actions/runs/47262943559): **82 passed, 10 skipped**, including the static legacy/new sponsored upload contract and the deployed QA preview.
+- Authenticated positive-role run [47262943679](https://github.com/sniber699-create/aqarat-luqta/actions/runs/47262943679) skipped the actual tests because isolated QA credentials remain unavailable. The full image upload/preview/publish/cleanup test is still prepared but not executed.
+- Read-only final state: QA functions are `admin-api v36`, `manager-api v28`, `sponsored-ads-api v12`; QA has 4 pending listings, no published listings, no image objects, a private `property-images-draft` bucket, and the sponsored activation guard. Production remains `admin-api v4`, `manager-api v1`, `sponsored-ads-api v2`, has no draft bucket or sponsored activation guard, and has zero sponsored rows.
+- No production resources were changed.
+
+**Release remains blocked** by the missing production migrations/guard, the main-branch admin push-trigger workflow, and the unexecuted authenticated positive-role and image lifecycle tests. API v12 is now backward-compatible with the existing UI, but this does not remove those gates.
