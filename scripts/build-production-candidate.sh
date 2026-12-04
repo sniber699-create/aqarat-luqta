@@ -73,8 +73,8 @@ Latest QA evidence (2026-12-04):
 - API boundary suite: **69 passed, 0 failed** in workflow [47297815229](https://github.com/sniber699-create/aqarat-luqta/actions/runs/47297815229).
 - Browser smoke suite: **87 passed, 14 skipped** in workflow [47297814867](https://github.com/sniber699-create/aqarat-luqta/actions/runs/47297814867). The 14 credential-gated cases are covered by the dedicated authenticated workflow, which ran 17 tests and passed all 17.
 - Auth email UI tests mock the Auth endpoints. They verify the request payloads and redirect handling but do not prove SMTP delivery. No real email was sent.
-- Read-only parity snapshot: production migration ledger has 6 entries; QA contains additional release and test migrations. The guarded production SQL adds the three release migrations absent from production. Deployed Edge Function versions differ: production `admin-api v4`, `manager-api v1`, `sponsored-ads-api v2`; QA `admin-api v36`, `manager-api v33`, `sponsored-ads-api v12`, plus QA-only `qa-release-runner v2`.
-- See `docs/audits/2026-12-04-auth-email-flow-review.md` and `qa/RELEASE-GATES-2026-12-04.md` for evidence and remaining limits.
+- Read-only parity snapshot: production migration ledger has 6 entries; QA contains additional release and test migrations. The guarded production SQL adds the three release migrations absent from production. Deployed Edge Function versions differ: production \`admin-api v4\`, \`manager-api v1\`, \`sponsored-ads-api v2\`; QA \`admin-api v36\`, \`manager-api v33\`, \`sponsored-ads-api v12\`, plus QA-only \`qa-release-runner v2\`.
+- See \`docs/audits/2026-12-04-auth-email-flow-review.md\` and \`qa/RELEASE-GATES-2026-12-04.md\` for evidence and remaining limits.
 - Candidate remains **NOT APPROVED FOR PRODUCTION**.
 No production database, Auth, Storage, Edge Function, or Cloudflare Worker was changed while preparing this package.
 Do not deploy until the release gates are closed and the owner explicitly approves production deployment.
