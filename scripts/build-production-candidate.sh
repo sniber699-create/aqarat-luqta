@@ -62,9 +62,15 @@ Closed review items:
 - Manual-only admin deployment guard merged to the default branch in PR #16 (commit c9d02f2d3810b45dc5b788654ffe7570b0e5f7ec). The main-branch admin workflow now has no push trigger and requires workflow_dispatch with exact DEPLOY-ADMIN confirmation.
 
 Open release gates:
-- Positive authenticated manager/employee/admin API checks.
-- Real Storage upload -> signed preview -> publish -> public download -> cleanup, plus office logo/cover upload and public display.
+- Complete positive authenticated authorization matrix for platform admin, office manager, and employee, including employee delete-request API path. The isolated manager-only office-assets Storage API lifecycle test passed, but it does not close the full role matrix.
+- Real property-image upload -> signed preview -> admin publish -> public download -> cleanup; verify office logo/cover changes through the actual UI and public office page.
 - End-to-end signup confirmation, admin resend-confirmation, and password-recovery email flow.
+
+Latest QA evidence (2026-12-04, candidate commit 177c654c5bd2c3a1d395f79ca4b73c435b820ebf):
+- Manager-only office-assets Storage lifecycle: 1 passed (upload, public read, delete, and Storage object-list absence check).
+- API boundary suite: 69 passed.
+- Browser smoke suite: 84 passed, 12 skipped. Skipped tests are not counted as passing.
+- Full manager/employee/admin authenticated role suite remains unexecuted; the manager-only Storage test ran independently.
 
 No production database, Auth, Storage, Edge Function, or Cloudflare Worker was changed while preparing this package.
 Do not deploy until the release gates are closed and the owner explicitly approves production deployment.
