@@ -477,9 +477,9 @@ No source application code, database, Auth settings, RLS, grants, Edge Function 
 
 ### Automated verification after these changes
 
-- Deno suite and Edge Function type-check: **10 tests passed**.
-- API-only access suite: **67 tests passed**, including the anonymous draft-bucket upload denial.
-- Playwright browser suite: **82 passed, 10 skipped**. It now tests the current integration branch UI rather than the stale `qa/playwright/release-candidate/index.html`; it also checks the deployed QA Pages preview, public office, manager login, admin login, admin manifest, and scoped admin service worker.
+- Deno suite and Edge Function type-check: run [47259964963](https://github.com/sniber699-create/aqarat-luqta/actions/runs/47259964963), **10 tests passed, 0 failed**.
+- API-only access suite: run [47262496824](https://github.com/sniber699-create/aqarat-luqta/actions/runs/47262496824), **67 tests passed**, including the anonymous draft-bucket upload denial.
+- Playwright browser suite: run [47262496746](https://github.com/sniber699-create/aqarat-luqta/actions/runs/47262496746), **82 passed, 10 skipped**. It now tests the current integration branch UI rather than the stale `qa/playwright/release-candidate/index.html`; it also checks the deployed QA Pages preview, public office, manager login, admin login, admin manifest, and scoped admin service worker.
 - The browser harness replaced 4 production Supabase URLs, 4 publishable keys, and 1 production public-site link in its local copy, then verified production Supabase references were absent.
 - Authenticated positive-role workflow completed its guard step but skipped the actual tests because the six isolated QA identity secrets are not configured. The newly prepared image lifecycle test (employee upload → admin signed preview → publish → public image → cleanup) is therefore **not executed**.
 - The API and browser suites above are negative-access and UI smoke tests; they do not prove the authenticated image lifecycle or positive manager/employee authorization matrix.
