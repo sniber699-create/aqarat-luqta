@@ -1,4 +1,5 @@
 # Four isolated QA secrets are sufficient; employee/admin emails have safe QA defaults.
+# Lifecycle coverage includes sponsored image/video Storage upload and signed-delivery checks.
 # Manager-only credentials also enable the isolated office-asset Storage lifecycle check.
 name: Playwright authenticated QA role checks
 
