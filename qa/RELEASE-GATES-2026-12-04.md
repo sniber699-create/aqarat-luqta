@@ -269,3 +269,34 @@ A static cross-check of the current `main` public/admin UI action callers agains
 - The extra test-only admin actions identified above are not called by the current `main` admin UI. The sold/rented manager actions are also not called by the current `main` UI.
 
 This supports keeping the current production UI/API pairing stable while the newer candidate is reviewed. Do not promote test-only actions merely because they exist in the test deployments.
+
+
+## 2026-12-04 follow-up: frontend/API request-response contract review
+
+A deeper static review traced the current development-branch UI callers to the candidate Edge Function handlers, including the request fields and response fields consumed by each page.
+
+### Office manager and public account flows
+
+- `office-manager.html` request shapes match the candidate `manager-api` handlers for `get_dashboard`, `update_office`, `invite_employee`, `set_member_status`, `update_listing`, `review_delete_request`, `delete_listing`, `reassign_listing`, and `accept_invite`.
+- The dashboard response fields consumed by the UI (`office`, `members`, `listings`, `delete_requests`) are present in the handler response. The manager UI's office branding fields (`logo_url`, `cover_url`) are supported by the upload flow and the `update_office` handler.
+- The public account UI's `request_delete_listing`, `delete_my_listing`, and `cleanup_my_images` requests have corresponding candidate handlers. The delete-request action is handled before the manager-only role gate; the manager-only dashboard and office-management actions remain behind the active-manager check.
+- The public UI's admin moderation calls use `listing_id` and `status`, matching the candidate `admin-api` `set_listing_status` handler.
+
+### Platform admin dashboard
+
+- `admin/index.html` calls `admin-api` with the expected fields for overview, user listing, confirmation resend/confirmation, listing moderation, office creation/edit/status, and maintenance settings.
+- The returned `settings`, `users`, `listings`, `offices`, `overview` counts, and status/update messages consumed by the dashboard are returned by the corresponding candidate handlers.
+- Office logo and cover upload is intentionally performed by the office manager page; the platform admin office editor currently displays existing branding but does not upload replacement assets. This is a UI scope limitation, not a missing backend action.
+
+### Sponsored ads
+
+- The public request form sends the fields expected by `create_upload` and `submit_request`; the signed-upload response fields (`path`, `token`) match the Storage upload call. The cleanup request sends `path`, matching `cleanup_upload`.
+- The admin sponsored-ad editor sends the fields expected by `admin_create_upload` and `update_admin_ad`; the signed-upload response fields (`path`, `token`) match its Storage upload call. Listing responses provide `ads`, including the preview URL consumed by the editor.
+- The UI/API checks remain static. They do not execute authenticated requests, prove Storage upload behavior, prove RLS or database constraints at runtime, or replace positive-role lifecycle testing.
+
+### Remaining release blockers and boundaries
+
+- The production/test gap for the sponsored final-creative database constraint and deployed function source remains unchanged.
+- Positive authenticated manager/employee/admin lifecycle tests remain unexecuted because isolated QA credentials are not configured.
+- The `main` branch admin deployment workflow still has its automatic `push` trigger; the safer manual-only workflow exists only on the consolidated development branch.
+- This review changed documentation on `integration/consolidated-platform` only. No application source, database, Auth, RLS, grants, Edge Function deployment, Cloudflare Worker, `main` branch, or production resource was changed.
