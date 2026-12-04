@@ -34,3 +34,11 @@ These checks do not constitute a live binary Storage lifecycle test. No authenti
 - The manager API independently enforces the same UUID filename format, exact current-office prefix, HTTPS project origin, and absence of query/fragment components before persisting a logo or cover URL.
 - This closes the earlier prefix-only validation gap for malformed or traversal-like object paths. It does not claim that an exploit occurred.
 - Verification status: source reviewed after the change. A fresh scoped package was built by GitHub Actions run `47279476355` from commit `2a5a8ec1b7d9bf48a7a4db3fd1b5c70346c8be4b`. The inner ZIP integrity check passed; its SHA-256 matched the sidecar (`f23ad664a9cad296e6aa935e275d5400d48000b0caaae89affe820cdbd32eaab`); all 71 entries in `SHA256SUMS` verified; all 8 JavaScript files passed `node --check`; the inline script in the office manager page also passed. This validates package integrity and source syntax, not a live Storage transfer.
+
+
+## Live QA Storage lifecycle follow-up — 2026-12-04
+
+- The isolated authenticated QA workflow [47294205726](https://github.com/sniber699-create/aqarat-luqta/actions/runs/47294205726) ran the office-manager Storage lifecycle test successfully (**1 passed**): upload a UUID-named office asset, read it through its public URL, delete it with the authenticated manager session, then confirm the exact object is absent from the authoritative Storage listing.
+- This upgrades the prior verification from local mocks/source review to a real binary Storage lifecycle in the isolated QA project.
+- The test does not yet exercise the office-manager page's logo/cover form save, replacement cleanup after a successful profile update, rollback cleanup after a failed profile update, or final public office branding display. Those UI/integration checks remain open.
+- No production Storage bucket, object, database, or Worker was changed.
