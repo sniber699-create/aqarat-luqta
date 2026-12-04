@@ -296,6 +296,38 @@ test.describe('Authenticated QA role boundaries (isolated test project only)', (
       // The office's private contact must not be replaced by an employee's edit form.
       expect(updatedRows[0].whatsapp).toBeNull();
 
+      const adminEdit = await managerApi(adminToken, {
+        action: 'update_my_listing',
+        listing_id: listingId,
+        listing: {
+          title: 'QA platform admin updated office listing',
+          governorate: 'دمشق',
+          area: 'المزة',
+          property_type: 'شقة',
+          deal_type: 'للبيع',
+          price: 3,
+          currency: 'ل.س',
+          area_m2: 95,
+          rooms: 3,
+          whatsapp: '1111111111',
+          description: 'Updated by platform admin moderation',
+          images: [],
+        },
+      });
+      expect(adminEdit.status(), 'Platform admin can edit a pending office listing from moderation').toBe(200);
+
+      const afterAdminEdit = await request.get(
+        `${TEST_URL}/rest/v1/listings?id=eq.${listingId}&select=id,title,status,office_id,assigned_to,whatsapp`,
+        { headers: authHeaders(adminToken) },
+      );
+      expect(afterAdminEdit.status()).toBe(200);
+      const adminUpdatedRows = await afterAdminEdit.json();
+      expect(adminUpdatedRows).toHaveLength(1);
+      expect(adminUpdatedRows[0].title).toBe('QA platform admin updated office listing');
+      expect(adminUpdatedRows[0].office_id).toBe(dashboard.office.id);
+      expect(adminUpdatedRows[0].assigned_to).toBe(employee.id);
+      expect(adminUpdatedRows[0].whatsapp).toBeNull();
+
       const employeeDelete = await managerApi(employeeToken, {
         action: 'delete_my_listing',
         listing_id: listingId,
