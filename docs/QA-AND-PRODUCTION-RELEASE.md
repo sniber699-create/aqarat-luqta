@@ -17,7 +17,7 @@
 
 - `admin-api`: الإصدار 36، نشط ومطابق لمصدر الفرع.
 - `manager-api`: الإصدار 28، نشط ومطابق لمصدر الفرع.
-- `sponsored-ads-api`: الإصدار 11، نشط ومطابق لمصدر الفرع.
+- `sponsored-ads-api`: الإصدار 12، نشط ومطابق لمصدر الفرع.
 - مخزن المسودات `property-images-draft`: خاص، حد الملف 5 ميغابايت، وأنواع JPEG/PNG/WebP.
 - مخزن الصور المنشورة `property-images` بقي عاماً كما هو.
 - قيد `sponsored_ads_active_requires_final_creative` موجود في QA، لكنه غير موجود في الإنتاج.
@@ -43,7 +43,7 @@
 2. `supabase/migrations/20261204032654_lock_listing_publication_to_admin.sql`
 3. `supabase/migrations/20261203233537_sponsored_ads_activation_requires_creative.sql`
 
-الملفات الثلاثة غير مطبّقة على الإنتاج حتى الآن. الثالث مهم قبل نشر `sponsored-ads-api` v11؛ فهو يمنع تفعيل إعلان ممول بلا مادة إبداعية نهائية.
+الملفات الثلاثة غير مطبّقة على الإنتاج حتى الآن. الثالث مهم قبل نشر `sponsored-ads-api` v12؛ فهو يمنع تفعيل إعلان ممول بلا مادة إبداعية نهائية.
 
 ## موانع النشر المتبقية
 
