@@ -56,7 +56,7 @@ function rewriteTree(directory) {
     }
     if (!textExtensions.has(path.extname(entry.name).toLowerCase())) continue;
     let content = fs.readFileSync(file, 'utf8');
-    const relativePath = path.relative(outputRoot, file).replace(/\\\\/g, '/');
+    const relativePath = path.relative(outputRoot, file).split(path.sep).join('/');
     if (relativePath === 'admin/index.html') {
       content = content.replace('href="/manifest.webmanifest"', 'href="/admin/manifest.webmanifest"');
       content = content.replace(
