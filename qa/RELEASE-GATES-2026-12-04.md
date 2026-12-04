@@ -180,3 +180,11 @@ Read-only investigation was performed against both existing Supabase projects. N
 - The schema comparison for `public.listings` found four test-only tracking columns: `sold_at`, `sold_by`, `rented_at`, and `rented_by`. Production has none of these four columns. The remaining inspected columns for the core office/sponsored tables were aligned in the sampled schema comparison.
 - Production currently has 15 listings, 14 published, and **0 listings with an office_id**. Therefore the office-specific public RPC difference has no current office listing rows to expose in production, but it remains a latent behavior mismatch before office listings are introduced.
 - No production records were read beyond aggregate counts, and no data was modified.
+
+## 2026-12-04 follow-up: prevent accidental admin production deploys
+
+- A review of deployment workflows found that `.github/workflows/deploy-admin-ui-only.yml` still contained a `push` trigger on `main` for admin asset changes. That could publish the independent admin Worker automatically after a future merge, without the explicit confirmation used by the public deployment workflow.
+- On `integration/consolidated-platform` only, removed the automatic `push` trigger. The admin deployment is now `workflow_dispatch` only and always requires the exact `DEPLOY-ADMIN` confirmation before Cloudflare credentials are used.
+- Change commit: `60e154514129e9a1db1c556f4cad8da16a6207d0`. The resulting workflow was fetched again and verified to contain no `push` trigger and an unconditional confirmation step.
+- This change does not deploy anything. The current `main` branch remains unchanged until an explicitly approved future integration/merge; production Cloudflare Workers were not touched.
+- The public Cloudflare deployment workflow was also inspected: it is manual-only and requires exact `DEPLOY` confirmation.
