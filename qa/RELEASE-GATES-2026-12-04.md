@@ -700,3 +700,13 @@ Using existing QA fixture identities only, Postgres was set to the `authenticate
 - Final package build [47294875762](https://github.com/sniber699-create/aqarat-luqta/actions/runs/47294875762) completed successfully from commit `bbec970a47bbc0667b6a6eb188149d553bd4f632`. Artifact **15821967269**, size 1,091,604 bytes; outer artifact digest `sha256:5b2ede962395bc6f70241d02b6fa52fe240d50e56ba5429c72f1ae48ec858398`.
 - Downloaded and independently verified the package: outer sidecar SHA-256 matched; inner ZIP integrity passed; all **71/71** SHA256SUMS entries matched; all **8/8** JavaScript files passed `node --check`; packaged RELEASE-STATUS correctly says **NOT APPROVED FOR PRODUCTION** and reflects the 12 authenticated passes and remaining email/UI/parity gates.
 - This was a package/documentation refresh only. No production service was deployed or modified.
+
+
+## 2026-12-04 follow-up: office branding UI and rollback cleanup verified
+
+- Expanded the isolated authenticated workflow to run a real browser against the locally prepared QA site, with all Supabase URLs/keys rewritten to the dedicated QA project. No production endpoint was used.
+- Authenticated workflow [47295814153](https://github.com/sniber699-create/aqarat-luqta/actions/runs/47295814153) completed successfully: **13 passed, 0 failed**. The added UI test signs in as the office manager, uploads a logo and cover through the actual `office-manager.html` form, saves the office profile, opens the public `office.html` page, and confirms both assets render and load.
+- The same test also deliberately submits an invalid office slug after uploading a temporary image. The API rejects the profile update, and the UI cleanup removes the uncommitted upload; the test confirms the temporary object is absent from the authoritative Storage listing.
+- Test cleanup restored the original logo/cover URLs and original image bytes. A read-only QA query afterward confirmed the office still references its two original images and exactly **2** objects remain in its office-assets folder. The QA-only office fixture has placeholder contact values `+963000000000` / `963000000000` so the UI's required contact validation can be exercised; these are not production data.
+- API boundary run [47295814086](https://github.com/sniber699-create/aqarat-luqta/actions/runs/47295814086) completed successfully. The office UI test and rollback cleanup are now closed release-gate items.
+- Remaining gates are end-to-end signup confirmation, admin resend-confirmation, password-recovery email delivery/return, and final production migration/function/Auth/Storage/Cloudflare parity and release-sequencing review. Production remains unchanged and the candidate remains **NOT APPROVED FOR PRODUCTION**.
