@@ -416,8 +416,7 @@ test.describe('Authenticated QA role boundaries (isolated test project only)', (
           description: 'اختبار آلي لمسار صورة المسودة والنشر',
           images: [`draft:${imagePath}`],
           status: 'pending',
-          office_id: managerDashboard.office.id,
-          assigned_to: employee.id,
+          // The database assigns the active employee to their office automatically.
           floor: '1',
           ownership_type: 'طابو أخضر',
           salon_count: 1,
