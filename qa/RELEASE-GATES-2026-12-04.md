@@ -648,3 +648,5 @@ Using existing QA fixture identities only, Postgres was set to the `authenticate
 - The script is idempotent for the three schema changes and checks the private bucket, storage policy, listing-update policy, creative constraint, and migration ledger before commit.
 - Validated a QA-only copy by substituting the known QA migration versions in the initial guard and replacing the final commit with rollback. The entire script executed through its verification block and rolled back successfully; no persistent QA change resulted.
 - The production script itself remains guarded for the production ledger and was not executed against production. No production database changes occurred.
+
+- اختُبر حارس ملف SQL الإنتاجي على QA مباشرة؛ رفض التنفيذ قبل أي DDL لعدم تطابق إصدارات سجل الإنتاج الستة، كما صُمم. وجرى اختبار نسخة QA معدّلة داخل معاملة مع `ROLLBACK` لاختبار جميع أوامر الترحيل والتحقق منها دون حفظ تغييرات.
