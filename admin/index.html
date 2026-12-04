@@ -76,7 +76,7 @@ table{width:100%;border-collapse:collapse;min-width:680px}th,td{padding:12px 9px
 <div class="tabs"><button data-tab="users" class="active">المستخدمون</button><button data-tab="listings">الإعلانات</button><button data-tab="offices">إدارة المكاتب</button><button data-tab="sponsored">مركز الإعلانات الممولة</button><button data-tab="maintenance">إعدادات المنصة</button></div>
 <section id="usersPanel" class="panel"><div class="top"><h3>حسابات المستخدمين</h3><button id="reloadUsers" class="gold">تحديث الحسابات</button></div>
 <p class="note">يمكن إعادة إرسال رسالة التأكيد. تفعيل حساب غير مؤكد متاح فقط بعد التحقق يدوياً من هوية صاحبه خارج المنصة.</p>
-<div id="usersMsg" class="msg hidden"></div><div class="tablewrap"><table><thead><tr><th>البريد</th><th>الدور</th><th>حالة البريد</th><th>تاريخ التسجيل</th><th>الإجراءات</th></tr></thead><tbody id="usersRows"></tbody></table></div></section>
+<div id="usersMsg" class="msg hidden"></div><div class="tablewrap"><table><thead><tr><th>البريد</th><th>الدور</th><th>حالة البريد</th><th>حالة الحساب</th><th>تاريخ التسجيل</th><th>الإجراءات</th></tr></thead><tbody id="usersRows"></tbody></table></div></section>
 <section id="listingsPanel" class="panel hidden"><div class="top"><h3>الإعلانات</h3><button id="reloadListings" class="gold">تحديث الإعلانات</button></div><div id="listingsMsg" class="msg hidden"></div><div class="tablewrap"><table><thead><tr><th>الإعلان</th><th>المحافظة</th><th>الحالة</th><th>المالك</th><th>التاريخ</th><th>إجراءات</th></tr></thead><tbody id="listingRows"></tbody></table></div></section>
 <section id="officesPanel" class="panel hidden">
  <div class="top"><div><h3>إنشاء مكتب عقاري جديد</h3><p class="note">إنشاء المكتب يتم حصراً من مدير المنصة. سيُرسل النظام دعوة إلى مدير المكتب. استخدام المكتب مجاني دائماً بلا اشتراكات أو عمولات.</p></div><button id="reloadOffices" class="gold">تحديث المكاتب</button></div>
@@ -207,11 +207,40 @@ async function loadVisitorStats(){
   $("topViewed").innerHTML=top.length?`<div class="tablewrap"><table><thead><tr><th>العقار</th><th>عدد المشاهدات</th></tr></thead><tbody>${top.map(x=>`<tr><td>${esc(x.title||"إعلان محذوف")}</td><td>${Number(x.views||0).toLocaleString("ar-SY")}</td></tr>`).join("")}</tbody></table></div>`:"لا توجد مشاهدات للعقارات بعد.";
  }catch(e){$("visitorStats").innerHTML=`<div class="msg error">${esc(e.message||"تعذر تحميل إحصائيات الزوار. تأكد من تنفيذ ملف إعداد الإحصائيات في Supabase.")}</div>`;$("topViewed").textContent="—"}
 }
-async function loadUsers(){try{const d=await api("list_users");$("usersRows").innerHTML=(d.users||[]).map(u=>`<tr><td>${esc(u.email)}</td><td><span class="pill">${esc(u.role||"member")}</span>${u.office_name?`<div class="note">${esc(u.office_name)} · ${esc(u.office_role||"")}</div>`:""}</td><td>${u.confirmed?'<span class="pill ok">مؤكد</span>':'<span class="pill warn">غير مؤكد</span>'}</td><td>${u.created_at?new Date(u.created_at).toLocaleDateString("ar-SY"):"—"}</td><td>${!u.confirmed?`<button class="light" data-user-id="${esc(u.id)}" data-email="${esc(u.email)}" onclick="resendFromButton(this)">إعادة إرسال التأكيد</button> <button class="gold" data-user-id="${esc(u.id)}" data-email="${esc(u.email)}" onclick="confirmFromButton(this)">تأكيد بعد التحقق</button>`:"—"}</td></tr>`).join("")||'<tr><td colspan="5">لا يوجد مستخدمون.</td></tr>'}catch(e){msg("usersMsg",e.message,true)}}
+async function loadUsers(){
+ try{
+  const d=await api("list_users");
+  $("usersRows").innerHTML=(d.users||[]).map(u=>{
+   const moderation=u.moderation||{}, suspended=!!u.suspended||moderation.status==="suspended";
+   const accountStatus=suspended?'<span class="pill warn">موقوف</span>':'<span class="pill ok">نشط</span>';
+   const accountAction=u.role==="admin"?"حساب مدير المنصة محمي":suspended
+    ?'<button class="gold" data-user-id="'+esc(u.id)+'" data-email="'+esc(u.email)+'" onclick="restoreUserFromButton(this)">إعادة تفعيل</button>'
+    :'<button class="danger" data-user-id="'+esc(u.id)+'" data-email="'+esc(u.email)+'" onclick="suspendUserFromButton(this)">إيقاف الحساب</button>';
+   const moderationNote=moderation.reason?'<div class="note">'+esc(moderation.reason)+'</div>':"";
+   return '<tr><td>'+esc(u.email)+'</td><td><span class="pill">'+esc(u.role||"member")+'</span>'+(u.office_name?'<div class="note">'+esc(u.office_name)+' · '+esc(u.office_role||"")+'</div>':"")+'</td><td>'+(u.confirmed?'<span class="pill ok">مؤكد</span>':'<span class="pill warn">غير مؤكد</span>')+'</td><td>'+accountStatus+moderationNote+'</td><td>'+(u.created_at?new Date(u.created_at).toLocaleDateString("ar-SY"):"—")+'</td><td>'+(!u.confirmed?'<button class="light" data-user-id="'+esc(u.id)+'" data-email="'+esc(u.email)+'" onclick="resendFromButton(this)">إعادة إرسال التأكيد</button> <button class="gold" data-user-id="'+esc(u.id)+'" data-email="'+esc(u.email)+'" onclick="confirmFromButton(this)">تأكيد بعد التحقق</button> ':"")+accountAction+'</td></tr>';
+  }).join("")||'<tr><td colspan="6">لا يوجد مستخدمون.</td></tr>';
+ }catch(e){msg("usersMsg",e.message,true)}
+}
 async function resend(id,email){if(!confirm("إعادة إرسال رسالة تأكيد إلى "+email+"؟"))return;try{await api("resend_confirmation",{email});msg("usersMsg","تم طلب إعادة إرسال رسالة التأكيد إلى "+email)}catch(e){msg("usersMsg",e.message,true)}}
 function resendFromButton(button){return resend(button.dataset.userId,button.dataset.email)}
 function confirmFromButton(button){return confirmUser(button.dataset.userId,button.dataset.email)}
 async function confirmUser(id,email){if(!confirm("هل تحققت بنفسك من هوية صاحب البريد "+email+" وأنه طلب تفعيل الحساب؟\n\nلن يتم التفعيل إلا بعد تأكيدك."))return;try{await api("confirm_user",{user_id:id});msg("usersMsg","تم تأكيد البريد بعد موافقتك والتحقق من الهوية.");await loadUsers()}catch(e){msg("usersMsg",e.message,true)}}
+function suspendUserFromButton(button){return suspendUser(button.dataset.userId,button.dataset.email)}
+function restoreUserFromButton(button){return restoreUser(button.dataset.userId,button.dataset.email)}
+async function suspendUser(id,email){
+ const reason=prompt("اكتب سبب إيقاف الحساب "+email+" (سيُحفظ مع حالة الحساب):");
+ if(reason===null)return;
+ if(reason.trim().length<3){msg("usersMsg","سبب الإيقاف قصير جداً.",true);return}
+ if(!confirm("سيُمنع الحساب من تسجيل الدخول وتجديد الجلسة. ستبقى إعلاناته وبيانات المكتب محفوظة دون حذف. هل تريد المتابعة؟"))return;
+ try{await api("suspend_user",{user_id:id,reason:reason.trim()});msg("usersMsg","تم إيقاف الحساب مع حفظ سبب الإجراء. قد تبقى جلسة مفتوحة قائمة حتى انتهاء صلاحية رمز الدخول الحالي.");await loadUsers()}catch(e){msg("usersMsg",e.message,true)}
+}
+async function restoreUser(id,email){
+ const reason=prompt("اكتب سبب إعادة تفعيل الحساب "+email+" (سيُحفظ مع حالة الحساب):");
+ if(reason===null)return;
+ if(reason.trim().length<3){msg("usersMsg","سبب إعادة التفعيل قصير جداً.",true);return}
+ if(!confirm("إعادة السماح للحساب بتسجيل الدخول وتجديد الجلسة؟"))return;
+ try{await api("restore_user",{user_id:id,reason:reason.trim()});msg("usersMsg","تمت إعادة تفعيل الحساب.");await loadUsers()}catch(e){msg("usersMsg",e.message,true)}
+}
 async function loadListings(){try{const d=await api("list_listings");$("listingRows").innerHTML=(d.listings||[]).map(x=>{const action=x.status==="pending"?`<button class="gold" data-listing-id="${esc(x.id)}" data-listing-status="published">نشر</button><button class="danger" data-listing-id="${esc(x.id)}" data-listing-status="rejected">رفض</button>`:x.status==="published"?`<button class="light" data-listing-id="${esc(x.id)}" data-listing-status="pending">إرجاع للمراجعة</button>`:`<button class="light" data-listing-id="${esc(x.id)}" data-listing-status="pending">إعادة للمراجعة</button>`;return `<tr><td>${esc(x.title)}</td><td>${esc(x.governorate||"—")}</td><td><span class="pill">${esc(x.status==="pending"?"بانتظار المراجعة":x.status==="published"?"منشور":x.status==="rejected"?"مرفوض":x.status)}</span></td><td>${esc(x.owner_id||"—").slice(0,8)}…</td><td>${x.created_at?new Date(x.created_at).toLocaleDateString("ar-SY"):"—"}</td><td><div class="actions">${action}</div></td></tr>`}).join("")||'<tr><td colspan="6">لا توجد إعلانات.</td></tr>'}catch(e){msg("listingsMsg",e.message,true)}}
 async function setListingStatus(id,status){const label=status==="published"?"نشر الإعلان":status==="rejected"?"رفض الإعلان":"إعادة الإعلان للمراجعة";if(!confirm("هل تريد "+label+"؟"))return;try{await api("set_listing_status",{listing_id:id,status});msg("listingsMsg","تم تحديث حالة الإعلان.");await loadListings();await refreshOverview()}catch(e){msg("listingsMsg",e.message,true)}}
 function officeAssetUrl(value,officeId){
