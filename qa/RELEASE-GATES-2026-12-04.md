@@ -443,3 +443,11 @@ No source application code, database, Auth settings, RLS, grants, Edge Function 
 - The sponsored upload request remains byte-for-byte in the current-main shape (`request_id`, `file_name`, `content_type`, `file_size`); the integration-only `creative_type` field is absent.
 - The last recorded isolated Playwright run before this candidate was run `47232200066` on commit `9898f27eebc1ceee03b576ba8a2d49d4bdb1981a`; its single `browser-smoke` job and all setup/test/report steps completed successfully. This is a baseline result only, not a result for the new candidate-specific assertions.
 - No workflow run exists yet for the candidate-specific commits. The workflow is active and configured for pushes touching `qa/playwright/**`, but until a run for the candidate commit is visible, the new candidate assertions remain unverified. Do not infer success from the earlier baseline run.
+
+### Browser-test failure analysis and deterministic fixture
+
+- Inspected failed Playwright run `47242722537` (commit `3168ce05c19afaa05d48e1ee2f514989f0eb1f22`): 76 passed, 1 failed, 9 skipped. The failure was confined to the property-details test: it waited for a listing card that the shared test database did not return. This is a test-fixture dependency, not evidence that the production UI is broken; the test never reached the modal assertions.
+- A previous run `47242185489` also showed a transient 15-second timeout on an unauthenticated `admin-api.resend_confirmation` check, which passed on retry; that run had 74 passed, 1 failed, 1 flaky, 9 skipped. Treat API-access instability separately from the UI assertion.
+- Updated `qa/playwright/tests/public-smoke.spec.js` in commit `f905ece13615892bfd6efd9e3ab5786d9bc2a1e5` to intercept only the test project's GET request for published listings and return one deterministic in-memory fixture. The test continues to stub its visitor-analytics POST. No listing row is created or modified in Supabase.
+- The deterministic-fixture change has not yet been confirmed by a workflow run for commit `f905ece13615892bfd6efd9e3ab5786d9bc2a1e5`; the release gate remains open. Do not mark the candidate green until that exact commit (or a descendant containing it) passes the browser smoke workflow.
+- No production Worker, production Supabase project, production Auth configuration, or production data was changed.
