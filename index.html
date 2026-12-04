@@ -628,8 +628,11 @@ async function saveListing(e){
   else obj.images=[];
   if(id){
    obj.status="pending";
-   let {error}=await sb.from("listings").update(obj).eq("id",id);
-   if(error)throw error;
+   const {data:{session}}=await sb.auth.getSession();
+   if(!session)throw new Error("انتهت الجلسة. سجّل الدخول من جديد.");
+   const response=await fetch(MANAGER_API_URL,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token},body:JSON.stringify({action:"update_my_listing",listing_id:id,listing:obj})});
+   const result=await response.json().catch(()=>({}));
+   if(!response.ok)throw new Error(result.error||"تعذر تحديث الإعلان.");
    saved=true;
    toast("تم تحديث الإعلان");
   }else{
