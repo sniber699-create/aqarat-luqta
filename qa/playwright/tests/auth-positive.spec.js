@@ -439,11 +439,16 @@ test.describe('Authenticated QA role boundaries (isolated test project only)', (
       const signedBody = await signed.json();
       const signedPath = signedBody.signedURL || signedBody.signedUrl;
       expect(signedPath).toBeTruthy();
-      const preview = await request.get(new URL(signedPath, TEST_URL).toString(), {
+      // Storage returns a path relative to the Storage API base (/storage/v1), not the project root.
+      const signedUrl = /^https?:\\/\\//i.test(signedPath)
+        ? signedPath
+        : new URL(signedPath.replace(/^\\/+/, ''), `${TEST_URL}/storage/v1/`).toString();
+      const preview = await request.get(signedUrl, {
         headers: { apikey: TEST_KEY },
       });
-      expect(preview.status()).toBe(200);
-      expect(Buffer.from(await preview.body()).equals(imageBytes)).toBe(true);
+      const previewBytes = await preview.body();
+      expect(preview.status(), `signed draft image preview failed at ${signedUrl}: ${previewBytes.toString()}`).toBe(200);
+      expect(Buffer.from(previewBytes).equals(imageBytes)).toBe(true);
 
       const publish = await request.post(`${TEST_URL}/functions/v1/admin-api`, {
         headers: { ...authHeaders(adminToken), 'Content-Type': 'application/json' },
