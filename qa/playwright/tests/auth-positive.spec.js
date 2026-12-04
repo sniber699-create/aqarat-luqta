@@ -693,6 +693,42 @@ test.describe('Office manager branding UI (isolated QA project)', () => {
       expect(logoRead.status()).toBe(200);
       expect(coverRead.status()).toBe(200);
       expect(await page.locator('#profile .logo').evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
+
+      // Verify rollback cleanup when the image upload succeeds but office validation rejects the profile update.
+      await page.goto('/office-manager.html', { waitUntil: 'domcontentloaded' });
+      await expect(page.locator('#managerPanels')).toBeVisible({ timeout: 20_000 });
+      const failedUploadStart = newPaths.length;
+      await page.locator('#officeSlug').fill('invalid slug!');
+      await page.locator('#logoFile').setInputFiles({
+        name: 'qa-office-logo-rollback.png',
+        mimeType: 'image/png',
+        buffer: testPng,
+      });
+      const rejectedUpdatePromise = page.waitForResponse(response =>
+        response.url().includes('/functions/v1/manager-api')
+        && response.request().method() === 'POST'
+        && String(response.request().postData() || '').includes('"action":"update_office"'),
+      );
+      await page.locator('#saveOffice').click();
+      const rejectedUpdate = await rejectedUpdatePromise;
+      expect(rejectedUpdate.status(), 'Invalid office slug must be rejected after the temporary image upload').toBe(400);
+      await expect(page.locator('#pageMsg')).toContainText('رابط المكتب يجب أن يحتوي');
+      expect(newPaths).toHaveLength(failedUploadStart + 1);
+      const failedPath = newPaths[failedUploadStart];
+      const failedFileName = failedPath.split('/').pop();
+      const rollbackListing = await request.post(
+        `${TEST_URL}/storage/v1/object/list/office-assets`,
+        {
+          headers: { ...authHeaders, 'Content-Type': 'application/json' },
+          data: { prefix: `${office.id}/`, limit: 100, offset: 0, search: failedFileName },
+        },
+      );
+      expect(rollbackListing.status()).toBe(200);
+      const rollbackObjects = await rollbackListing.json();
+      expect(
+        rollbackObjects.some(object => object.name === failedFileName || object.name.endsWith(`/${failedFileName}`)),
+        'Failed office profile save must remove its newly uploaded image',
+      ).toBe(false);
     } finally {
       // Restore the original objects first because the UI removes replaced objects after a successful save.
       for (const asset of oldAssets) {
