@@ -52,3 +52,11 @@ At the time of the initial source review, no live binary Storage lifecycle test 
 - The test restored the original logo and cover object bytes and URLs, then removed all temporary test uploads. A read-only QA query confirmed the original URLs remain and exactly two office-assets objects remain under the office folder.
 - The QA office fixture was given placeholder contact values solely because the actual UI requires at least one contact method before saving. These values exist only in the isolated QA project; production was not changed.
 - The live UI success path, old-asset replacement cleanup, failed-save cleanup, and public branding rendering are now verified. Production remains unchanged.
+
+
+## Full-folder reconciliation after overlapping QA attempts — 2026-12-04
+
+- The authenticated browser test cleanup now lists the entire office-assets folder through the Storage API, keeps only the exact original logo and cover paths, deletes every other object, and verifies the folder contains exactly those two paths.
+- Authenticated workflow [47297814857](https://github.com/sniber699-create/aqarat-luqta/actions/runs/47297814857) passed **17/17** tests with this stronger cleanup.
+- A read-only QA database query after completion confirmed exactly **2** objects remain for the test office and that the office row still points to those original logo/cover URLs. No temporary JPG/PNG objects remain.
+- The QA-only placeholder contact values remain to satisfy the office-manager UI's required contact validation. Production data and services remain unchanged.
