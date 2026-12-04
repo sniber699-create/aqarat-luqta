@@ -515,3 +515,39 @@ No production release or migration was performed.
 - No production resources were changed.
 
 **Release remains blocked** by the missing production migrations/guard, the main-branch admin push-trigger workflow, and the unexecuted authenticated positive-role and image lifecycle tests. API v12 is now backward-compatible with the existing UI, but this does not remove those gates.
+
+
+## 2026-12-04 follow-up: latest CI, deployed test-function parity, and transactional office RLS checks
+
+- Latest code-bearing QA commit: `d3d1aa32750179a331555ad95515864d0df02025` (the current branch tip later received a documentation-only refresh at `9bed09561fb785abf7261e9d1937b81d4b757236`).
+- Browser smoke run [47262496746](https://github.com/sniber699-create/aqarat-luqta/actions/runs/47262496746) completed successfully: **82 passed, 10 skipped**. The skipped cases are the opt-in positive authenticated-role/image-flow suite; the browser workflow does not count them as passing.
+- API boundary run [47262496824](https://github.com/sniber699-create/aqarat-luqta/actions/runs/47262496824) completed successfully: **67 passed**, including the private draft-bucket anonymous metadata/list checks.
+- Authenticated role workflow [47262496721](https://github.com/sniber699-create/aqarat-luqta/actions/runs/47262496721) completed at the workflow/job level, but the actual Playwright authenticated checks were **skipped** because the six isolated QA identity secrets are not configured. This remains an open release gate.
+- Retrieved deployed QA Edge Function source and compared the entrypoint files byte-for-byte with the consolidated branch: `admin-api v36` exact match, `manager-api v28` exact match, and `sponsored-ads-api v12` exact match, including `sponsored-creative.ts`. This supersedes the earlier recorded sponsored test version v11.
+- Read-only production check remains unchanged: `admin-api v4`, `manager-api v1`, and `sponsored-ads-api v2`. No production deployment or migration was performed.
+
+### Transactional QA role/RLS checks (all changes rolled back)
+
+Using existing QA fixture identities only, Postgres was set to the `authenticated` role with the corresponding QA JWT subject claim. No new users were created and no credentials or sessions were used.
+
+- Active office manager could read the office's 2 listings and all 3 active memberships.
+- An employee assigned to both office listings could read 2 listings but only their own membership row (1). A second active employee with no assigned listings could read 0 office listings and only their own membership row (1).
+- Platform admin could read all 2 office listings and all 3 active memberships.
+- Employee DELETE against an assigned office listing affected 0 rows; manager DELETE against the same listing affected 1 row inside a transaction that was rolled back.
+- The manager could read the existing office delete request; the employee could not read manager-only delete-request rows.
+- Service-role-only membership/reassignment RPCs were exercised in one transaction: removal was rejected with HTTP-style status 409 while 2 listings remained assigned; reassignment to another active employee succeeded; returning the other listing to its original owner succeeded; removal then succeeded once no listings remained assigned. The transaction was rolled back.
+- Post-rollback state check confirmed the office still had 2 listings, the original employee still had 2 assignments and active membership, and the existing single delete request remained. No fixture changes persisted.
+- Direct INSERT into `office_listing_delete_requests` as `authenticated` was denied by table privilege. This is consistent with the application design where the employee request is routed through the authenticated `manager-api` action and the service-role client; however, that actual API action was not exercised without a valid QA session. Do not claim the full request flow has passed.
+
+### Image-flow status
+
+- QA `property-images-draft` is private, 5 MiB, JPEG/PNG/WebP; `property-images` is public, 5 MiB; both currently contain **zero objects**. The older `property-images-draft-qa` bucket is also private and has no objects; it is retained as historical QA residue and was not removed.
+- The latest tests confirm anonymous users cannot list private draft-object metadata. Storage policies allow the draft owner or platform admin to read/delete draft objects, and only the owner to upload into their own UUID folder.
+- No real property image bytes were uploaded in this follow-up. The complete upload → signed preview → admin publication → public download → draft cleanup lifecycle remains unverified until the authenticated image-flow test can run with isolated QA identities.
+
+### Release-gate conclusion
+
+- The latest browser and unauthenticated API suites are green, and the deployed QA Edge Function source now exactly matches the consolidated branch.
+- Database role/RLS behavior for manager/employee/admin visibility, deletion boundaries, and assignment-before-removal was verified transactionally in QA.
+- Positive Authenticated Edge Function tests, the actual employee delete-request API path, and a real Storage binary upload/publication cycle remain open. Production migration/function/Worker parity and the deliberately scoped production release package also remain separate gates.
+- No production database, Auth configuration, Edge Function, Cloudflare Worker, or user data was changed in this follow-up.
