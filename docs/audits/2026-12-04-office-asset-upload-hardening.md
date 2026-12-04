@@ -42,3 +42,13 @@ At the time of the initial source review, no live binary Storage lifecycle test 
 - This upgrades the prior verification from local mocks/source review to a real binary Storage lifecycle in the isolated QA project.
 - The test does not yet exercise the office-manager page's logo/cover form save, replacement cleanup after a successful profile update, rollback cleanup after a failed profile update, or final public office branding display. Those UI/integration checks remain open.
 - No production Storage bucket, object, database, or Worker was changed.
+
+
+## Office branding UI and failed-save cleanup — live QA verification
+
+- Authenticated workflow [47295814153](https://github.com/sniber699-create/aqarat-luqta/actions/runs/47295814153) passed **13/13** tests, including the browser-based office branding scenario.
+- The test signed in through the real office-manager page, replaced both logo and cover using actual file inputs, saved via `manager-api`, and verified that the public office profile rendered and loaded both new images.
+- It then exercised the failure path: a new logo upload followed by an invalid office slug. The UI received the expected validation error and removed the uncommitted uploaded object; the test confirmed absence through the authenticated Storage object-list API.
+- The test restored the original logo and cover object bytes and URLs, then removed all temporary test uploads. A read-only QA query confirmed the original URLs remain and exactly two office-assets objects remain under the office folder.
+- The QA office fixture was given placeholder contact values solely because the actual UI requires at least one contact method before saving. These values exist only in the isolated QA project; production was not changed.
+- The live UI success path, old-asset replacement cleanup, failed-save cleanup, and public branding rendering are now verified. Production remains unchanged.
