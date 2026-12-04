@@ -126,6 +126,14 @@ test('deployed QA Pages preview serves the public, office, manager, and admin pa
   await expect(page.locator('#login')).toBeVisible();
   await expect(page.locator('#loginBtn')).toBeVisible();
 
+  const manifestResponse = await page.request.get(preview + '/manifest.webmanifest');
+  expect(manifestResponse.status()).toBe(200);
+  const adminManifest = await manifestResponse.json();
+  expect(adminManifest.display).toBe('standalone');
+  const serviceWorkerResponse = await page.request.get(preview + '/admin-sw.js');
+  expect(serviceWorkerResponse.status()).toBe(200);
+  expect(await serviceWorkerResponse.text()).toContain('Intentionally does not cache');
+
   expect(productionRequests, 'The deployed QA preview must never contact production Supabase').toEqual([]);
   expect(pageErrors, 'Unexpected errors on deployed QA preview pages').toEqual([]);
 });
