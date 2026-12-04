@@ -39,6 +39,8 @@ cp "$ROOT/supabase/functions/shared/site-url.ts" "$OUT/supabase/functions/shared
 test ! -e "$ROOT/supabase/migrations/20261203000100_site_maintenance_mode.sql"
 test -s "$ROOT/supabase/migrations/20261203074735_site_maintenance_mode.sql"
 cp "$ROOT"/supabase/migrations/*.sql "$OUT/supabase/migrations/"
+test -s "$ROOT/supabase/production-release-2026-12-04.sql"
+cp "$ROOT/supabase/production-release-2026-12-04.sql" "$OUT/supabase/"
 cp "$ROOT/scripts/build-production-candidate.sh" "$OUT/scripts/"
 
 cp "$ROOT/wrangler.public.jsonc" "$ROOT/wrangler.admin.jsonc" "$OUT/deployment/"
