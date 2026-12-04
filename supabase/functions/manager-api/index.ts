@@ -229,7 +229,7 @@ Deno.serve(async(req)=>{
    if(salonCount!==null&&(!Number.isInteger(salonCount)||salonCount<0||salonCount>20))return respond({error:"عدد الصالونات غير صحيح."},400);
    if(areaM2!==null&&(!Number.isFinite(areaM2)||areaM2<0))return respond({error:"المساحة غير صحيحة."},400);
    if(rooms!==null&&(!Number.isInteger(rooms)||rooms<0))return respond({error:"عدد الغرف غير صحيح."},400);
-   const patch={title,governorate,area:String(body.area||"").slice(0,150),property_type:String(body.property_type||"شقة").slice(0,60),deal_type:dealType,price,currency,area_m2:areaM2,rooms,floor:String(body.floor||"").slice(0,40)||null,ownership_type:String(body.ownership_type||"").slice(0,80)||null,salon_count:salonCount,balcony:String(body.balcony||"").slice(0,160)||null,description:String(body.description||"").slice(0,1800),updated_at:new Date().toISOString()};
+   const patch={title,governorate,area:String(body.area||"").slice(0,150),property_type:String(body.property_type||"شقة").slice(0,60),deal_type:dealType,price,currency,area_m2:areaM2,rooms,floor:String(body.floor||"").slice(0,40)||null,ownership_type:String(body.ownership_type||"").slice(0,80)||null,salon_count:salonCount,balcony:String(body.balcony||"").slice(0,160)||null,description:String(body.description||"").slice(0,1800),status:"pending",updated_at:new Date().toISOString()};
    const {data:updated,error}=await admin.from("listings").update(patch).eq("id",listingId).eq("office_id",officeId).select("id").maybeSingle();
    if(error)throw error;if(!updated)return respond({error:"الإعلان غير موجود ضمن إعلانات مكتبك."},404);
    return respond({ok:true,message:"تم حفظ تعديلات الإعلان."});
