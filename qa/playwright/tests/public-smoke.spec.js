@@ -6,13 +6,17 @@ const path = require('node:path');
 test('integration UI matches the sponsored upload API contract', () => {
   const integrationPath = path.resolve(__dirname, '../../../index.html');
   const apiPath = path.resolve(__dirname, '../../../supabase/functions/sponsored-ads-api/index.ts');
+  const creativeHelperPath = path.resolve(__dirname, '../../../supabase/functions/sponsored-ads-api/sponsored-creative.ts');
   const integration = fs.readFileSync(integrationPath, 'utf8');
   const apiSource = fs.readFileSync(apiPath, 'utf8');
+  const creativeHelper = fs.readFileSync(creativeHelperPath, 'utf8');
   expect(integration).toContain('sponsoredApi({action:"create_upload",request_id:requestId,creative_type:type,file_name:file.name,content_type:file.type,file_size:file.size})');
   expect(apiSource).toContain('const creativeType = String(body.creative_type || "");');
   expect(apiSource).toContain('const fileName = String(body.file_name || "").split');
   expect(apiSource).toContain('const contentType = String(body.content_type || "").toLowerCase();');
   expect(apiSource).toContain('const fileSize = Number(body.file_size || 0);');
+  expect(apiSource).toContain('inferSponsoredCreativeType(contentType, body.creative_type)');
+  expect(creativeHelper).toContain('export function inferSponsoredCreativeType');
   expect(integration).toContain('body.detail-open{overflow:hidden}');
   expect(integration).toContain('update_my_listing');
   expect(integration).toContain('property-images-draft');
