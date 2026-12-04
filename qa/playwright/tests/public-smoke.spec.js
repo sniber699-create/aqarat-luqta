@@ -361,14 +361,17 @@ test('sponsored video creative renders and plays in the browser', async ({ page 
       && Number.isFinite(element.duration) && element.duration > 0;
   }, null, { timeout: 10000 });
 
-  const playback = await video.evaluate(async element => {
+  await video.evaluate(element => {
     element.muted = true;
-    await element.play();
-    return { paused: element.paused, duration: element.duration };
+    // Do not await the play() promise: some Chromium builds resolve it only
+    // after the first decoded frame. Poll actual playback state instead.
+    element.play().catch(() => {});
   });
-  expect(playback.paused).toBe(false);
-  expect(playback.duration).toBeGreaterThan(0);
-  await expect.poll(() => video.evaluate(element => element.currentTime), { timeout: 5000 })
-    .toBeGreaterThan(0.1);
+  await page.waitForFunction(() => {
+    const element = document.querySelector('#sponsoredTop video');
+    return element && !element.paused && element.currentTime > 0.1;
+  }, null, { timeout: 8000 });
+  const duration = await video.evaluate(element => element.duration);
+  expect(duration).toBeGreaterThan(0);
   expect(pageErrors, 'Unexpected browser errors while playing sponsored video').toEqual([]);
 });
