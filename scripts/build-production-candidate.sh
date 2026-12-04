@@ -69,7 +69,7 @@ Latest QA evidence (2026-12-04, authenticated workflow [47295814153](https://git
 - Authenticated manager/employee/admin, property-image lifecycle, office asset Storage, office branding UI, public logo/cover rendering, and failed-save cleanup: **13 passed, 0 failed**.
 - The office UI test restored the original logo/cover bytes and URLs and removed temporary uploads; a read-only QA query confirmed exactly two original office-assets objects remain.
 - API boundary suite: **69 passed, 0 failed**.
-- Browser smoke suite: **84 passed, 12 skipped**; the 12 skipped opt-in authenticated-role cases ran separately and passed in the dedicated authenticated workflow.
+- Browser smoke suite: **83 passed, 13 skipped**; the 13 skipped opt-in authenticated-role cases ran separately and all 13 passed in the dedicated authenticated workflow.
 - Candidate package integrity was verified: inner ZIP integrity passed, sidecar SHA-256 matched, all 71 entries in SHA256SUMS verified, and all 8 JavaScript files passed node --check.
 No production database, Auth, Storage, Edge Function, or Cloudflare Worker was changed while preparing this package.
 Do not deploy until the release gates are closed and the owner explicitly approves production deployment.
