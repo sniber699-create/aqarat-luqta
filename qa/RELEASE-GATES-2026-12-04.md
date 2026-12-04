@@ -458,3 +458,46 @@ No source application code, database, Auth settings, RLS, grants, Edge Function 
 - Browser smoke run: `47243112272` — currently in progress at the time of this note.
 - API access run: `47243112469` — currently in progress at the time of this note.
 - These runs target the exact commit containing the deterministic listing fixture. Await terminal conclusions before closing the release gate.
+
+## 2026-12-04 follow-up: private draft bucket, current-branch browser coverage, and refreshed release gate
+
+### Private image bucket alignment
+
+- Standardized the draft image bucket name to `property-images-draft` in the consolidated `index.html`, `admin-api`, and `manager-api`, removing the environment-specific `-qa` suffix from active code.
+- Added tracked migration `20261204032321_private_draft_image_bucket.sql`; it creates the bucket as private with a 5 MiB limit and JPEG/PNG/WebP allowlist, and owner/admin read/delete plus owner-only upload policies.
+- Applied this migration to the QA project only. The previous QA-only bucket remains empty and unused; the existing public `property-images` bucket was not changed.
+- Added a Deno regression test that checks the UI, both APIs, and migration all use the same bucket and that the migration remains private/owner-scoped.
+
+### Current deployed QA parity
+
+- QA `admin-api v36`, `manager-api v28`, and `sponsored-ads-api v11` are active.
+- Retrieved deployed function sources match the current integration branch source (apart from a stripped comment in the sponsored function).
+- The QA Pages preview now contains the current integration public UI, office pages, the current admin UI, and the admin PWA manifest/service worker scoped only to `/admin/`. The admin worker is network-only and does not cache authenticated data.
+- The QA root UI and office pages were compared against the integration branch and match after the two expected Supabase QA configuration substitutions.
+
+### Automated verification after these changes
+
+- Deno suite and Edge Function type-check: **10 tests passed**.
+- API-only access suite: **67 tests passed**, including the anonymous draft-bucket upload denial.
+- Playwright browser suite: **82 passed, 10 skipped**. It now tests the current integration branch UI rather than the stale `qa/playwright/release-candidate/index.html`; it also checks the deployed QA Pages preview, public office, manager login, admin login, admin manifest, and scoped admin service worker.
+- The browser harness replaced 4 production Supabase URLs, 4 publishable keys, and 1 production public-site link in its local copy, then verified production Supabase references were absent.
+- Authenticated positive-role workflow completed its guard step but skipped the actual tests because the six isolated QA identity secrets are not configured. The newly prepared image lifecycle test (employee upload → admin signed preview → publish → public image → cleanup) is therefore **not executed**.
+- The API and browser suites above are negative-access and UI smoke tests; they do not prove the authenticated image lifecycle or positive manager/employee authorization matrix.
+
+### Production boundary rechecked
+
+- Production still has no `property-images-draft` bucket and no `sponsored_ads_active_requires_final_creative` constraint.
+- Production Edge Functions remain `admin-api v4`, `manager-api v1`, and `sponsored-ads-api v2`; QA is v36/v28/v11.
+- Production and QA sponsored-ad tables both currently contain zero rows.
+- No production database, Auth, RLS, Storage bucket, Edge Function, Cloudflare Worker, main branch, or deployment workflow was changed by this follow-up.
+
+### Release decision
+
+**Release remains blocked.** Before production:
+1. Enable the manual-only deployment gate on `main`; the current main admin workflow still has a push trigger.
+2. Apply the private draft bucket, listing-status guard, and sponsored final-creative migrations to production.
+3. Deploy matching `admin-api`, `manager-api`, and `sponsored-ads-api v11` before the integration UI that sends the new sponsored upload fields.
+4. Run the authenticated positive-role and image lifecycle test with isolated QA identities; do not use real-user or production credentials.
+5. Keep the QA-only sold/rented schema drift excluded. External HTTPS creative URLs remain a manual admin-review trust boundary because remote MIME/size are not verified.
+
+No production release or migration was performed.
