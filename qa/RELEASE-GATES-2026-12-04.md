@@ -667,3 +667,15 @@ Using existing QA fixture identities only, Postgres was set to the `authenticate
 - Re-read the file from `main`: no `push` trigger, manual dispatch present, and confirmation check present. The full public/admin static-assets workflow on `main` also remains manual-only and requires exact `DEPLOY`.
 - No Cloudflare deployment was triggered, and no Supabase or Cloudflare production resource was changed. This closes the default-branch admin deployment guard gate only.
 - Remaining release gates: positive authenticated manager/employee/admin API checks; real property-image and office logo/cover Storage lifecycle; and end-to-end signup confirmation, admin resend-confirmation, and password-recovery email flow.
+
+
+## 2026-12-04 follow-up: manager-only office asset Storage lifecycle test
+
+- After configuring the isolated QA office-manager credentials in GitHub Actions secrets, the manager-only Storage lifecycle test ran against the dedicated QA project.
+- Initial run [47286983196](https://github.com/sniber699-create/aqarat-luqta/actions/runs/47286983196) failed because the public URL continued returning HTTP 200 after deletion. This was not treated as proof that the object remained in Storage; public delivery can involve CDN caching.
+- Updated the test to verify deletion through the authenticated Storage object-list endpoint, scoped to the office folder and exact UUID filename. The test still performs upload, public read, authenticated delete, then checks the authoritative Storage listing.
+- Latest run [47287303882](https://github.com/sniber699-create/aqarat-luqta/actions/runs/47287303882) completed successfully: **1 passed** for manager-only office asset upload/read/delete and absence from the Storage object listing.
+- On the same candidate commit, API boundary run [47287303874](https://github.com/sniber699-create/aqarat-luqta/actions/runs/47287303874) completed successfully: **69 passed**. Browser smoke run [47287303889](https://github.com/sniber699-create/aqarat-luqta/actions/runs/47287303889) completed successfully: **84 passed, 12 skipped**.
+- The full authenticated positive-role test step was skipped because isolated employee and platform-admin credentials are not configured. Do not interpret the successful manager-only Storage test as proof that the entire manager/employee/admin authorization matrix passed.
+- This test does not exercise the actual office-manager UI logo/cover save and public branding flow, nor the separate property-image draft/preview/publish lifecycle. Those remain open alongside signup confirmation, admin resend-confirmation, and password-recovery email verification.
+- No production resources were changed.
