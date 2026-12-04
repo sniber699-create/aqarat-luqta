@@ -28,3 +28,9 @@ QA/release-candidate source only. No Supabase schema, Storage objects, Edge Func
 
 ## Remaining limitation
 These checks do not constitute a live binary Storage lifecycle test. No authenticated QA manager session was available to perform a real upload, public download, replacement, and deletion through Supabase Storage. Existing QA metadata and RLS probes are not evidence of a complete binary transfer. Keep the release gate open until that test is completed.
+
+## Follow-up hardening — strict object-path validation
+- The manager UI cleanup helper now accepts only a URL from this Supabase project with exactly two path components: the current office UUID folder and a UUID-based filename ending in .jpg, .png, or .webp.
+- The manager API independently enforces the same UUID filename format, exact current-office prefix, HTTPS project origin, and absence of query/fragment components before persisting a logo or cover URL.
+- This closes the earlier prefix-only validation gap for malformed or traversal-like object paths. It does not claim that an exploit occurred.
+- Verification status: source reviewed after the change; the build artifact generated before the final regex correction is stale and must not be used as the release package. A fresh package build and syntax checks are still required.
