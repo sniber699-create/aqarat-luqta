@@ -217,3 +217,8 @@ A second read-only pass compared the actual test and production migration ledger
 - Before any production release, prepare a narrowly scoped, reviewed migration for the sponsored-ad final-creative constraint, and review the corresponding Edge Function v11 delta against production v2. This remains a future release action and requires explicit approval.
 - Recover the sold/rented feature's original migration and source, or formally exclude that test-only feature and remove its environment-only drift only after a separately reviewed plan. No speculative migration was generated.
 - This pass made no changes to either Supabase database, Auth, grants, RLS, Edge Functions, Cloudflare, or production records. No paid service or new project was created.
+
+### Current sponsored-campaign data impact check
+
+- Read-only aggregate counts show zero sponsored campaigns in both test and production: zero total, zero active, and zero pending review. There are currently no active image/video campaigns exposed to the missing production DB constraint.
+- This reduces immediate data exposure, but does not remove the release blocker: the production schema and Edge Function must be reconciled before the first sponsored media campaign is activated.
