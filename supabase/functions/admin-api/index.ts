@@ -219,8 +219,23 @@ Deno.serve(async (req) => {
             if(updateError)throw updateError;
             let cleanupWarning=false;
             if(draftPaths.length){
-                const {error:removeError}=await admin.storage.from("property-images-draft-qa").remove(draftPaths as string[]);
-                if(removeError){cleanupWarning=true;console.error("Published draft image cleanup failed:",removeError.message);}
+                const removableDraftPaths:string[]=[];
+                for(const draftImage of [...new Set(draftItems)]){
+                    const {data:references,error:referenceError}=await admin.from("listings").select("id").contains("images",[draftImage]).limit(1);
+                    if(referenceError){
+                        cleanupWarning=true;
+                        console.error("Published draft image shared-reference check failed:",referenceError.message);
+                        continue;
+                    }
+                    if(!references?.length){
+                        const path=draftImagePath(draftImage);
+                        if(path)removableDraftPaths.push(path);
+                    }
+                }
+                if(removableDraftPaths.length){
+                    const {error:removeError}=await admin.storage.from("property-images-draft-qa").remove([...new Set(removableDraftPaths)]);
+                    if(removeError){cleanupWarning=true;console.error("Published draft image cleanup failed:",removeError.message);}
+                }
             }
             return respond({ok:true,listing:updated,cleanup_warning:cleanupWarning,message:cleanupWarning?"تم نشر الإعلان، لكن تعذر حذف بعض النسخ المؤقتة.":"تم نشر الإعلان."});
         }catch(error){
