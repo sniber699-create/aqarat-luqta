@@ -528,7 +528,17 @@ async function previewAdminListing(id){
  }
  const x=fmt(data);
  $("dTitle").textContent=x.title||"معاينة الإعلان";
- const imgs=(x.images||[]).map(u=>`<img src="${esc(u)}" alt="صورة العقار" loading="lazy">`).join("");
+ const imageUrls=[];
+  for(const image of (x.images||[])){
+   if(typeof image==="string"&&image.startsWith("draft:")){
+    const path=image.slice(6);
+    if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/[A-Za-z0-9._-]+$/i.test(path))throw new Error("مسار إحدى الصور المؤقتة غير صالح.");
+    const {data:signed,error:signedError}=await sb.storage.from("property-images-draft-qa").createSignedUrl(path,300);
+    if(signedError||!signed?.signedUrl)throw signedError||new Error("تعذر إنشاء رابط معاينة آمن لإحدى الصور.");
+    imageUrls.push(signed.signedUrl);
+   }else if(typeof image==="string")imageUrls.push(image);
+  }
+  const imgs=imageUrls.map(u=>`<img src="${esc(u)}" alt="صورة العقار" loading="lazy">`).join("");
  const statusLabel=x.status==="pending"?"بانتظار موافقة المدير":x.status==="published"?"منشور":x.status==="rejected"?"مرفوض":esc(x.status||"غير محدد");
  $("dContent").innerHTML=`<div class="notice">معاينة خاصة بلوحة الإدارة — حالة الإعلان: <b>${statusLabel}</b>. فتح المعاينة لا ينشر الإعلان ولا يغيّر حالته.</div><div class="muted">📍 ${esc(x.gov||"")} ${x.area?"– "+esc(x.area):""}</div><div class="price" style="margin:8px 0">${money(x)}</div><div class="meta">${esc(x.deal||"")} · ${esc(x.type||"")}${x.size?" · "+esc(x.size)+" م²":""}${x.rooms?" · "+esc(x.rooms)+" غرف":""}${x.floor?" · الطابق: "+esc(x.floor):""}${x.ownership?" · الملكية: "+esc(x.ownership):""}${x.salons!==""?" · الصالونات: "+esc(x.salons):""}${x.balcony?" · "+esc(x.balcony):""}</div>${imgs?`<div class="gallery">${imgs}</div>`:'<p class="muted">لا توجد صور مرفقة بهذا الإعلان.</p>'}<h3>وصف العقار</h3><p style="white-space:pre-wrap">${esc(x.desc||"لا يوجد وصف إضافي.")}</p><p><b>رقم واتساب:</b> <span dir="ltr">${esc(x.phone||"غير متوفر")}</span></p>`;
  $("detailModal").classList.remove("hidden");
@@ -566,20 +576,19 @@ async function uploadImages(files){
  if(selected.some(file=>!file.type.startsWith("image/")))throw new Error("يرجى اختيار ملفات صور فقط.");
  const prepared=[];
  for(const file of selected)prepared.push(await compress(file));
- const urls=[];
+ const draftRefs=[];
  try{
   for(const blob of prepared){
    const path=`${user.id}/${crypto.randomUUID()}.jpg`;
-   const {error}=await sb.storage.from("property-images").upload(path,blob,{contentType:"image/jpeg",upsert:false});
+   const {error}=await sb.storage.from("property-images-draft-qa").upload(path,blob,{contentType:"image/jpeg",upsert:false});
    if(error)throw error;
-   const {data}=sb.storage.from("property-images").getPublicUrl(path);
-   urls.push(data.publicUrl);
+   draftRefs.push("draft:"+path);
   }
-  return urls;
+  return draftRefs;
  }catch(uploadError){
-  if(urls.length){
-   try{await cleanupUploadedImages(urls)}
-   catch(cleanupError){throw new Error((uploadError.message||"تعذر رفع الصور.")+" وتعذر أيضاً تنظيف بعض الصور التي رُفعت قبل الخطأ.")}
+  if(draftRefs.length){
+   try{await cleanupUploadedImages(draftRefs)}
+   catch(cleanupError){throw new Error((uploadError.message||"تعذر رفع الصور.")+" وتعذر أيضاً تنظيف بعض الصور المؤقتة.")}
   }
   throw uploadError;
  }
@@ -620,6 +629,7 @@ async function saveListing(e){
   }else if(old)obj.images=existingImages;
   else obj.images=[];
   if(id){
+   if(files.length)obj.status="pending";
    let {error}=await sb.from("listings").update(obj).eq("id",id);
    if(error)throw error;
    saved=true;
