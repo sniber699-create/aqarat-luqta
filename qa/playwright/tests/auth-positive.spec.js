@@ -151,7 +151,7 @@ test.describe('Authenticated QA role boundaries (isolated test project only)', (
     expect(response.status()).toBe(400);
   });
 
-  test('employee can edit only assigned office listings and request manager deletion', async ({ request }) => {
+  test('employee can edit only assigned office listings and cannot directly delete them', async ({ request }) => {
     assertIsolatedTestConfig();
     const managerToken = await signIn(request, qa.manager);
     const employeeToken = await signIn(request, qa.employee);
@@ -186,7 +186,6 @@ test.describe('Authenticated QA role boundaries (isolated test project only)', (
     expect(otherEmployee, 'The QA office must contain a second active employee for reassignment checks').toBeTruthy();
 
     let listingId = null;
-    let deleteRequestId = null;
     try {
       const insert = await request.post(`${TEST_URL}/rest/v1/listings`, {
         headers: {
@@ -243,6 +242,12 @@ test.describe('Authenticated QA role boundaries (isolated test project only)', (
         },
       });
       expect(deniedEdit.status(), 'An employee cannot edit a listing after it is reassigned away').toBe(403);
+
+      const deniedDeleteRequest = await managerApi(employeeToken, {
+        action: 'request_delete_listing',
+        listing_id: listingId,
+      });
+      expect(deniedDeleteRequest.status(), 'An employee cannot request deletion of a listing assigned to another employee').toBe(403);
 
       const reassignBack = await managerApi(managerToken, {
         action: 'reassign_listing',
@@ -308,41 +313,17 @@ test.describe('Authenticated QA role boundaries (isolated test project only)', (
       });
       expect(managerEdit.status(), 'The office manager can edit any office listing').toBe(200);
 
-      const deleteRequest = await managerApi(employeeToken, {
-        action: 'request_delete_listing',
+      const managerDelete = await managerApi(managerToken, {
+        action: 'delete_listing',
         listing_id: listingId,
-        reason: 'QA-only request',
       });
-      expect(deleteRequest.status()).toBe(200);
-
-      const refreshedDashboardResponse = await managerApi(managerToken, { action: 'get_dashboard' });
-      expect(refreshedDashboardResponse.status()).toBe(200);
-      const refreshedDashboard = await refreshedDashboardResponse.json();
-      const pendingRequest = refreshedDashboard.delete_requests.find((item) => item.listing_id === listingId);
-      expect(pendingRequest, 'The manager must receive the employee delete request').toBeTruthy();
-      deleteRequestId = pendingRequest.id;
-
-      const approved = await managerApi(managerToken, {
-        action: 'review_delete_request',
-        request_id: deleteRequestId,
-        decision: 'approved',
-      });
-      expect(approved.status()).toBe(200);
+      expect(managerDelete.status(), 'The office manager can delete the office listing').toBe(200);
       listingId = null;
-      deleteRequestId = null;
     } finally {
-      if (deleteRequestId) {
-        await managerApi(managerToken, {
-          action: 'review_delete_request',
-          request_id: deleteRequestId,
-          decision: 'approved',
-        }).catch(() => null);
-      }
       if (listingId) {
         const cleanup = await adminApi({ action: 'delete_listing', listing_id: listingId });
         expect([200, 404], 'The QA office listing must be removed after the test').toContain(cleanup.status());
       }
-    }
   });
 
   test('employee draft image is privately uploaded, admin-previewed, published, and cleaned up', async ({ request }) => {
