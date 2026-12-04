@@ -105,6 +105,31 @@ test.describe('Admin and office manager entry pages', () => {
   });
 });
 
+
+test('deployed QA Pages preview serves the public, office, manager, and admin pages', async ({ page }) => {
+  const pageErrors = [];
+  const productionRequests = watchForProductionRequests(page);
+  page.on('pageerror', error => pageErrors.push(error.message));
+  const preview = 'https://qa-private-property-images.aqarat-luqta-test-ui.pages.dev';
+
+  await page.goto(preview + '/', { waitUntil: 'domcontentloaded' });
+  await expect(page).toHaveTitle(/عقارات لقطة/);
+  await expect(page.locator('header')).toContainText('عقارات لقطة');
+
+  await page.goto(preview + '/office.html?slug=office-d62e8bf4', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('body')).toContainText('مكتب الخيالي');
+
+  await page.goto(preview + '/office-manager.html', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('#login')).toBeVisible();
+
+  await page.goto(preview + '/admin/index.html', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('#login')).toBeVisible();
+  await expect(page.locator('#loginBtn')).toBeVisible();
+
+  expect(productionRequests, 'The deployed QA preview must never contact production Supabase').toEqual([]);
+  expect(pageErrors, 'Unexpected errors on deployed QA preview pages').toEqual([]);
+});
+
 test.describe('Supabase test Edge Function access controls', () => {
   test('manager dashboard API rejects requests without a user session', async ({ request }) => {
     const response = await request.post(testFunctionUrl('manager-api'), {
