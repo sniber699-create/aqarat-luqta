@@ -118,16 +118,24 @@ Deno.serve(async(req)=>{
   if(action==="update_my_listing"){
    const listingId=String(body.listing_id||""),requested=body.listing&&typeof body.listing==="object"?body.listing:{};
    if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(listingId))return respond({error:"معرّف الإعلان غير صالح."},400);
-   const {data:existing,error:lookupError}=await admin.from("listings").select("id,images,owner_id,office_id,assigned_to").eq("id",listingId).maybeSingle();
+   const {data:existing,error:lookupError}=await admin.from("listings").select("id,images,owner_id,office_id,assigned_to,status").eq("id",listingId).maybeSingle();
    if(lookupError)throw lookupError;if(!existing)return respond({error:"الإعلان غير موجود."},404);
    const isPersonal=existing.office_id===null&&existing.owner_id===user.id;
-   if(!isPersonal){
+   const {data:profile,error:profileError}=await admin.from("profiles").select("role").eq("id",user.id).maybeSingle();
+   if(profileError)throw profileError;
+   const isPlatformAdmin=profile?.role==="admin";
+   const isAdminPendingEdit=isPlatformAdmin&&existing.status==="pending";
+   let isAssignedOfficeEmployee=false;
+   if(!isPersonal&&!isAdminPendingEdit){
     const {data:membership,error:membershipError}=await admin.from("office_members").select("office_id,member_role,status").eq("user_id",user.id).eq("member_role","employee").eq("status","active").maybeSingle();
     if(membershipError)throw membershipError;
     if(!membership||membership.office_id!==existing.office_id||existing.assigned_to!==user.id)return respond({error:"لا يمكنك تعديل إعلان غير مسند إليك ضمن مكتبك."},403);
     const {data:officeState,error:officeStateError}=await admin.from("offices").select("status").eq("id",existing.office_id).maybeSingle();
     if(officeStateError)throw officeStateError;
     if(officeState?.status!=="active")return respond({error:"المكتب غير مفعّل حالياً."},403);
+    isAssignedOfficeEmployee=true;
+   }else if(!isPersonal&&!isAdminPendingEdit){
+    return respond({error:"لا يمكنك تعديل هذا الإعلان."},403);
    }
    const current=Array.isArray(existing.images)?existing.images:[];
    const images=Array.isArray(requested.images)?requested.images:[];
@@ -155,7 +163,8 @@ Deno.serve(async(req)=>{
    try{
     let updateQuery:any=admin.from("listings").update(patch).eq("id",listingId);
     if(isPersonal)updateQuery=updateQuery.eq("owner_id",user.id).is("office_id",null);
-    else updateQuery=updateQuery.eq("office_id",existing.office_id).eq("assigned_to",user.id);
+    else if(isAssignedOfficeEmployee)updateQuery=updateQuery.eq("office_id",existing.office_id).eq("assigned_to",user.id);
+    else updateQuery=updateQuery.eq("status","pending");
     const {data:updated,error:updateError}=await updateQuery.select("id,status").maybeSingle();
     if(updateError)throw updateError;if(!updated)throw new Error("تعذر تحديث الإعلان؛ ربما لم يعد مسنداً إليك.");
    }catch(error){if(moved.copied.length){const {error:rollbackError}=await admin.storage.from("property-images-draft").remove(moved.copied);if(rollbackError)console.error("Draft rollback after owner update failed:",rollbackError.message);}throw error;}
