@@ -1,5 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { resolveSiteUrlForSupabaseProject } from "../shared/site-url.ts";
+import { resolveListingEditScope } from "./listing-edit-access.ts";
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
 Deno.serve(async(req)=>{
  const respond=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:{...cors,"Content-Type":"application/json"}});
@@ -125,16 +126,22 @@ Deno.serve(async(req)=>{
    if(profileError)throw profileError;
    const isPlatformAdmin=profile?.role==="admin";
    const isAdminPendingEdit=isPlatformAdmin&&existing.status==="pending";
-   let isAssignedOfficeEmployee=false;
+   let activeEmployee=false,activeEmployeeOfficeId:string|null=null;
    if(!isPersonal&&!isAdminPendingEdit){
     const {data:membership,error:membershipError}=await admin.from("office_members").select("office_id,member_role,status").eq("user_id",user.id).eq("member_role","employee").eq("status","active").maybeSingle();
     if(membershipError)throw membershipError;
-    if(!membership||membership.office_id!==existing.office_id||existing.assigned_to!==user.id)return respond({error:"لا يمكنك تعديل إعلان غير مسند إليك ضمن مكتبك."},403);
-    const {data:officeState,error:officeStateError}=await admin.from("offices").select("status").eq("id",existing.office_id).maybeSingle();
-    if(officeStateError)throw officeStateError;
-    if(officeState?.status!=="active")return respond({error:"المكتب غير مفعّل حالياً."},403);
-    isAssignedOfficeEmployee=true;
+    if(membership&&membership.office_id===existing.office_id&&existing.assigned_to===user.id){
+     const {data:officeState,error:officeStateError}=await admin.from("offices").select("status").eq("id",existing.office_id).maybeSingle();
+     if(officeStateError)throw officeStateError;
+     if(officeState?.status==="active"){activeEmployee=true;activeEmployeeOfficeId=membership.office_id;}
+    }
    }
+   const editScope=resolveListingEditScope({
+    userId:user.id,listingOwnerId:existing.owner_id,listingOfficeId:existing.office_id,
+    listingAssigneeId:existing.assigned_to,listingStatus:existing.status,
+    isPlatformAdmin,activeEmployee,activeEmployeeOfficeId
+   });
+   if(!editScope)return respond({error:"لا يمكنك تعديل هذا الإعلان أو لم يعد مسنداً إليك."},403);
    const current=Array.isArray(existing.images)?existing.images:[];
    const images=Array.isArray(requested.images)?requested.images:[];
    if(images.length>5||images.some((v:any)=>typeof v!=="string"))return respond({error:"قائمة الصور غير صحيحة؛ الحد الأقصى خمس صور."},400);
@@ -157,11 +164,11 @@ Deno.serve(async(req)=>{
    const moved=await privatizeListingImages(images);
    const patch:any={title,governorate,area:String(requested.area||"").slice(0,150),property_type:String(requested.property_type||"شقة").slice(0,60),deal_type:dealType,price,currency,area_m2:areaM2,rooms,floor:String(requested.floor||"").slice(0,40)||null,ownership_type:String(requested.ownership_type||"").slice(0,80)||null,salon_count:salonCount,balcony:String(requested.balcony||"").slice(0,160)||null,description:String(requested.description||"").slice(0,1800),images:moved.images,status:"pending",updated_at:new Date().toISOString()};
    // Office contact details belong to the office and are stored separately; never overwrite them from an employee edit form.
-   if(isPersonal||(isAdminPendingEdit&&existing.office_id===null))patch.whatsapp=String(requested.whatsapp||"").replace(/\D/g,"").slice(0,20);
+   if(editScope==="personal"||(editScope==="platform_admin"&&existing.office_id===null))patch.whatsapp=String(requested.whatsapp||"").replace(/\D/g,"").slice(0,20);
    try{
     let updateQuery:any=admin.from("listings").update(patch).eq("id",listingId);
-    if(isPersonal)updateQuery=updateQuery.eq("owner_id",user.id).is("office_id",null);
-    else if(isAssignedOfficeEmployee)updateQuery=updateQuery.eq("office_id",existing.office_id).eq("assigned_to",user.id);
+    if(editScope==="personal")updateQuery=updateQuery.eq("owner_id",user.id).is("office_id",null);
+    else if(editScope==="office_employee")updateQuery=updateQuery.eq("office_id",existing.office_id).eq("assigned_to",user.id);
     else updateQuery=updateQuery.eq("status","pending");
     const {data:updated,error:updateError}=await updateQuery.select("id,status").maybeSingle();
     if(updateError)throw updateError;if(!updated)throw new Error("تعذر تحديث الإعلان؛ ربما لم يعد مسنداً إليك.");
