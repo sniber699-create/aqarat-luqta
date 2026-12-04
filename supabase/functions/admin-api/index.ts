@@ -76,6 +76,38 @@ Deno.serve(async (req) => {
         }
         return {ok:true,count:removed};
     };
+    const privatizeListingImages=async(images:unknown)=>{
+      const current=Array.isArray(images)?images.filter((v):v is string=>typeof v==="string"):[];
+      const next:string[]=[],copied:string[]=[],publicSources:{image:string,path:string}[]=[];
+      try{
+        for(const image of current){
+          if(image.startsWith("draft:")){
+            const path=draftImagePath(image);if(!path)throw new Error("مسار صورة مؤقتة غير صالح.");next.push(image);continue;
+          }
+          const path=propertyImagePaths([image])[0];if(!path){next.push(image);continue;}
+          const slash=path.lastIndexOf("/"),folder=path.slice(0,slash),name=path.slice(slash+1);
+          const {data:found,error:listError}=await admin.storage.from("property-images-draft-qa").list(folder,{search:name});
+          if(listError)throw new Error("تعذر التحقق من النسخة الخاصة للصورة: "+listError.message);
+          if(!(found||[]).some((item:any)=>item.name===name)){
+            const {error:copyError}=await admin.storage.from("property-images").copy(path,path,{destinationBucket:"property-images-draft-qa"});
+            if(copyError)throw new Error("تعذر تحويل صورة الإعلان إلى مساحة المراجعة الخاصة: "+copyError.message);
+            copied.push(path);
+          }
+          next.push("draft:"+path);publicSources.push({image,path});
+        }
+        return {images:next,copied,publicSources};
+      }catch(error){if(copied.length){const {error:rollbackError}=await admin.storage.from("property-images-draft-qa").remove(copied);if(rollbackError)console.error("Draft image rollback failed:",rollbackError.message);}throw error;}
+    };
+    const cleanupPrivatizedPublicImages=async(sources:{image:string,path:string}[])=>{
+      const removable:string[]=[];let ok=true;
+      for(const source of sources){
+        const {data:references,error}=await admin.from("listings").select("id").contains("images",[source.image]).limit(1);
+        if(error){ok=false;console.error("Shared image reference check failed:",error.message);continue;}
+        if(!references?.length)removable.push(source.path);
+      }
+      if(removable.length){const {error}=await admin.storage.from("property-images").remove([...new Set(removable)]);if(error){ok=false;console.error("Old public image cleanup failed:",error.message);}}
+      return ok;
+    };
     switch(action){
       case "get_maintenance":{
         const {data,error}=await admin.from("site_settings").select("maintenance_enabled,maintenance_message,updated_at").eq("id",true).single();
@@ -148,9 +180,16 @@ Deno.serve(async (req) => {
         if(lookupError)throw lookupError;
         if(!existing)return respond({error:"الإعلان غير موجود."},404);
         if(status!=="published"){
-            const {data:updated,error:updateError}=await admin.from("listings").update({status,updated_at:new Date().toISOString()}).eq("id",listingId).select("id,status").single();
-            if(updateError)throw updateError;
-            return respond({ok:true,listing:updated});
+            const moved=await privatizeListingImages(existing.images);
+            try{
+                const {data:updated,error:updateError}=await admin.from("listings").update({status,images:moved.images,updated_at:new Date().toISOString()}).eq("id",listingId).select("id,status").single();
+                if(updateError)throw updateError;
+                const cleanupOk=await cleanupPrivatizedPublicImages(moved.publicSources);
+                return respond({ok:true,listing:updated,cleanup_warning:!cleanupOk});
+            }catch(error){
+                if(moved.copied.length){const {error:rollbackError}=await admin.storage.from("property-images-draft-qa").remove(moved.copied);if(rollbackError)console.error("Draft rollback after admin status change failed:",rollbackError.message);}
+                throw error;
+            }
         }
         const currentImages=Array.isArray(existing.images)?existing.images:[];
         const draftItems=currentImages.filter((image):image is string=>typeof image==="string"&&image.startsWith("draft:"));
