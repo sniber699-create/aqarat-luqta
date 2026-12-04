@@ -72,7 +72,7 @@ Deno.serve(async(req)=>{
     }
     return {ok:true,count:removed};
   };
-  if(action==="cleanup_my_images"){  if(action==="cleanup_my_images"){
+  if(action==="cleanup_my_images"){
    const requested:unknown[]=Array.isArray(body.images)?body.images:[];
    if(requested.length>5||requested.some(item=>typeof item!=="string"))return respond({error:"قائمة الصور المطلوب تنظيفها غير صحيحة."},400);
    const unique=[...new Set(requested as string[])];
