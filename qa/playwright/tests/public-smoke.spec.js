@@ -74,6 +74,37 @@ const testApiHeaders = () => ({
   'Content-Type': 'application/json',
 });
 
+
+test.describe('Admin and office manager entry pages', () => {
+  test('admin panel shows its login gate on the isolated test project', async ({ page }) => {
+    const pageErrors = [];
+    const productionRequests = watchForProductionRequests(page);
+    page.on('pageerror', error => pageErrors.push(error.message));
+
+    await page.goto('/admin/index.html', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#login')).toBeVisible();
+    await expect(page.locator('#loginBtn')).toBeVisible();
+    await expect(page.locator('#app')).toBeHidden();
+
+    expect(productionRequests, 'The admin panel must never contact production Supabase').toEqual([]);
+    expect(pageErrors, 'Unexpected admin-panel browser errors').toEqual([]);
+  });
+
+  test('office manager page shows its login gate on the isolated test project', async ({ page }) => {
+    const pageErrors = [];
+    const productionRequests = watchForProductionRequests(page);
+    page.on('pageerror', error => pageErrors.push(error.message));
+
+    await page.goto('/office-manager.html', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#login')).toBeVisible();
+    await expect(page.locator('#loginBtn')).toBeVisible();
+    await expect(page.locator('#managerPanels')).toBeHidden();
+
+    expect(productionRequests, 'The manager page must never contact production Supabase').toEqual([]);
+    expect(pageErrors, 'Unexpected manager-page browser errors').toEqual([]);
+  });
+});
+
 test.describe('Supabase test Edge Function access controls', () => {
   test('manager dashboard API rejects requests without a user session', async ({ request }) => {
     const response = await request.post(testFunctionUrl('manager-api'), {
