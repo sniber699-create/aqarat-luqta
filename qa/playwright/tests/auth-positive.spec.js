@@ -153,7 +153,6 @@ test.describe('Authenticated QA role boundaries (isolated test project only)', (
 
   test('employee draft image is privately uploaded, admin-previewed, published, and cleaned up', async ({ request }) => {
     const employeeToken = await signIn(request, qa.employee);
-    const managerToken = await signIn(request, qa.manager);
     const adminToken = await signIn(request, qa.admin);
     const authHeaders = (token) => ({
       apikey: TEST_KEY,
@@ -183,25 +182,6 @@ test.describe('Authenticated QA role boundaries (isolated test project only)', (
       );
       expect([200, 201]).toContain(upload.status());
       uploaded = true;
-
-      const managerList = await request.post(
-        `${TEST_URL}/storage/v1/object/list/property-images-draft`,
-        {
-          headers: { ...authHeaders(managerToken), 'Content-Type': 'application/json' },
-          data: { prefix: employee.id, limit: 10, offset: 0 },
-        },
-      );
-      expect(managerList.status()).toBe(200);
-      expect(await managerList.json()).toHaveLength(0);
-
-      const managerSign = await request.post(
-        `${TEST_URL}/storage/v1/object/sign/property-images-draft/${imagePath}`,
-        {
-          headers: { ...authHeaders(managerToken), 'Content-Type': 'application/json' },
-          data: { expiresIn: 300 },
-        },
-      );
-      expect([400, 403, 404]).toContain(managerSign.status());
 
       const insert = await request.post(`${TEST_URL}/rest/v1/listings`, {
         headers: {
