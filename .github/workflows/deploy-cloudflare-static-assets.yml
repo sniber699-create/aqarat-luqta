@@ -25,6 +25,9 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
+      - name: Check out production source
+        uses: actions/checkout@v4
+
       - name: Validate deployment confirmation
         shell: bash
         env:
@@ -39,9 +42,6 @@ jobs:
             echo "::error::Deployment not started. Enter DEPLOY exactly in the confirmation field."
             exit 1
           fi
-
-      - name: Check out production source
-        uses: actions/checkout@v4
 
       - name: Prepare isolated asset bundles
         shell: bash
