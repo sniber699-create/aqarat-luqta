@@ -205,7 +205,7 @@ test.describe('Authenticated QA role boundaries (isolated test project only)', (
           area_m2: 90,
           rooms: 2,
           whatsapp: '0000000000',
-          description: 'QA-only employee edit and delete-request flow',
+          description: 'QA-only employee edit and permission flow',
           images: [],
           status: 'pending',
           floor: '1',
@@ -324,6 +324,7 @@ test.describe('Authenticated QA role boundaries (isolated test project only)', (
         const cleanup = await adminApi({ action: 'delete_listing', listing_id: listingId });
         expect([200, 404], 'The QA office listing must be removed after the test').toContain(cleanup.status());
       }
+    }
   });
 
   test('employee draft image is privately uploaded, admin-previewed, published, and cleaned up', async ({ request }) => {
