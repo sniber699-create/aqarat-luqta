@@ -50,3 +50,10 @@ Remaining gates:
 3. Obtain explicit owner approval before any production change or deployment.
 
 No production database, Auth, Storage, Edge Function, Cloudflare Worker, or user data was changed.
+
+
+## 2026-12-04 correction: identity-isolation limitation in authenticated run
+
+A review of the workflow source and logs for run [47297814857](https://github.com/sniber699-create/aqarat-luqta/actions/runs/47297814857) found that the employee and admin email variables were empty in the job environment. The test source substituted hard-coded fallback email addresses for those two roles, while their password variables were populated from CI secrets. The manager email/password were supplied separately. Consequently, the **17 passed tests are valid evidence that those role and UI flows worked against the QA project**, but they do not establish that all three identities were independent disposable QA accounts. The earlier wording about distinct isolated QA identities must not be used as proof for this run.
+
+Before rerunning the authenticated suite, remove the source-level email fallbacks and require all six distinct QA email/password secrets. Use only separately provisioned disposable identities in the QA project. This correction is documentation-only; no account, password, database, Auth, Storage, Edge Function, or production resource was changed.
