@@ -556,7 +556,7 @@ test.describe('Authenticated QA role boundaries (isolated test project only)', (
       expect(deleteResponse.status(), 'active office manager must delete their own identity image').toBe(200);
       uploaded = false;
 
-      const afterDelete = await request.get(publicUrl);
+      const afterDelete = await request.get(`${publicUrl}?qa_cache_bust=${crypto.randomUUID()}`);
       expect([400, 404]).toContain(afterDelete.status());
     } finally {
       if (uploaded) {
