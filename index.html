@@ -627,7 +627,7 @@ async function saveListing(e){
   }else if(old)obj.images=existingImages;
   else obj.images=[];
   if(id){
-   if(files.length)obj.status="pending";
+   obj.status="pending";
    let {error}=await sb.from("listings").update(obj).eq("id",id);
    if(error)throw error;
    saved=true;
