@@ -16,7 +16,7 @@ ZIP="$ROOT/dist/aqarat-luqta-production-candidate.zip"
 rm -rf "$OUT" "$ZIP"
 mkdir -p "$OUT/cloudflare/public" "$OUT/cloudflare/admin" \
   "$OUT/supabase/functions" "$OUT/supabase/migrations" \
-  "$OUT/deployment" "$OUT/docs" "$OUT/qa"
+  "$OUT/deployment" "$OUT/docs" "$OUT/qa" "$OUT/scripts"
 
 # Public Cloudflare Worker assets.
 cp "$ROOT/index.html" "$ROOT/office.html" "$ROOT/office-manager.html" \
@@ -36,7 +36,10 @@ cp "$ROOT/supabase/functions/shared/site-url.ts" "$OUT/supabase/functions/shared
 
 # Keep the complete migration ledger source. Six versions are already recorded in production;
 # only the three later versions are new production migrations.
+test ! -e "$ROOT/supabase/migrations/20261203000100_site_maintenance_mode.sql"
+test -s "$ROOT/supabase/migrations/20261203074735_site_maintenance_mode.sql"
 cp "$ROOT"/supabase/migrations/*.sql "$OUT/supabase/migrations/"
+cp "$ROOT/scripts/build-production-candidate.sh" "$OUT/scripts/"
 
 cp "$ROOT/wrangler.public.jsonc" "$ROOT/wrangler.admin.jsonc" "$OUT/deployment/"
 cp "$ROOT/.github/workflows/deploy-cloudflare-static-assets.yml" "$OUT/deployment/"
