@@ -679,3 +679,16 @@ Using existing QA fixture identities only, Postgres was set to the `authenticate
 - The full authenticated positive-role test step was skipped because isolated employee and platform-admin credentials are not configured. Do not interpret the successful manager-only Storage test as proof that the entire manager/employee/admin authorization matrix passed.
 - This test does not exercise the actual office-manager UI logo/cover save and public branding flow, nor the separate property-image draft/preview/publish lifecycle. Those remain open alongside signup confirmation, admin resend-confirmation, and password-recovery email verification.
 - No production resources were changed.
+
+
+## 2026-12-04 follow-up: authenticated roles and property-image lifecycle verified
+
+- On scoped release commit `7dc0f4bc2e3885f9db70061f5a08430c83904e3b`, authenticated QA workflow [47294205726](https://github.com/sniber699-create/aqarat-luqta/actions/runs/47294205726) completed successfully. Its actual Playwright step ran (not skipped): **12 passed, 0 failed**.
+- The 12 tests exercised distinct isolated QA identities for office manager, employee, and platform admin. They verified manager dashboard access; employee denial of manager/admin areas; manager denial of platform-admin overview; admin overview access; sponsored-ad role boundaries; employee-only assigned-listing edit scope and direct-delete denial; and the full property-image lifecycle.
+- The property-image test completed a real QA Storage/API cycle: employee private draft upload → signed admin preview → admin publish → public download → cleanup. It passed.
+- The manager-only office asset Storage lifecycle test also ran in this same job and passed: upload → public read → authenticated delete → authoritative Storage object-list absence check. This proves binary Storage lifecycle, but **does not** prove the office-manager UI save/replacement flow or the final public office logo/cover rendering.
+- API boundary run [47294205492](https://github.com/sniber699-create/aqarat-luqta/actions/runs/47294205492) completed: **69 passed, 0 failed**.
+- Browser smoke run [47294205610](https://github.com/sniber699-create/aqarat-luqta/actions/runs/47294205610) completed: **84 passed, 12 skipped**. Skipped tests remain unexecuted and are not counted as passes.
+- Scoped package workflow [47294205673](https://github.com/sniber699-create/aqarat-luqta/actions/runs/47294205673) completed successfully and produced artifact **15821990678**, size 1,090,510 bytes, SHA-256 `bd3cd5b55b8e40db436354a1f5ce32101860701ee6c74ec9f7343e1294c08d3e`.
+- Remaining release gates include end-to-end signup email confirmation, admin resend-confirmation, password-recovery email delivery/return flow, office-manager UI logo/cover save and public branding verification, and final production migration/function/config parity review. The browser skips also require explicit triage. The candidate remains **NOT APPROVED FOR PRODUCTION**.
+- No production database, Auth configuration, Storage, Edge Function, Cloudflare Worker, or user data was changed.
