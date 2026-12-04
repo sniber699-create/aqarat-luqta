@@ -146,7 +146,7 @@ Deno.serve(async(req)=>{
     if(updateError)throw updateError;if(!updated)throw new Error("تعذر تحديث الإعلان؛ لم يتم العثور عليه.");
    }catch(error){if(moved.copied.length){const {error:rollbackError}=await admin.storage.from("property-images-draft-qa").remove(moved.copied);if(rollbackError)console.error("Draft rollback after owner update failed:",rollbackError.message);}throw error;}
    const cleanupOk=await cleanupPrivatizedPublicImages(moved.publicSources);
-   return respond({ok:true,message:"تم حفظ التعديلات وإعادة الإعلان للمراجعة.",cleanup_warning:!cleanupOk});
+   return respond({ok:true,message:cleanupOk?"تم حفظ التعديلات وإعادة الإعلان للمراجعة.":"تم حفظ التعديلات وإعادة الإعلان للمراجعة، لكن تعذر حذف بعض النسخ العامة القديمة.",cleanup_warning:!cleanupOk});
   }
   if(action==="delete_my_listing"){
    const listingId=String(body.listing_id||"");
