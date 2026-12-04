@@ -56,6 +56,19 @@ function rewriteTree(directory) {
     }
     if (!textExtensions.has(path.extname(entry.name).toLowerCase())) continue;
     let content = fs.readFileSync(file, 'utf8');
+    const relativePath = path.relative(outputRoot, file).replace(/\\\\/g, '/');
+    if (relativePath === 'admin/index.html') {
+      content = content.replace('href="/manifest.webmanifest"', 'href="/admin/manifest.webmanifest"');
+      content = content.replace(
+        'navigator.serviceWorker.register("/admin-sw.js")',
+        'navigator.serviceWorker.register("/admin/admin-sw.js",{scope:"/admin/"})',
+      );
+    }
+    if (relativePath === 'admin/manifest.webmanifest') {
+      content = content.replace('"id": "/"', '"id": "/admin/"');
+      content = content.replace('"start_url": "/"', '"start_url": "/admin/"');
+      content = content.replace('"scope": "/"', '"scope": "/admin/"');
+    }
     if (content.includes(productionUrl)) {
       urlReplacements += content.split(productionUrl).length - 1;
       content = content.split(productionUrl).join(testUrl);
