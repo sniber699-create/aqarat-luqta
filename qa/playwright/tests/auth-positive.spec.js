@@ -769,3 +769,167 @@ test.describe('Office manager branding UI (isolated QA project)', () => {
     }
   });
 });
+
+
+test.describe('Auth email flow UI (email delivery is mocked; no messages are sent)', () => {
+  async function stubPublicSite(page) {
+    await page.route('**/rest/v1/site_settings**', route => route.fulfill({
+      status: 200, contentType: 'application/json', body: 'null',
+    }));
+    await page.route('**/rest/v1/site_visits**', route => route.fulfill({
+      status: 201, contentType: 'application/json', body: '[]',
+    }));
+    await page.route('**/rest/v1/listings**', route => route.fulfill({
+      status: 200, contentType: 'application/json', body: '[]',
+    }));
+    await page.route('**/rest/v1/offices**', route => route.fulfill({
+      status: 200, contentType: 'application/json', body: '[]',
+    }));
+  }
+
+  test('signup requests email confirmation and uses the exact site root redirect', async ({ page }) => {
+    await stubPublicSite(page);
+    let signupRequest;
+    await page.route('**/auth/v1/signup**', async route => {
+      signupRequest = {
+        url: route.request().url(),
+        body: route.request().postDataJSON(),
+      };
+      const now = new Date().toISOString();
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          id: '11111111-1111-4111-8111-111111111111',
+          aud: 'authenticated',
+          role: 'authenticated',
+          email: 'qa-auth-signup@example.invalid',
+          email_confirmed_at: null,
+          confirmation_sent_at: now,
+          created_at: now,
+          updated_at: now,
+          app_metadata: { provider: 'email', providers: ['email'] },
+          user_metadata: {},
+          identities: [],
+        }),
+      });
+    });
+
+    await page.goto('/');
+    await page.waitForFunction(() => typeof openAuth === 'function' && sb !== null);
+    await page.evaluate(() => openAuth());
+    await page.locator('#toggleAuth').click();
+    await page.locator('#email').fill('qa-auth-signup@example.invalid');
+    await page.locator('#password').fill('QA-Signup-Pass-2026!');
+    await page.locator('#authSubmit').click();
+
+    await expect(page.locator('#authMessage')).toContainText('تحقق من بريدك الإلكتروني');
+    expect(signupRequest).toBeTruthy();
+    expect(signupRequest.body.email).toBe('qa-auth-signup@example.invalid');
+    expect(new URL(signupRequest.url).searchParams.get('redirect_to')).toBe(`${new URL(page.url()).origin}/`);
+  });
+
+  test('password reset requests the configured recovery return URL', async ({ page }) => {
+    await stubPublicSite(page);
+    let recoveryRequest;
+    await page.route('**/auth/v1/recover**', async route => {
+      recoveryRequest = {
+        url: route.request().url(),
+        body: route.request().postDataJSON(),
+      };
+      await route.fulfill({ status: 200, contentType: 'application/json', body: '{}' });
+    });
+
+    await page.goto('/');
+    await page.waitForFunction(() => typeof openAuth === 'function' && sb !== null);
+    await page.evaluate(() => openAuth());
+    await page.locator('#email').fill('qa-auth-recovery@example.invalid');
+    await page.locator('#forgotBtn').click();
+
+    await expect(page.locator('#authMessage')).toContainText('تم طلب إرسال رابط الاستعادة');
+    expect(recoveryRequest).toBeTruthy();
+    expect(recoveryRequest.body.email).toBe('qa-auth-recovery@example.invalid');
+    expect(new URL(recoveryRequest.url).searchParams.get('redirect_to')).toBe(`${new URL(page.url()).origin}/?recovery=1`);
+  });
+
+  test('PASSWORD_RECOVERY event is captured even while maintenance check is pending', async ({ page }) => {
+    const user = {
+      id: '22222222-2222-4222-8222-222222222222',
+      aud: 'authenticated',
+      role: 'authenticated',
+      email: 'qa-auth-recovery@example.invalid',
+      app_metadata: { provider: 'email', providers: ['email'] },
+      user_metadata: {},
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    };
+    const encode = value => Buffer.from(JSON.stringify(value)).toString('base64url');
+    const now = Math.floor(Date.now() / 1000);
+    const token = [
+      encode({ alg: 'HS256', typ: 'JWT' }),
+      encode({
+        sub: user.id,
+        aud: 'authenticated',
+        role: 'authenticated',
+        email: user.email,
+        iat: now,
+        exp: now + 3600,
+        app_metadata: user.app_metadata,
+        user_metadata: user.user_metadata,
+      }),
+      'qa-test-signature',
+    ].join('.');
+    let passwordUpdate;
+
+    await page.route('**/rest/v1/site_settings**', async route => {
+      await new Promise(resolve => setTimeout(resolve, 1200));
+      await route.fulfill({ status: 200, contentType: 'application/json', body: 'null' });
+    });
+    await page.route('**/rest/v1/site_visits**', route => route.fulfill({
+      status: 201, contentType: 'application/json', body: '[]',
+    }));
+    await page.route('**/rest/v1/profiles**', route => route.fulfill({
+      status: 200, contentType: 'application/json', body: '[]',
+    }));
+    await page.route('**/rest/v1/listings**', route => route.fulfill({
+      status: 200, contentType: 'application/json', body: '[]',
+    }));
+    await page.route('**/rest/v1/offices**', route => route.fulfill({
+      status: 200, contentType: 'application/json', body: '[]',
+    }));
+    await page.route('**/auth/v1/user', async route => {
+      if (route.request().method() === 'PUT') {
+        passwordUpdate = route.request().postDataJSON();
+      }
+      await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(user) });
+    });
+
+    await page.goto(`/#access_token=${token}&expires_in=3600&refresh_token=qa-refresh-token&token_type=bearer&type=recovery`);
+    await expect(page.locator('#recoveryPanel')).toBeVisible({ timeout: 20_000 });
+    await expect(page.locator('#authForm')).toBeHidden();
+    await page.locator('#newPassword').fill('QA-New-Password-2026!');
+    await page.locator('#recoveryPanel form button').click();
+    await expect(page.locator('#authMessage')).toContainText('تم تغيير كلمة المرور بنجاح');
+    expect(passwordUpdate).toEqual({ password: 'QA-New-Password-2026!' });
+  });
+});
+
+test.describe('Admin resend-confirmation authorization', () => {
+  test.skip(!credentialsReady, 'Configure isolated QA role credentials to test the admin resend boundary.');
+
+  test('office manager cannot trigger an account confirmation email', async ({ request }) => {
+    const token = await signIn(request, qa.manager);
+    const response = await request.post(`${TEST_URL}/functions/v1/admin-api`, {
+      headers: {
+        apikey: TEST_KEY,
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+      data: {
+        action: 'resend_confirmation',
+        email: 'qa-no-send@example.invalid',
+      },
+    });
+    expect(response.status(), 'A manager must not be able to trigger platform account emails').toBe(403);
+  });
+});
