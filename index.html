@@ -18,7 +18,8 @@ header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}.card{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 5px 18px #173d2910}.photo{height:195px;background:linear-gradient(135deg,#dce9e1,#eff3ef);display:grid;place-items:center;position:relative;font-size:42px;color:#71867b}.photo img{width:100%;height:100%;object-fit:cover}.tag{position:absolute;top:11px;right:11px;background:#fff;color:var(--g);border-radius:30px;padding:3px 10px;font-size:11px;font-weight:bold}.tag.rent{background:#fff3d9;color:#8a5d05}.body{padding:13px;display:flex;flex-direction:column;gap:6px;flex:1}.body h3{font-size:16px;margin:0}.muted{font-size:12px;color:var(--muted)}.office-brand{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted)}.office-brand img{width:25px;height:25px;border-radius:7px;object-fit:cover;border:1px solid var(--line)}.price{font-size:19px;font-weight:800;color:var(--g)}.meta{display:flex;gap:11px;flex-wrap:wrap;color:var(--muted);font-size:12px;border-top:1px solid var(--line);padding-top:8px}.card-actions{display:flex;gap:6px;margin-top:auto;padding-top:8px}.card-actions>*{flex:1}.empty{grid-column:1/-1;background:#fff;border:1px dashed #cbd9d0;border-radius:15px;text-align:center;padding:42px;color:var(--muted)}
 .panel{background:#fff;border:1px solid var(--line);border-radius:17px;padding:17px;margin:24px 0;box-shadow:var(--shadow)}.panel h2,.panel h3{margin-top:0}.hidden{display:none!important}.formgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}.wide{grid-column:1/-1}.notice{background:#fff7e7;border:1px solid #f0dfb9;color:#6b501b;border-radius:11px;padding:10px;font-size:12px;margin:10px 0}.help{font-size:11px;color:var(--muted)}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 footer{margin-top:40px;background:#073e34;color:#d8e8e1;padding:27px 0}.foot{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}.foot p{font-size:12px;color:#bcd1c7;margin:5px 0}
-.modal{position:fixed;inset:0;background:#0b211bd9;z-index:30;display:grid;place-items:center;padding:14px}.modalbox{background:#fff;border-radius:18px;padding:19px;width:min(680px,100%);max-height:90vh;overflow:auto}.modalhead{display:flex;justify-content:space-between;gap:8px;align-items:center}.modalhead h2{margin:0;font-size:20px}.close{border:0;background:#edf3ef;border-radius:9px;padding:7px 11px}.gallery{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.gallery img{width:100%;height:180px;object-fit:cover;border-radius:10px}.toast{position:fixed;bottom:17px;left:50%;transform:translateX(-50%);z-index:60;background:#173b2f;color:#fff;padding:9px 17px;border-radius:30px;display:none;max-width:90%;text-align:center}
+.modal{position:fixed;inset:0;background:#0b211bd9;z-index:30;display:grid;place-items:center;padding:14px}.modalbox{background:#fff;border-radius:18px;padding:19px;width:min(680px,100%);max-height:90vh;overflow:auto}
+#detailModal{display:block;padding:0;background:#fff;overflow:hidden;overscroll-behavior:contain}#detailModal .modalbox{width:100%;height:100vh;height:100dvh;min-height:100vh;max-height:none;border-radius:0;padding:16px clamp(14px,3vw,36px);overflow-y:auto;overscroll-behavior:contain}#detailModal .modalhead{position:sticky;top:0;z-index:2;background:#fff;padding:8px 0 12px;border-bottom:1px solid var(--line);margin-bottom:14px}#detailModal .gallery img{height:clamp(180px,32vw,420px)}body.detail-open{overflow:hidden}@media(max-width:650px){#detailModal .gallery{grid-template-columns:1fr}#detailModal .gallery img{height:clamp(210px,60vw,360px)}}.modalhead{display:flex;justify-content:space-between;gap:8px;align-items:center}.modalhead h2{margin:0;font-size:20px}.close{border:0;background:#edf3ef;border-radius:9px;padding:7px 11px}.gallery{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.gallery img{width:100%;height:180px;object-fit:cover;border-radius:10px}.toast{position:fixed;bottom:17px;left:50%;transform:translateX(-50%);z-index:60;background:#173b2f;color:#fff;padding:9px 17px;border-radius:30px;display:none;max-width:90%;text-align:center}
 @media(max-width:900px){.filters{grid-template-columns:repeat(3,1fr)}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.container{width:calc(100% - 22px)}.brand h1{font-size:18px}.logo{width:40px;height:40px}.actions .btn{font-size:11px;padding:8px}.filters{grid-template-columns:1fr 1fr}.filters .field:first-child{grid-column:1/-1}.stats{gap:6px}.stat{padding:9px;gap:6px}.stat i{width:30px;height:30px}.stat b{font-size:17px}.stat span{font-size:10px}.cards{grid-template-columns:1fr}.photo{height:215px}.formgrid{grid-template-columns:1fr 1fr}.wide{grid-column:1/-1}.heading{align-items:start;flex-direction:column}}
 
@@ -48,7 +49,8 @@ footer{margin-top:40px;background:#073e34;color:#d8e8e1;padding:27px 0}.foot{dis
 /* Keep the close control visible while long property details scroll. */
 #detailModal .modalhead{position:sticky;top:0;z-index:5;background:#fff;padding:8px 0;border-bottom:1px solid var(--line);margin-bottom:12px}
 
-.sponsored-slot{margin:18px 0}.sponsored-slot:empty{display:none}.sponsored-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.sponsored-card{background:#fff;border:1px solid #e6d6ad;border-radius:15px;overflow:hidden;box-shadow:0 5px 18px #173d2910}.sponsored-card .sponsored-media{width:100%;max-height:250px;object-fit:contain;background:#f3f5f2;display:block}.sponsored-card .sponsored-copy{padding:13px}.sponsored-label{display:inline-block;background:#fff2d6;color:#805700;border-radius:20px;padding:4px 9px;font-size:11px;font-weight:700;margin-bottom:7px}.sponsored-card h3{margin:0 0 7px;font-size:16px}.sponsored-card p{white-space:pre-wrap;line-height:1.7;font-size:13px;margin:6px 0}.sponsored-request{margin:28px 0;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px}.sponsored-request .formgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.sponsored-request textarea{width:100%;min-height:90px;padding:11px;border:1px solid var(--line);border-radius:9px;font:inherit}.sponsored-request input,.sponsored-request select{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;font:inherit}@media(max-width:600px){.sponsored-request .formgrid{grid-template-columns:1fr}}</style>
+.sponsored-slot{margin:18px 0}.sponsored-slot:empty{display:none}.sponsored-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.sponsored-card{background:#fff;border:1px solid #e6d6ad;border-radius:15px;overflow:hidden;box-shadow:0 5px 18px #173d2910}.sponsored-card .sponsored-media{width:100%;max-height:250px;object-fit:contain;background:#f3f5f2;display:block}.sponsored-card .sponsored-copy{padding:13px}.sponsored-label{display:inline-block;background:#fff2d6;color:#805700;border-radius:20px;padding:4px 9px;font-size:11px;font-weight:700;margin-bottom:7px}.sponsored-card h3{margin:0 0 7px;font-size:16px}.sponsored-card p{white-space:pre-wrap;line-height:1.7;font-size:13px;margin:6px 0}.sponsored-request{margin:28px 0;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px}.sponsored-request .formgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.sponsored-request textarea{width:100%;min-height:90px;padding:11px;border:1px solid var(--line);border-radius:9px;font:inherit}.sponsored-request input,.sponsored-request select{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;font:inherit}@media(max-width:600px){.sponsored-request .formgrid{grid-template-columns:1fr}}
+</style>
 
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -209,6 +211,8 @@ async function init(){
  trackVisit("page");
  sb.auth.onAuthStateChange((event,session)=>{
   setTimeout(async()=>{
+   // Show the password form immediately; profile/listing requests must not delay recovery.
+   if(event==="PASSWORD_RECOVERY") showPasswordRecovery();
    const nextUserId=session?.user?.id||null;
    if(nextUserId!==observedAuthUserId){
     observedAuthUserId=nextUserId;
@@ -223,7 +227,6 @@ async function init(){
    await loadProfile();
    updateAuthUI();
    await loadPublic();
-   if(event==="PASSWORD_RECOVERY") showPasswordRecovery();
   },0);
  });
  await refreshUser();
@@ -358,7 +361,7 @@ async function submitSponsoredRequest(event){
    if(type==="image"&&!file.type.startsWith("image/"))throw Error("اختر ملف صورة لأن نوع الإعلان صورة.");
    if(type==="video"&&!file.type.startsWith("video/"))throw Error("اختر ملف فيديو لأن نوع الإعلان فيديو.");
    if(type==="text")throw Error("الإعلان النصي لا يحتاج إلى ملف مرفق.");
-   const upload=await sponsoredApi({action:"create_upload",request_id:requestId,file_name:file.name,content_type:file.type,file_size:file.size});
+   const upload=await sponsoredApi({action:"create_upload",request_id:requestId,creative_type:type,file_name:file.name,content_type:file.type,file_size:file.size});
    const {error}=await sb.storage.from("sponsored-ads").uploadToSignedUrl(upload.path,upload.token,file,{contentType:file.type,upsert:false});
    if(error)throw error;uploadedPath=upload.path;
   }
@@ -518,17 +521,25 @@ async function loadMine(){
 }
 async function previewAdminListing(id){
  if(role!=="admin"){toast("هذه المعاينة متاحة لمدير المنصة فقط");return}
- const {data,error}=await sb.from("listings").select("*").eq("id",id).single();
- if(error||!data){
-  toast("تعذر فتح معاينة الإعلان: "+(error?.message||"الإعلان غير متاح"));
-  return;
- }
- const x=fmt(data);
- $("dTitle").textContent=x.title||"معاينة الإعلان";
- const imgs=(x.images||[]).map(u=>`<img src="${esc(u)}" alt="صورة العقار" loading="lazy">`).join("");
- const statusLabel=x.status==="pending"?"بانتظار موافقة المدير":x.status==="published"?"منشور":x.status==="rejected"?"مرفوض":esc(x.status||"غير محدد");
- $("dContent").innerHTML=`<div class="notice">معاينة خاصة بلوحة الإدارة — حالة الإعلان: <b>${statusLabel}</b>. فتح المعاينة لا ينشر الإعلان ولا يغيّر حالته.</div><div class="muted">📍 ${esc(x.gov||"")} ${x.area?"– "+esc(x.area):""}</div><div class="price" style="margin:8px 0">${money(x)}</div><div class="meta">${esc(x.deal||"")} · ${esc(x.type||"")}${x.size?" · "+esc(x.size)+" م²":""}${x.rooms?" · "+esc(x.rooms)+" غرف":""}${x.floor?" · الطابق: "+esc(x.floor):""}${x.ownership?" · الملكية: "+esc(x.ownership):""}${x.salons!==""?" · الصالونات: "+esc(x.salons):""}${x.balcony?" · "+esc(x.balcony):""}</div>${imgs?`<div class="gallery">${imgs}</div>`:'<p class="muted">لا توجد صور مرفقة بهذا الإعلان.</p>'}<h3>وصف العقار</h3><p style="white-space:pre-wrap">${esc(x.desc||"لا يوجد وصف إضافي.")}</p><p><b>رقم واتساب:</b> <span dir="ltr">${esc(x.phone||"غير متوفر")}</span></p>`;
- $("detailModal").classList.remove("hidden");
+ try{
+  const {data,error}=await sb.from("listings").select("*").eq("id",id).single();
+  if(error||!data)throw error||new Error("الإعلان غير متاح");
+  const x=fmt(data),imageUrls=[];
+  for(const image of (x.images||[])){
+   if(typeof image==="string"&&image.startsWith("draft:")){
+    const path=image.slice(6);
+    if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/[A-Za-z0-9._-]+$/i.test(path))throw new Error("مسار إحدى الصور المؤقتة غير صالح.");
+    const {data:signed,error:signedError}=await sb.storage.from("property-images-draft").createSignedUrl(path,300);
+    if(signedError||!signed?.signedUrl)throw signedError||new Error("تعذر إنشاء رابط معاينة آمن لإحدى الصور.");
+    imageUrls.push(signed.signedUrl);
+   }else if(typeof image==="string")imageUrls.push(image);
+  }
+  $("dTitle").textContent=x.title||"معاينة الإعلان";
+  const imgs=imageUrls.map(u=>`<img src="${esc(u)}" alt="صورة العقار" loading="lazy">`).join("");
+  const statusLabel=x.status==="pending"?"بانتظار موافقة المدير":x.status==="published"?"منشور":x.status==="rejected"?"مرفوض":esc(x.status||"غير محدد");
+  $("dContent").innerHTML=`<div class="notice">معاينة خاصة بلوحة الإدارة — حالة الإعلان: <b>${statusLabel}</b>. فتح المعاينة لا ينشر الإعلان ولا يغيّر حالته.</div><div class="muted">📍 ${esc(x.gov||"")} ${x.area?"– "+esc(x.area):""}</div><div class="price" style="margin:8px 0">${money(x)}</div><div class="meta">${esc(x.deal||"")} · ${esc(x.type||"")}${x.size?" · "+esc(x.size)+" م²":""}${x.rooms?" · "+esc(x.rooms)+" غرف":""}${x.floor?" · الطابق: "+esc(x.floor):""}${x.ownership?" · الملكية: "+esc(x.ownership):""}${x.salons!==""?" · الصالونات: "+esc(x.salons):""}${x.balcony?" · "+esc(x.balcony):""}</div>${imgs?`<div class="gallery">${imgs}</div>`:'<p class="muted">لا توجد صور مرفقة بهذا الإعلان.</p>'}<h3>وصف العقار</h3><p style="white-space:pre-wrap">${esc(x.desc||"لا يوجد وصف إضافي.")}</p><p><b>رقم واتساب:</b> <span dir="ltr">${esc(x.phone||"غير متوفر")}</span></p>`;
+  $("detailModal").classList.remove("hidden");
+ }catch(error){toast("تعذر فتح معاينة الإعلان: "+(error.message||"خطأ غير معروف"))}
 }
 async function compress(file){
  return new Promise((resolve,reject)=>{
@@ -563,20 +574,19 @@ async function uploadImages(files){
  if(selected.some(file=>!file.type.startsWith("image/")))throw new Error("يرجى اختيار ملفات صور فقط.");
  const prepared=[];
  for(const file of selected)prepared.push(await compress(file));
- const urls=[];
+ const draftRefs=[];
  try{
   for(const blob of prepared){
    const path=`${user.id}/${crypto.randomUUID()}.jpg`;
-   const {error}=await sb.storage.from("property-images").upload(path,blob,{contentType:"image/jpeg",upsert:false});
+   const {error}=await sb.storage.from("property-images-draft").upload(path,blob,{contentType:"image/jpeg",upsert:false});
    if(error)throw error;
-   const {data}=sb.storage.from("property-images").getPublicUrl(path);
-   urls.push(data.publicUrl);
+   draftRefs.push("draft:"+path);
   }
-  return urls;
+  return draftRefs;
  }catch(uploadError){
-  if(urls.length){
-   try{await cleanupUploadedImages(urls)}
-   catch(cleanupError){throw new Error((uploadError.message||"تعذر رفع الصور.")+" وتعذر أيضاً تنظيف بعض الصور التي رُفعت قبل الخطأ.")}
+  if(draftRefs.length){
+   try{await cleanupUploadedImages(draftRefs)}
+   catch(cleanupError){throw new Error((uploadError.message||"تعذر رفع الصور.")+" وتعذر أيضاً تنظيف بعض الصور المؤقتة.")}
   }
   throw uploadError;
  }
@@ -617,10 +627,14 @@ async function saveListing(e){
   }else if(old)obj.images=existingImages;
   else obj.images=[];
   if(id){
-   let {error}=await sb.from("listings").update(obj).eq("id",id);
-   if(error)throw error;
+   obj.status="pending";
+   const {data:{session}}=await sb.auth.getSession();
+   if(!session)throw new Error("انتهت الجلسة. سجّل الدخول من جديد.");
+   const response=await fetch(MANAGER_API_URL,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token},body:JSON.stringify({action:"update_my_listing",listing_id:id,listing:obj})});
+   const result=await response.json().catch(()=>({}));
+   if(!response.ok)throw new Error(result.error||"تعذر تحديث الإعلان.");
    saved=true;
-   toast("تم تحديث الإعلان");
+   toast(result.cleanup_warning?"تم تحديث الإعلان للمراجعة، لكن تعذر حذف بعض النسخ العامة القديمة.":"تم تحديث الإعلان");
   }else{
    obj.id=crypto.randomUUID();
    obj.status="pending";
@@ -699,8 +713,9 @@ function showDetail(id){
  const officeLine=x.office?`<p class="office-brand">${x.office.logo_url?`<img src="${esc(x.office.logo_url)}" alt="">`:"🏢"}<b>المكتب المعلن:</b> <a href="/office.html?slug=${encodeURIComponent(x.office.slug)}">${esc(x.office.name)}</a></p>`:"";
  $("dContent").innerHTML=`<div class="muted">📍 ${esc(x.gov)}${x.area?" – "+esc(x.area):""}</div><div class="price" style="margin:8px 0">${money(x)}</div><div class="meta">${esc(x.deal)} · ${esc(x.type)} ${x.size?"· "+esc(x.size)+" م²":""} ${x.rooms?"· "+esc(x.rooms)+" غرف":""} ${x.floor?"· الطابق: "+esc(x.floor):""} ${x.ownership?"· الملكية: "+esc(x.ownership):""} ${x.salons!==""?"· الصالونات: "+esc(x.salons):""} ${x.balcony?"· "+esc(x.balcony):""}</div>${officeLine}${imgs?`<div class="gallery">${imgs}</div>`:""}<p style="white-space:pre-wrap">${esc(x.desc||"لا يوجد وصف إضافي.")}</p>${whatsapp?`<a class="btn" target="_blank" rel="noopener" href="https://wa.me/${esc(whatsapp)}?text=${encodeURIComponent("مرحباً، أنا مهتم بإعلان: "+x.title)}">تواصل عبر واتساب</a>`:""}${callPhone?`<a class="btn light" href="tel:${esc(callPhone.replace(/\D/g,""))}">اتصال بالمكتب</a>`:""}`;
  $("detailModal").classList.remove("hidden");
+ document.body.classList.add("detail-open");
 }
-function closeDetail(){$("detailModal").classList.add("hidden")}
+function closeDetail(){$("detailModal").classList.add("hidden");document.body.classList.remove("detail-open")}
 
 
 let appUpdateRegistration=null,appUpdateReloading=false,appUpdateApproved=false;
