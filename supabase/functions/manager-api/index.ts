@@ -24,6 +24,13 @@ Deno.serve(async(req)=>{
   };
   const body=await req.json().catch(()=>({})),action=String(body.action||"");
 
+  const draftImagePath=(value:unknown):string|null=>{
+    if(typeof value!=="string"||!value.startsWith("draft:"))return null;
+    const path=value.slice(6),parts=path.split("/");
+    if(parts.length!==2||parts.some(part=>!part||part==="."||part===".."||!/^[A-Za-z0-9._-]+$/.test(part)))return null;
+    if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(parts[0]))return null;
+    return path;
+  };
   const propertyImagePaths=(images:unknown):string[]=>{
     if(!Array.isArray(images))return [];
     const origin=new URL(url).origin,prefix="/storage/v1/object/public/property-images/",paths=new Set<string>();
@@ -33,7 +40,7 @@ Deno.serve(async(req)=>{
         const parsed=new URL(item);
         if(parsed.origin!==origin||!parsed.pathname.startsWith(prefix))continue;
         const segments=parsed.pathname.slice(prefix.length).split("/").map(part=>decodeURIComponent(part));
-        if(segments.length<2||segments.some(part=>!part||part==="."||part===".."||!/^[A-Za-z0-9._-]+$/.test(part)))continue;
+        if(segments.length!==2||segments.some(part=>!part||part==="."||part===".."||!/^[A-Za-z0-9._-]+$/.test(part)))continue;
         if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(segments[0]))continue;
         paths.add(segments.join("/"));
       }catch{}
@@ -43,25 +50,35 @@ Deno.serve(async(req)=>{
   const cleanupListingImages=async(images:unknown)=>{
     if(!Array.isArray(images))return {ok:true,count:0};
     const candidates=[...new Set(images.filter((item):item is string=>typeof item==="string"))];
-    const removable:string[]=[];
+    const publicRemovable:string[]=[],draftRemovable:string[]=[];
     for(const image of candidates){
-      const path=propertyImagePaths([image])[0];
+      const draftPath=draftImagePath(image),publicPath=propertyImagePaths([image])[0];
+      const path=draftPath||publicPath;
       if(!path)continue;
       const {data:references,error:referenceError}=await admin.from("listings").select("id").contains("images",[image]).limit(1);
       if(referenceError){console.error("Property image reference check failed:",referenceError.message);return {ok:false,count:0};}
-      if(!references?.length)removable.push(path);
+      if(!references?.length)(draftPath?draftRemovable:publicRemovable).push(path);
     }
-    if(!removable.length)return {ok:true,count:0};
-    const {error}=await admin.storage.from("property-images").remove(removable);
-    if(error){console.error("Property image cleanup failed:",error.message);return {ok:false,count:removable.length};}
-    return {ok:true,count:removable.length};
+    let removed=0;
+    if(draftRemovable.length){
+      const {error}=await admin.storage.from("property-images-draft-qa").remove(draftRemovable);
+      if(error){console.error("Draft property image cleanup failed:",error.message);return {ok:false,count:draftRemovable.length};}
+      removed+=draftRemovable.length;
+    }
+    if(publicRemovable.length){
+      const {error}=await admin.storage.from("property-images").remove(publicRemovable);
+      if(error){console.error("Public property image cleanup failed:",error.message);return {ok:false,count:publicRemovable.length};}
+      removed+=publicRemovable.length;
+    }
+    return {ok:true,count:removed};
   };
-  if(action==="cleanup_my_images"){
+  if(action==="cleanup_my_images"){  if(action==="cleanup_my_images"){
    const requested:unknown[]=Array.isArray(body.images)?body.images:[];
    if(requested.length>5||requested.some(item=>typeof item!=="string"))return respond({error:"قائمة الصور المطلوب تنظيفها غير صحيحة."},400);
-   const unique=[...new Set(requested as string[])],paths=propertyImagePaths(unique);
-   if(paths.length!==unique.length)return respond({error:"تحتوي القائمة على روابط صور غير صالحة."},400);
-   if(paths.some(path=>!path.startsWith(user.id+"/")))return respond({error:"لا يمكنك حذف صور تخص مستخدماً آخر."},403);
+   const unique=[...new Set(requested as string[])];
+   const paths=unique.map(image=>draftImagePath(image)||propertyImagePaths([image])[0]||null);
+   if(paths.some(path=>!path))return respond({error:"تحتوي القائمة على روابط صور أو مسارات مؤقتة غير صالحة."},400);
+   if(paths.some(path=>!path!.startsWith(user.id+"/")))return respond({error:"لا يمكنك حذف صور تخص مستخدماً آخر."},403);
    const cleanup=await cleanupListingImages(unique);
    if(!cleanup.ok)return respond({error:"تعذر تنظيف الصور المرفوعة."},500);
    return respond({ok:true,removed:cleanup.count});
