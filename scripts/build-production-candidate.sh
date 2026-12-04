@@ -59,7 +59,7 @@ Status: NOT APPROVED FOR PRODUCTION
 
 Open release gates:
 - Positive authenticated manager/employee/admin API checks.
-- Real Storage upload -> signed preview -> publish -> public download -> cleanup.
+- Real Storage upload -> signed preview -> publish -> public download -> cleanup, plus office logo/cover upload and public display.
 - End-to-end signup confirmation, admin resend-confirmation, and password-recovery email flow.
 - Ensure the manual-only admin deployment guard is on the default branch before merging the candidate.
 
