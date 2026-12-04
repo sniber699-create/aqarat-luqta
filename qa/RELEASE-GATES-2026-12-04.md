@@ -174,3 +174,9 @@ Read-only investigation was performed against both existing Supabase projects. N
 ### Cost and safety
 
 - All checks above were read-only against existing test and production projects. No new project/branch, paid service, paid add-on, migration, or deployment was created. Continue with existing free tooling only; stop before any action that may incur charges.
+
+### Additional scope check for the office listing RPC drift
+
+- The schema comparison for `public.listings` found four test-only tracking columns: `sold_at`, `sold_by`, `rented_at`, and `rented_by`. Production has none of these four columns. The remaining inspected columns for the core office/sponsored tables were aligned in the sampled schema comparison.
+- Production currently has 15 listings, 14 published, and **0 listings with an office_id**. Therefore the office-specific public RPC difference has no current office listing rows to expose in production, but it remains a latent behavior mismatch before office listings are introduced.
+- No production records were read beyond aggregate counts, and no data was modified.
