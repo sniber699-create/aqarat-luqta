@@ -373,8 +373,8 @@ No source application code, database, Auth settings, RLS, grants, Edge Function 
 
 ## 2026-12-04 follow-up: integration branch merge scope
 
-- Compared `main` with `integration/consolidated-platform`: the integration branch is 163 commits ahead and 0 behind, sharing the current main tip as its merge base.
-- The compare includes 34 changed paths spanning application UI, Edge Functions, SQL migrations, snapshots, workflows, QA, and audit documentation. Therefore, merging the entire branch is a broad release operation, not a narrow deployment-workflow fix.
+- Compared `main` with `integration/consolidated-platform`: the integration branch is 280 commits ahead and 0 behind, sharing the current main tip as its merge base.
+- The current compare includes 49 changed paths spanning application UI, Edge Functions, SQL migrations, one test snapshot, workflows, QA, and audit documentation. Therefore, merging the entire branch is a broad release operation, not a narrow deployment-workflow fix.
 - Do not merge the full integration branch directly to main as a shortcut. Before any production release, prepare and review a deliberately scoped release set, validate its migration/function dependency order, and keep the deployment workflow manual-confirmation guard in the release set. No merge or deployment was performed in this review.
 - Reconfirmed that the main-branch admin-only workflow still has a push trigger for admin assets and only validates `DEPLOY-ADMIN` on manual dispatch. The integration copy removes the push trigger and always validates the confirmation. The production static-assets workflow is already manual-only and validates `DEPLOY` unconditionally.
 
@@ -650,3 +650,11 @@ Using existing QA fixture identities only, Postgres was set to the `authenticate
 - The production script itself remains guarded for the production ledger and was not executed against production. No production database changes occurred.
 
 - اختُبر حارس ملف SQL الإنتاجي على QA مباشرة؛ رفض التنفيذ قبل أي DDL لعدم تطابق إصدارات سجل الإنتاج الستة، كما صُمم. وجرى اختبار نسخة QA معدّلة داخل معاملة مع `ROLLBACK` لاختبار جميع أوامر الترحيل والتحقق منها دون حفظ تغييرات.
+
+## 2026-12-04 follow-up: scoped production candidate branch and CI
+
+- Created `release/production-candidate-2026-12-04` directly from `main`, with **67 commits ahead, 0 behind, and 48 changed paths**. It carries the product and release changes without the test-only snapshot path; the broad `integration/consolidated-platform` branch is 280 commits ahead and should not be merged wholesale.
+- Compared critical release files between integration and the scoped branch. The public `index.html`, admin `index.html`, admin-api, manager-api and edit-scope helper, shared site-URL helper, sponsored-ads API and validator, three new migrations, and full Cloudflare deploy workflow are byte-for-byte identical.
+- The scoped branch CI completed: Deno **21 passed**; API boundary **69 passed, no flaky retries** after increasing request/test timeouts; browser smoke **84 passed, 11 skipped**. The authenticated positive-role workflow job succeeded but its actual test step was skipped because isolated QA credentials are still not configured.
+- Added a reproducible package script and artifact workflow. The package includes 70 files: separate public/admin Cloudflare assets, all 9 migration source files, the guarded single-file SQL Editor release script, Supabase function sources, QA tests, documentation, and SHA-256 checksums. It excludes test-only database snapshots.
+- The package status deliberately remains **NOT APPROVED FOR PRODUCTION** until positive authenticated roles, real Storage/office-branding image lifecycle, email confirmation/recovery, and default-branch deployment guard gates are closed.
