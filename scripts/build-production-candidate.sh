@@ -60,6 +60,8 @@ Status: NOT APPROVED FOR PRODUCTION
 Open release gates:
 - Positive authenticated manager/employee/admin API checks.
 - Real Storage upload -> signed preview -> publish -> public download -> cleanup.
+- End-to-end signup confirmation, admin resend-confirmation, and password-recovery email flow.
+- Ensure the manual-only admin deployment guard is on the default branch before merging the candidate.
 
 No production database, Auth, Storage, Edge Function, or Cloudflare Worker was changed while preparing this package.
 Do not deploy until the release gates are closed and the owner explicitly approves production deployment.
