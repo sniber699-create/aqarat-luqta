@@ -118,8 +118,17 @@ Deno.serve(async(req)=>{
   if(action==="update_my_listing"){
    const listingId=String(body.listing_id||""),requested=body.listing&&typeof body.listing==="object"?body.listing:{};
    if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(listingId))return respond({error:"معرّف الإعلان غير صالح."},400);
-   const {data:existing,error:lookupError}=await admin.from("listings").select("id,images").eq("id",listingId).eq("owner_id",user.id).is("office_id",null).maybeSingle();
-   if(lookupError)throw lookupError;if(!existing)return respond({error:"الإعلان غير موجود ضمن إعلاناتك الشخصية."},404);
+   const {data:existing,error:lookupError}=await admin.from("listings").select("id,images,owner_id,office_id,assigned_to").eq("id",listingId).maybeSingle();
+   if(lookupError)throw lookupError;if(!existing)return respond({error:"الإعلان غير موجود."},404);
+   const isPersonal=existing.office_id===null&&existing.owner_id===user.id;
+   if(!isPersonal){
+    const {data:membership,error:membershipError}=await admin.from("office_members").select("office_id,member_role,status").eq("user_id",user.id).eq("member_role","employee").eq("status","active").maybeSingle();
+    if(membershipError)throw membershipError;
+    if(!membership||membership.office_id!==existing.office_id||existing.assigned_to!==user.id)return respond({error:"لا يمكنك تعديل إعلان غير مسند إليك ضمن مكتبك."},403);
+    const {data:officeState,error:officeStateError}=await admin.from("offices").select("status").eq("id",existing.office_id).maybeSingle();
+    if(officeStateError)throw officeStateError;
+    if(officeState?.status!=="active")return respond({error:"المكتب غير مفعّل حالياً."},403);
+   }
    const current=Array.isArray(existing.images)?existing.images:[];
    const images=Array.isArray(requested.images)?requested.images:[];
    if(images.length>5||images.some((v:any)=>typeof v!=="string"))return respond({error:"قائمة الصور غير صحيحة؛ الحد الأقصى خمس صور."},400);
@@ -140,10 +149,15 @@ Deno.serve(async(req)=>{
    if(rooms!==null&&(!Number.isInteger(rooms)||rooms<0))return respond({error:"عدد الغرف غير صحيح."},400);
    if(salonCount!==null&&(!Number.isInteger(salonCount)||salonCount<0||salonCount>20))return respond({error:"عدد الصالونات غير صحيح."},400);
    const moved=await privatizeListingImages(images);
-   const patch={title,governorate,area:String(requested.area||"").slice(0,150),property_type:String(requested.property_type||"شقة").slice(0,60),deal_type:dealType,price,currency,area_m2:areaM2,rooms,floor:String(requested.floor||"").slice(0,40)||null,ownership_type:String(requested.ownership_type||"").slice(0,80)||null,salon_count:salonCount,balcony:String(requested.balcony||"").slice(0,160)||null,whatsapp:String(requested.whatsapp||"").replace(/\D/g,"").slice(0,20),description:String(requested.description||"").slice(0,1800),images:moved.images,status:"pending",updated_at:new Date().toISOString()};
+   const patch:any={title,governorate,area:String(requested.area||"").slice(0,150),property_type:String(requested.property_type||"شقة").slice(0,60),deal_type:dealType,price,currency,area_m2:areaM2,rooms,floor:String(requested.floor||"").slice(0,40)||null,ownership_type:String(requested.ownership_type||"").slice(0,80)||null,salon_count:salonCount,balcony:String(requested.balcony||"").slice(0,160)||null,description:String(requested.description||"").slice(0,1800),images:moved.images,status:"pending",updated_at:new Date().toISOString()};
+   // Office contact details belong to the office and are stored separately; never overwrite them from an employee edit form.
+   if(isPersonal)patch.whatsapp=String(requested.whatsapp||"").replace(/\D/g,"").slice(0,20);
    try{
-    const {data:updated,error:updateError}=await admin.from("listings").update(patch).eq("id",listingId).eq("owner_id",user.id).is("office_id",null).select("id,status").maybeSingle();
-    if(updateError)throw updateError;if(!updated)throw new Error("تعذر تحديث الإعلان؛ لم يتم العثور عليه.");
+    let updateQuery:any=admin.from("listings").update(patch).eq("id",listingId);
+    if(isPersonal)updateQuery=updateQuery.eq("owner_id",user.id).is("office_id",null);
+    else updateQuery=updateQuery.eq("office_id",existing.office_id).eq("assigned_to",user.id);
+    const {data:updated,error:updateError}=await updateQuery.select("id,status").maybeSingle();
+    if(updateError)throw updateError;if(!updated)throw new Error("تعذر تحديث الإعلان؛ ربما لم يعد مسنداً إليك.");
    }catch(error){if(moved.copied.length){const {error:rollbackError}=await admin.storage.from("property-images-draft").remove(moved.copied);if(rollbackError)console.error("Draft rollback after owner update failed:",rollbackError.message);}throw error;}
    const cleanupOk=await cleanupPrivatizedPublicImages(moved.publicSources);
    return respond({ok:true,message:cleanupOk?"تم حفظ التعديلات وإعادة الإعلان للمراجعة.":"تم حفظ التعديلات وإعادة الإعلان للمراجعة، لكن تعذر حذف بعض النسخ العامة القديمة.",cleanup_warning:!cleanupOk});
