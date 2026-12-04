@@ -640,3 +640,11 @@ Using existing QA fixture identities only, Postgres was set to the `authenticate
 - Fixed `.github/workflows/deploy-cloudflare-static-assets.yml` on the consolidated branch to copy `admin/manifest.webmanifest`, `admin/admin-sw.js`, and the required icons into the separate admin asset bundle.
 - Added pre-deploy file checks and post-deploy HTTP verification for the admin manifest, service worker, and 192px icon, matching the existing admin-only deployment workflow.
 - The workflow remains `workflow_dispatch` only and requires the exact `DEPLOY` confirmation. It was **not run**; no Cloudflare Worker or production asset was changed.
+
+
+## 2026-12-04 follow-up: guarded SQL Editor migration bundle
+
+- Added `supabase/production-release-2026-12-04.sql` for a single SQL Editor operation. It verifies the six exact production migration versions and required base tables/auth helpers before applying the three new migrations; it records the three new versions in `supabase_migrations.schema_migrations` inside the same transaction.
+- The script is idempotent for the three schema changes and checks the private bucket, storage policy, listing-update policy, creative constraint, and migration ledger before commit.
+- Validated a QA-only copy by substituting the known QA migration versions in the initial guard and replacing the final commit with rollback. The entire script executed through its verification block and rolled back successfully; no persistent QA change resulted.
+- The production script itself remains guarded for the production ledger and was not executed against production. No production database changes occurred.
