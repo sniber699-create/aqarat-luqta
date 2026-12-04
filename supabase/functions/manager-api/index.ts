@@ -20,7 +20,8 @@ Deno.serve(async(req)=>{
    if(value===null||value===undefined||value==="")return null;
    const raw=String(value);let parsed:URL;try{parsed=new URL(raw)}catch{throw new Error("رابط شعار أو غلاف المكتب غير صالح.");}
    const projectOrigin=new URL(url).origin,officeAssetPrefix=`/storage/v1/object/public/office-assets/${officeId}/`;
-   if(parsed.protocol!=="https:"||parsed.origin!==projectOrigin||!parsed.pathname.startsWith(officeAssetPrefix))throw new Error("يجب أن تكون صور المكتب مرفوعة ضمن مجلد هذا المكتب فقط.");
+   const filename=parsed.pathname.startsWith(officeAssetPrefix)?parsed.pathname.slice(officeAssetPrefix.length):"";
+   if(parsed.protocol!=="https:"||parsed.origin!==projectOrigin||parsed.search||parsed.hash||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\.(?:jpg|png|webp)$/i.test(filename))throw new Error("يجب أن تكون صور المكتب مرفوعة ضمن مجلد هذا المكتب فقط وباسم ملف صالح.");
    return parsed.toString();
   };
   const body=await req.json().catch(()=>({})),action=String(body.action||"");
