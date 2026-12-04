@@ -579,3 +579,157 @@ test.describe('Office asset Storage lifecycle (isolated QA project)', () => {
     }
   });
 });
+
+
+// Exercise the real office-manager page and public office profile using only the isolated QA project.
+// Existing logo/cover bytes are backed up and restored because the UI intentionally removes replaced assets.
+test.describe('Office manager branding UI (isolated QA project)', () => {
+  test.skip(!credentialsReady, 'Configure all isolated QA role credentials in CI secrets.');
+
+  test.beforeEach(() => {
+    assertIsolatedTestConfig();
+  });
+
+  test('manager saves logo and cover and the public office page renders both', async ({ page, request }) => {
+    const managerToken = await signIn(request, qa.manager);
+    const authHeaders = { apikey: TEST_KEY, Authorization: `Bearer ${managerToken}` };
+    const dashboardResponse = await invoke(request, 'manager-api', 'get_dashboard', managerToken);
+    expect(dashboardResponse.status()).toBe(200);
+    const dashboard = await dashboardResponse.json();
+    const office = dashboard.office;
+    expect(office?.id).toBeTruthy();
+    expect(office?.slug).toBeTruthy();
+    expect(office?.logo_url).toBeTruthy();
+    expect(office?.cover_url).toBeTruthy();
+
+    const assetMarker = '/storage/v1/object/public/office-assets/';
+    const getAssetPath = (url) => {
+      const pathname = new URL(url).pathname;
+      const index = pathname.indexOf(assetMarker);
+      if (index < 0) throw new Error('QA office asset URL is not in the expected bucket.');
+      return decodeURIComponent(pathname.slice(index + assetMarker.length));
+    };
+    const oldAssets = [];
+    for (const url of [office.logo_url, office.cover_url]) {
+      const response = await request.get(url);
+      expect(response.status(), 'Existing QA office branding must be backed up before replacement').toBe(200);
+      oldAssets.push({
+        path: getAssetPath(url),
+        url,
+        bytes: await response.body(),
+        contentType: (response.headers()['content-type'] || 'image/jpeg').split(';')[0],
+      });
+    }
+
+    const newPaths = [];
+    const storageMarker = '/storage/v1/object/office-assets/';
+    page.on('request', (req) => {
+      if (req.method() !== 'POST') return;
+      const pathname = new URL(req.url()).pathname;
+      const index = pathname.indexOf(storageMarker);
+      if (index < 0) return;
+      const path = decodeURIComponent(pathname.slice(index + storageMarker.length));
+      if (path.startsWith(`${office.id}/`) && !newPaths.includes(path)) newPaths.push(path);
+    });
+
+    // Analytics are not part of this test; do not create persistent visitor events.
+    await page.route('**/rest/v1/site_visits**', route => route.fulfill({
+      status: 201,
+      contentType: 'application/json',
+      body: '[]',
+    }));
+
+    const testPng = Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADUlEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC',
+      'base64',
+    );
+    let cleanupErrors = [];
+
+    try {
+      await page.goto('/office-manager.html', { waitUntil: 'domcontentloaded' });
+      await expect(page.locator('#login')).toBeVisible();
+      await page.locator('#email').fill(qa.manager.email);
+      await page.locator('#password').fill(qa.manager.password);
+      await page.locator('#loginBtn').click();
+      await expect(page.locator('#managerPanels')).toBeVisible({ timeout: 20_000 });
+      await expect(page.locator('#officeName')).toHaveValue(office.name);
+
+      await page.locator('#logoFile').setInputFiles({
+        name: 'qa-office-logo.png',
+        mimeType: 'image/png',
+        buffer: testPng,
+      });
+      await page.locator('#coverFile').setInputFiles({
+        name: 'qa-office-cover.png',
+        mimeType: 'image/png',
+        buffer: testPng,
+      });
+
+      const updateResponsePromise = page.waitForResponse(response =>
+        response.url().includes('/functions/v1/manager-api')
+        && response.request().method() === 'POST'
+        && String(response.request().postData() || '').includes('"action":"update_office"'),
+      );
+      await page.locator('#saveOffice').click();
+      const updateResponse = await updateResponsePromise;
+      expect(updateResponse.status(), 'Office manager UI must save branding through manager-api').toBe(200);
+      await expect(page.locator('#pageMsg')).toContainText('تم حفظ بيانات المكتب');
+      expect(newPaths).toHaveLength(2);
+
+      const newLogoUrl = await page.locator('#officeLogoPreview').getAttribute('src');
+      const newCoverUrl = await page.locator('#officeCoverPreview').getAttribute('src');
+      expect(newLogoUrl).toContain('/storage/v1/object/public/office-assets/');
+      expect(newCoverUrl).toContain('/storage/v1/object/public/office-assets/');
+
+      await page.goto(`/office.html?slug=${encodeURIComponent(office.slug)}`, { waitUntil: 'domcontentloaded' });
+      await expect(page.locator('#profile')).toContainText(office.name);
+      await expect(page.locator('#profile .logo')).toHaveAttribute('src', newLogoUrl);
+      const coverStyle = await page.locator('#profile .cover').getAttribute('style');
+      expect(coverStyle).toContain(newCoverUrl);
+      const [logoRead, coverRead] = await Promise.all([
+        request.get(newLogoUrl),
+        request.get(newCoverUrl),
+      ]);
+      expect(logoRead.status()).toBe(200);
+      expect(coverRead.status()).toBe(200);
+      expect(await page.locator('#profile .logo').evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
+    } finally {
+      // Restore the original objects first because the UI removes replaced objects after a successful save.
+      for (const asset of oldAssets) {
+        const encodedPath = asset.path.split('/').map(encodeURIComponent).join('/');
+        const restore = await request.post(
+          `${TEST_URL}/storage/v1/object/office-assets/${encodedPath}`,
+          {
+            headers: { ...authHeaders, 'Content-Type': asset.contentType, 'x-upsert': 'true' },
+            data: asset.bytes,
+          },
+        );
+        if (![200, 201].includes(restore.status())) cleanupErrors.push(`restore ${asset.path}: HTTP ${restore.status()}`);
+      }
+
+      const restoreOffice = await request.post(`${TEST_URL}/functions/v1/manager-api`, {
+        headers: { ...authHeaders, 'Content-Type': 'application/json' },
+        data: {
+          action: 'update_office',
+          name: office.name,
+          slug: office.slug,
+          description: office.description || '',
+          contact_phone: office.contact_phone || '',
+          whatsapp: office.whatsapp || '',
+          logo_url: office.logo_url,
+          cover_url: office.cover_url,
+        },
+      });
+      if (restoreOffice.status() !== 200) cleanupErrors.push(`restore office profile: HTTP ${restoreOffice.status()}`);
+
+      if (newPaths.length) {
+        const remove = await request.delete(`${TEST_URL}/storage/v1/object/office-assets`, {
+          headers: { ...authHeaders, 'Content-Type': 'application/json' },
+          data: { prefixes: [...new Set(newPaths)] },
+        });
+        if (![200, 204].includes(remove.status())) cleanupErrors.push(`remove test assets: HTTP ${remove.status()}`);
+      }
+      expect(cleanupErrors, 'The QA office branding fixture and uploaded images must be fully restored/removed').toEqual([]);
+    }
+  });
+});
