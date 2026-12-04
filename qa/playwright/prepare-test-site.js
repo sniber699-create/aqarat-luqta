@@ -4,6 +4,8 @@ const path = require('node:path');
 const repoRoot = path.resolve(__dirname, '../..');
 const outputRoot = path.join(__dirname, '.runtime-site');
 const productionUrl = 'https://lslcprusixcatigmaoza.supabase.co';
+const productionSiteUrl = 'https://aqarat-luqta.sniber699.workers.dev';
+const testSiteUrl = 'http://127.0.0.1:4173';
 const productionKey = 'sb_publishable_K854-N0CQ_JGe8xdnxhxMw_lSn-9gyI';
 const testUrl = process.env.SUPABASE_TEST_URL;
 const testKey = process.env.SUPABASE_TEST_PUBLISHABLE_KEY;
@@ -44,6 +46,7 @@ if (!fs.existsSync(integrationIndex) || !fs.existsSync(preparedIndex)) {
 
 let urlReplacements = 0;
 let keyReplacements = 0;
+let siteUrlReplacements = 0;
 function rewriteTree(directory) {
   for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
     const file = path.join(directory, entry.name);
@@ -56,6 +59,10 @@ function rewriteTree(directory) {
     if (content.includes(productionUrl)) {
       urlReplacements += content.split(productionUrl).length - 1;
       content = content.split(productionUrl).join(testUrl);
+    }
+    if (content.includes(productionSiteUrl)) {
+      siteUrlReplacements += content.split(productionSiteUrl).length - 1;
+      content = content.split(productionSiteUrl).join(testSiteUrl);
     }
     if (content.includes(productionKey)) {
       keyReplacements += content.split(productionKey).length - 1;
@@ -79,7 +86,7 @@ function verifyTree(directory) {
     }
     if (!textExtensions.has(path.extname(entry.name).toLowerCase())) continue;
     const content = fs.readFileSync(file, 'utf8');
-    if (content.includes('lslcprusixcatigmaoza') || content.includes(productionKey)) {
+    if (content.includes('lslcprusixcatigmaoza') || content.includes(productionKey) || content.includes(productionSiteUrl)) {
       throw new Error(`Production Supabase reference remains in isolated test file: ${path.relative(outputRoot, file)}`);
     }
     if (content.includes('aapduimdllxsqgohmnad') && !content.includes(testUrl)) {
@@ -88,4 +95,4 @@ function verifyTree(directory) {
   }
 }
 verifyTree(outputRoot);
-console.log(`Prepared isolated local test site. Replaced ${urlReplacements} Supabase URLs and ${keyReplacements} publishable keys; production references verified absent.`);
+console.log(`Prepared isolated local test site. Replaced ${urlReplacements} Supabase URLs, ${keyReplacements} publishable keys, and ${siteUrlReplacements} public-site links; production references verified absent.`);
