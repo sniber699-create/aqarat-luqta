@@ -1,0 +1,49 @@
+name: Playwright isolated Supabase smoke tests
+
+on:
+  push:
+    branches:
+      - integration/consolidated-platform
+    paths:
+      - 'qa/playwright/**'
+      - '.github/workflows/playwright-readonly-smoke.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browser-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SUPABASE_TEST_URL: https://aapduimdllxsqgohmnad.supabase.co
+      SUPABASE_TEST_PUBLISHABLE_KEY: sb_publishable_zzKEGJKAyRRM4UJ--IZ-BQ_ecWHgjTh
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install test dependencies
+        working-directory: qa/playwright
+        run: npm install --no-audit --no-fund
+      - name: Prepare isolated test site
+        working-directory: qa/playwright
+        run: node prepare-test-site.js
+      - name: Install Chromium
+        working-directory: qa/playwright
+        run: npx playwright install --with-deps chromium
+      - name: Run isolated browser smoke tests
+        working-directory: qa/playwright
+        env:
+          CI: 'true'
+        run: npm test
+      - name: Upload browser report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-isolated-smoke-report
+          path: qa/playwright/playwright-report/
+          retention-days: 7
