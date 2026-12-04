@@ -222,3 +222,38 @@ A second read-only pass compared the actual test and production migration ledger
 
 - Read-only aggregate counts show zero sponsored campaigns in both test and production: zero total, zero active, and zero pending review. There are currently no active image/video campaigns exposed to the missing production DB constraint.
 - This reduces immediate data exposure, but does not remove the release blocker: the production schema and Edge Function must be reconciled before the first sponsored media campaign is activated.
+
+## 2026-12-04 follow-up: deployed Edge Function parity review
+
+A read-only source retrieval of the deployed Edge Functions found material functional drift beyond version numbers.
+
+### Manager API
+
+- Test deployment is `manager-api v21`; production is `v1`; branch source is the consolidated development candidate.
+- Test v21 contains `mark_listing_sold` and `mark_listing_rented` actions and directly references `sold_at`, `sold_by`, `rented_at`, and `rented_by`. Production v1 and the current consolidated branch source do not contain these actions.
+- This confirms the sold/rented behavior is test-only and is not represented in the current branch source. Keep it out of a production release unless the original migration and intended user experience are recovered and reviewed.
+- The branch manager source includes the new project-aware `resolveSiteUrlForSupabaseProject` helper; the retrieved deployed test and production function sources do not. Function releases must therefore be reviewed against branch source, not assumed to match because the test version number is higher.
+
+### Admin API
+
+- Test deployment is `admin-api v29`; production is `v4`; branch source is close in size to production and substantially smaller than test.
+- Test v29 exposes extra actions absent from both production v4 and the current branch source: `suspend_user`, `restore_user`, `list_sold_listings`, `delete_sold_listing`, `list_rented_listings`, `delete_rented_listing`, and `cancel_manager_invite`.
+- These test-only capabilities must not be silently promoted or silently discarded. Their original UI/authorization/data semantics need to be identified before deciding whether they belong in the supported release.
+- The current branch's `admin-api` and `manager-api` include the project-aware site URL helper, but the deployed production copies do not. This is a deliberate candidate improvement, not proof that production has been updated.
+
+### Production deployment workflow gate
+
+- Re-read of the workflow on `main` confirms it still has a `push` trigger for admin assets and a confirmation step that only runs for manual dispatch. Consequently a matching push to `main` can still publish the admin Worker without the typed confirmation.
+- The consolidated branch workflow has only `workflow_dispatch` and always requires exact `DEPLOY-ADMIN` confirmation.
+- No merge to `main` and no deployment occurred. This production workflow gate remains open until a separately reviewed change is approved and merged.
+
+### Release sequencing
+
+1. Freeze the exact candidate source and compare every deployed Edge Function action against the admin/manager UI callers.
+2. Decide whether test-only sold/rented and user/member lifecycle actions are supported features or test-only experiments; recover source/migrations before retaining any.
+3. Reconcile the project-aware confirmation URL helper and test it with non-production identities only when a separately isolated QA setup is available.
+4. Prepare a reviewed, minimal production DB migration for the sponsored final-creative invariant and a matching Edge Function release. Keep sponsored media activation blocked until both layers are aligned.
+5. Fix the main-branch admin deployment trigger under a separately approved merge; do not trigger deployment as part of that change.
+6. Run the complete public, API, Deno, and authenticated positive lifecycle suites. The authenticated positive suite remains unexecuted because dedicated QA identities/secrets are not configured; do not claim full lifecycle coverage.
+
+No database, Auth, RLS, grants, Edge Function deployment, Cloudflare Worker, or production workflow was changed in this review. No paid resources or new projects were created.
