@@ -17,7 +17,7 @@ const protectedActions = {
     'accept_invite', 'get_dashboard', 'invite_employee', 'set_member_status',
     'update_listing', 'request_delete_listing', 'review_delete_request',
     'reassign_listing', 'delete_listing', 'delete_my_listing',
-    'cleanup_my_images', 'update_office',
+    'cleanup_my_images', 'update_my_listing', 'update_office',
   ],
   'admin-api': [
     'get_maintenance', 'set_maintenance', 'overview', 'list_users',
