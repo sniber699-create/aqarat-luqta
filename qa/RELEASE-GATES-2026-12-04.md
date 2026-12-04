@@ -300,3 +300,46 @@ A deeper static review traced the current development-branch UI callers to the c
 - Positive authenticated manager/employee/admin lifecycle tests remain unexecuted because isolated QA credentials are not configured.
 - The `main` branch admin deployment workflow still has its automatic `push` trigger; the safer manual-only workflow exists only on the consolidated development branch.
 - This review changed documentation on `integration/consolidated-platform` only. No application source, database, Auth, RLS, grants, Edge Function deployment, Cloudflare Worker, `main` branch, or production resource was changed.
+
+
+## 2026-12-04 follow-up: deeper office lifecycle and sponsored creative source review
+
+A further read-only source review traced the database locking and authorization boundaries for office membership, listing reassignment, deletion requests, and sponsored creative activation.
+
+### Office membership / listing concurrency
+
+- `manager_set_member_status_safe` locks the target employee membership row with `FOR UPDATE` before checking for remaining assigned listings and changing membership status.
+- The `attach_office_to_new_listing` trigger reads the active membership row with `FOR SHARE`. This lock conflicts with the manager's row update lock, so a new listing insert cannot pass the active-membership check concurrently with employee removal; it waits and then observes the committed membership state.
+- `manager_reassign_listing_safe` locks the target active employee membership row and the listing row. The return-to-owner path locks employee membership rows before changing the listing's office assignment. This serializes reassignment against membership removal at the relevant row level.
+- The delete-request review function selects a pending request `FOR UPDATE`, scopes it by both request ID and office ID, and deletes only a listing still belonging to that office. The manager API calls this service-role-only RPC after its authenticated manager/office checks.
+- These are positive static SQL findings for the previously identified remove-versus-assign race. A concurrent runtime test against an isolated database was **not** performed, so do not describe the race as load-tested or runtime-proven.
+
+### Sponsored creative validation
+
+- The candidate `sponsored-ads-api` calls Storage `info(path)` and validates the stored object's actual content type and size rather than relying only on browser-declared metadata. Allowed stored types are JPEG/PNG/WebP for images and MP4/WebM for video, with a non-empty maximum size of 10 MiB.
+- On admin activation, the handler resolves the final creative from the proposed patch or the existing row and re-inspects a stored object before changing status to active. Text ads require at least three non-whitespace characters.
+- The tracked database constraint independently requires a final text body or an image/video storage path or URL for active ads. It complements, but does not replace, the API's actual Storage metadata check.
+- External creative URLs are currently checked for HTTPS syntax, but their remote response MIME type and size are not verified by this API. Such URLs therefore remain a manual administrator-review trust boundary; do not treat them as equivalent to verified Storage uploads. Decide whether this is acceptable product behavior or whether future releases should restrict external URLs to a vetted media-host workflow.
+- The activation migration remains present in the consolidated branch and was previously confirmed applied to test only. Production still lacks this constraint and runs an older deployed function. No production migration or function deployment was performed.
+
+### Confirmation URL routing
+
+- Both candidate `manager-api` and `admin-api` import the shared project-aware URL resolver.
+- The resolver allowlists the exact known test and production Supabase project hosts and returns the matching site URL; unknown or malformed project URLs fail closed. Call sites use this resolver rather than trusting a request-supplied Origin for invite/confirmation destinations.
+- This remains source-level verification. The full authenticated email-confirmation and invitation lifecycle has not been exercised with isolated QA identities.
+
+### Deployment gate status
+
+- The `main` admin deployment workflow still contains a `push` trigger for admin assets and only checks typed confirmation for manual dispatch. A matching push to `main` can therefore deploy without the confirmation string.
+- The consolidated branch workflow is manual-only and always checks the exact `DEPLOY-ADMIN` value before using the Cloudflare deployment credentials.
+- No merge, workflow dispatch, deployment, Supabase change, or production mutation was performed during this review.
+
+### Remaining release gates
+
+1. Decide and document the external creative URL trust policy (verified Storage object versus manually approved HTTPS URL).
+2. Prepare and review the narrow sponsored-creative database migration plus matching Edge Function release for production; apply neither without explicit release approval.
+3. Separately approve and merge the manual-only admin deployment workflow protection into `main`; do not trigger deployment as part of that merge.
+4. Run authenticated positive-role and concurrent lifecycle tests only when isolated QA identities are available; no user credentials or production sessions should be used.
+5. Keep the sold/rented test-only schema drift excluded until its original migration and intended feature source are recovered.
+
+No source application code, database, Auth settings, RLS, grants, Edge Function deployment, Cloudflare Worker, main branch, or production resource was changed in this follow-up. Only this report is being updated on `integration/consolidated-platform`.
