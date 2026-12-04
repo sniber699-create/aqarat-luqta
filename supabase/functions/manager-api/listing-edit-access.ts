@@ -16,8 +16,8 @@ export function resolveListingEditScope(context: ListingEditContext): ListingEdi
     return "personal";
   }
 
-  if (context.isPlatformAdmin && context.listingStatus === "pending") {
-    return "platform_admin";
+  if (context.isPlatformAdmin) {
+    return context.listingStatus === "pending" ? "platform_admin" : null;
   }
 
   if (
