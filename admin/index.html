@@ -344,7 +344,10 @@ async function saveSponsoredAd(){
   if(creativePath)payload.creative_storage_path=creativePath;
   else if($("sponsoredCreativeUrl").value.trim())payload.creative_url=$("sponsoredCreativeUrl").value.trim();
   const d=await sponsoredAdminApi("update_admin_ad",payload);msg("sponsoredMsg",d.message||"تم حفظ الحملة.");closeSponsoredEditor();await loadSponsoredAds();
- }catch(e){if(uploadedPath){try{await sponsoredAdminApi("admin_cleanup_upload",{ad_id:adId,path:uploadedPath})}catch(cleanupError){console.warn("Admin creative cleanup:",cleanupError.message)}}msg("sponsoredMsg",e.message,true)}
+ }catch(e){
+  if(uploadedPath){try{await sponsoredAdminApi("admin_cleanup_upload",{ad_id:adId,path:uploadedPath})}catch(cleanupError){console.warn("Admin creative cleanup:",cleanupError.message)}}
+  msg("sponsoredMsg",e.message,true);
+ }
  finally{button.disabled=false;button.textContent="حفظ ومراجعة الحملة"}
 }
 async function createOffice(){
@@ -389,7 +392,7 @@ sb.auth.onAuthStateChange((event,nextSession)=>{
 });
 $("saveMaintenance").onclick=saveMaintenanceSettings;$("refresh").onclick=refreshAll;$("reloadUsers").onclick=loadUsers;$("reloadListings").onclick=loadListings;$("reloadSponsored").onclick=loadSponsoredAds;$("saveSponsoredEdit").onclick=saveSponsoredAd;$("cancelSponsoredEdit").onclick=closeSponsoredEditor;$("cancelSponsoredEdit2").onclick=closeSponsoredEditor;$("sponsoredRows").addEventListener("click",e=>{const b=e.target.closest("[data-sponsored-edit]");if(b)editSponsoredAd(b.dataset.sponsoredEdit)});
 $("listingRows").addEventListener("click",e=>{const button=e.target.closest("[data-listing-status]");if(button)setListingStatus(button.dataset.listingId,button.dataset.listingStatus)});$("reloadOffices").onclick=loadOffices;$("createOfficeBtn").onclick=createOffice;
-document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));$("usersPanel").classList.toggle("hidden",b.dataset.tab!=="users");$("listingsPanel").classList.toggle("hidden",b.dataset.tab!=="listings");$("officesPanel").classList.toggle("hidden",b.dataset.tab!=="offices");$("sponsoredPanel").classList.toggle("hidden",b.dataset.tab!=="sponsored");$("maintenancePanel").classList.toggle("hidden",b.dataset.tab!=="maintenance");if(b.dataset.tab==="offices")loadOffices();if(b.dataset.tab==="sponsored")loadSponsoredAds();if(b.dataset.tab==="maintenance")loadMaintenanceSettings()});
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));$("usersPanel").classList.toggle("hidden",b.dataset.tab!=="users");$("listingsPanel").classList.toggle("hidden",b.dataset.tab!=="listings");$("officesPanel").classList.toggle("hidden",b.dataset.tab!=="offices");$("sponsoredPanel").classList.toggle("hidden",b.dataset.tab!=="sponsored");if(b.dataset.tab==="sponsored")loadSponsoredAds();$("maintenancePanel").classList.toggle("hidden",b.dataset.tab!=="maintenance");if(b.dataset.tab==="offices")loadOffices();if(b.dataset.tab==="maintenance")loadMaintenanceSettings()});
 let adminInstallPrompt=null;
 window.addEventListener("beforeinstallprompt",event=>{
  event.preventDefault();
