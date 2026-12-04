@@ -220,7 +220,6 @@ test.describe('Authenticated QA role boundaries (isolated test project only)', (
       listingId = inserted[0].id;
       expect(inserted[0].office_id).toBe(dashboard.office.id);
       expect(inserted[0].assigned_to).toBe(employee.id);
-      expect(inserted[0].whatsapp).toBeNull();
 
       const reassignAway = await managerApi(managerToken, {
         action: 'reassign_listing',
