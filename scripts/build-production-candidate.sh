@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(git rev-parse --show-toplevel)"
+BRANCH="$(git -C "$ROOT" branch --show-current)"
+COMMIT="$(git -C "$ROOT" rev-parse HEAD)"
+EXPECTED_BRANCH="release/production-candidate-2026-12-04"
+
+if [[ "$BRANCH" != "$EXPECTED_BRANCH" ]]; then
+  echo "Refusing to package from unexpected branch: $BRANCH" >&2
+  exit 1
+fi
+
+OUT="$ROOT/dist/aqarat-luqta-production-candidate"
+ZIP="$ROOT/dist/aqarat-luqta-production-candidate.zip"
+rm -rf "$OUT" "$ZIP"
+mkdir -p "$OUT/cloudflare/public" "$OUT/cloudflare/admin" \
+  "$OUT/supabase/functions" "$OUT/supabase/migrations" \
+  "$OUT/deployment" "$OUT/docs" "$OUT/qa"
+
+# Public Cloudflare Worker assets.
+cp "$ROOT/index.html" "$ROOT/office.html" "$ROOT/office-manager.html" \
+  "$ROOT/manifest.json" "$ROOT/service-worker.js" "$OUT/cloudflare/public/"
+cp -R "$ROOT/icons" "$OUT/cloudflare/public/icons"
+
+# Independent admin Worker assets. These must remain on the admin origin.
+cp "$ROOT/admin/index.html" "$ROOT/admin/manifest.webmanifest" "$ROOT/admin/admin-sw.js" "$OUT/cloudflare/admin/"
+cp -R "$ROOT/icons" "$OUT/cloudflare/admin/icons"
+
+# Supabase Edge Function source and shared dependencies.
+cp -R "$ROOT/supabase/functions/admin-api" "$OUT/supabase/functions/"
+cp -R "$ROOT/supabase/functions/manager-api" "$OUT/supabase/functions/"
+cp -R "$ROOT/supabase/functions/sponsored-ads-api" "$OUT/supabase/functions/"
+mkdir -p "$OUT/supabase/functions/shared"
+cp "$ROOT/supabase/functions/shared/site-url.ts" "$OUT/supabase/functions/shared/"
+
+# Keep the complete migration ledger source. Six versions are already recorded in production;
+# only the three later versions are new production migrations.
+cp "$ROOT"/supabase/migrations/*.sql "$OUT/supabase/migrations/"
+
+cp "$ROOT/wrangler.public.jsonc" "$ROOT/wrangler.admin.jsonc" "$OUT/deployment/"
+cp "$ROOT/.github/workflows/deploy-cloudflare-static-assets.yml" "$OUT/deployment/"
+cp "$ROOT/.github/workflows/deploy-admin-ui-only.yml" "$OUT/deployment/"
+cp -R "$ROOT/docs/." "$OUT/docs/"
+cp "$ROOT/qa/RELEASE-GATES-2026-12-04.md" "$OUT/qa/"
+cp -R "$ROOT/qa/deno" "$OUT/qa/"
+cp -R "$ROOT/qa/playwright" "$OUT/qa/"
+
+cat > "$OUT/RELEASE-STATUS.txt" <<EOF
+Aqarat Luqta production candidate
+Branch: $BRANCH
+Commit: $COMMIT
+Status: NOT APPROVED FOR PRODUCTION
+
+Open release gates:
+- Positive authenticated manager/employee/admin API checks.
+- Real Storage upload -> signed preview -> publish -> public download -> cleanup.
+
+No production database, Auth, Storage, Edge Function, or Cloudflare Worker was changed while preparing this package.
+Do not deploy until the release gates are closed and the owner explicitly approves production deployment.
+EOF
+
+(
+  cd "$OUT"
+  find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+)
+
+mkdir -p "$ROOT/dist"
+(
+  cd "$ROOT/dist"
+  zip -qr "$(basename "$ZIP")" "$(basename "$OUT")"
+  sha256sum "$(basename "$ZIP")" > "$(basename "$ZIP").sha256"
+)
+echo "Created: $ZIP"
