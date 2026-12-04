@@ -710,3 +710,9 @@ Using existing QA fixture identities only, Postgres was set to the `authenticate
 - Test cleanup restored the original logo/cover URLs and original image bytes. A read-only QA query afterward confirmed the office still references its two original images and exactly **2** objects remain in its office-assets folder. The QA-only office fixture has placeholder contact values `+963000000000` / `963000000000` so the UI's required contact validation can be exercised; these are not production data.
 - API boundary run [47295814086](https://github.com/sniber699-create/aqarat-luqta/actions/runs/47295814086) completed successfully. The office UI test and rollback cleanup are now closed release-gate items.
 - Remaining gates are end-to-end signup confirmation, admin resend-confirmation, password-recovery email delivery/return, and final production migration/function/Auth/Storage/Cloudflare parity and release-sequencing review. Production remains unchanged and the candidate remains **NOT APPROVED FOR PRODUCTION**.
+
+
+## Browser smoke follow-up after adding the branding UI case
+
+- Browser smoke run [47295814078](https://github.com/sniber699-create/aqarat-luqta/actions/runs/47295814078) completed successfully: **83 passed, 13 skipped**.
+- The 13 skipped entries are the opt-in authenticated suite, intentionally excluded from the anonymous smoke job. The same 13 tests were executed in authenticated workflow [47295814153](https://github.com/sniber699-create/aqarat-luqta/actions/runs/47295814153) and all **13 passed**.
