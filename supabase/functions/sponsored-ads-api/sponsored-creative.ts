@@ -24,3 +24,21 @@ export function validateSponsoredCreativeMetadata(
       && size <= 10 * 1024 * 1024,
   };
 }
+
+
+export function inferSponsoredCreativeType(
+  contentType: string,
+  declaredType?: string | null,
+): "image" | "video" | null {
+  const mime = String(contentType || "").trim().toLowerCase();
+  const declared = String(declaredType || "").trim().toLowerCase();
+  const inferred = mime.startsWith("image/")
+    ? "image"
+    : mime.startsWith("video/")
+    ? "video"
+    : null;
+
+  if (declared && declared !== "image" && declared !== "video") return null;
+  if (declared && declared !== inferred) return null;
+  return declared ? declared as "image" | "video" : inferred;
+}
