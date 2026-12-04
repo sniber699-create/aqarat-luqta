@@ -576,8 +576,8 @@ test.describe('Authenticated QA role boundaries (isolated test project only)', (
   test('manager can suspend and reactivate an unassigned QA employee safely', async ({ request }) => {
     const managerToken = await signIn(request, qa.manager);
     const employeeToken = await signIn(request, qa.employee);
-    const authHeaders = (token) => ({ apikey: TEST_KEY, Authorization: \`Bearer \${token}\` });
-    const managerApi = (data) => request.post(\`\${TEST_URL}/functions/v1/manager-api\`, {
+    const authHeaders = (token) => ({ apikey: TEST_KEY, Authorization: `Bearer ${token}` });
+    const managerApi = (data) => request.post(`${TEST_URL}/functions/v1/manager-api`, {
       headers: { ...authHeaders(managerToken), 'Content-Type': 'application/json' }, data,
     });
     const dashboardResponse = await managerApi({ action: 'get_dashboard' });
@@ -595,7 +595,7 @@ test.describe('Authenticated QA role boundaries (isolated test project only)', (
       const suspend = await managerApi({ action: 'set_member_status', member_id: employee.id, status: 'suspended' });
       expect(suspend.status()).toBe(200);
       suspended = true;
-      const denied = await request.post(\`\${TEST_URL}/functions/v1/manager-api\`, {
+      const denied = await request.post(`${TEST_URL}/functions/v1/manager-api`, {
         headers: { ...authHeaders(employeeToken), 'Content-Type': 'application/json' },
         data: { action: 'get_dashboard' },
       });
@@ -607,7 +607,7 @@ test.describe('Authenticated QA role boundaries (isolated test project only)', (
       }
     }
 
-    const restored = await request.post(\`\${TEST_URL}/functions/v1/manager-api\`, {
+    const restored = await request.post(`${TEST_URL}/functions/v1/manager-api`, {
       headers: { ...authHeaders(employeeToken), 'Content-Type': 'application/json' },
       data: { action: 'get_dashboard' },
     });
@@ -620,8 +620,8 @@ test.describe('Authenticated QA role boundaries (isolated test project only)', (
 
   test('employee invitation rejects invalid and already-member emails without sending mail', async ({ request }) => {
     const managerToken = await signIn(request, qa.manager);
-    const managerApi = (data) => request.post(\`\${TEST_URL}/functions/v1/manager-api\`, {
-      headers: { apikey: TEST_KEY, Authorization: \`Bearer \${managerToken}\`, 'Content-Type': 'application/json' },
+    const managerApi = (data) => request.post(`${TEST_URL}/functions/v1/manager-api`, {
+      headers: { apikey: TEST_KEY, Authorization: `Bearer ${managerToken}`, 'Content-Type': 'application/json' },
       data,
     });
     const invalid = await managerApi({ action: 'invite_employee', email: 'not-an-email' });
@@ -639,9 +639,9 @@ test.describe('Authenticated QA role boundaries (isolated test project only)', (
   test('sponsored text ad request follows admin approval, paid activation, pause, expiry and rejection', async ({ request }) => {
     const employeeToken = await signIn(request, qa.employee);
     const adminToken = await signIn(request, qa.admin);
-    const headers = (token) => ({ apikey: TEST_KEY, Authorization: \`Bearer \${token}\`, 'Content-Type': 'application/json' });
-    const userApi = (data) => request.post(\`\${TEST_URL}/functions/v1/sponsored-ads-api\`, { headers: headers(employeeToken), data });
-    const adminApi = (data) => request.post(\`\${TEST_URL}/functions/v1/sponsored-ads-api\`, { headers: headers(adminToken), data });
+    const headers = (token) => ({ apikey: TEST_KEY, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' });
+    const userApi = (data) => request.post(`${TEST_URL}/functions/v1/sponsored-ads-api`, { headers: headers(employeeToken), data });
+    const adminApi = (data) => request.post(`${TEST_URL}/functions/v1/sponsored-ads-api`, { headers: headers(adminToken), data });
     const requestId = crypto.randomUUID();
     let adId = null;
     try {
@@ -654,7 +654,7 @@ test.describe('Authenticated QA role boundaries (isolated test project only)', (
         requested_placement: 'home_top', requested_duration_days: 2,
       });
       const submittedText = await submitted.text();
-      expect(submitted.status(), \`QA sponsored request submission: \${submittedText}\`).toBe(200);
+      expect(submitted.status(), `QA sponsored request submission: ${submittedText}`).toBe(200);
       adId = JSON.parse(submittedText).id;
       expect(adId).toMatch(/^[0-9a-f-]{36}$/i);
 
@@ -669,7 +669,7 @@ test.describe('Authenticated QA role boundaries (isolated test project only)', (
       expect(approve.status()).toBe(200);
       const activate = await adminApi({ action: 'update_admin_ad', ...fields, status: 'active', payment_status: 'paid' });
       const activateText = await activate.text();
-      expect(activate.status(), \`Paid activation response: \${activateText}\`).toBe(200);
+      expect(activate.status(), `Paid activation response: ${activateText}`).toBe(200);
       const pause = await adminApi({ action: 'update_admin_ad', ...fields, status: 'paused', payment_status: 'paid' });
       expect(pause.status()).toBe(200);
       const expire = await adminApi({ action: 'update_admin_ad', ...fields, status: 'expired', payment_status: 'paid' });
@@ -677,7 +677,7 @@ test.describe('Authenticated QA role boundaries (isolated test project only)', (
       const reject = await adminApi({ action: 'update_admin_ad', ...fields, status: 'rejected', payment_status: 'unpaid' });
       expect(reject.status()).toBe(200);
     } finally {
-      if (adId) console.log(\`QA_SPONSORED_AD_CLEANUP_ID=\${adId}\`);
+      if (adId) console.log(`QA_SPONSORED_AD_CLEANUP_ID=${adId}`);
     }
   });
 
