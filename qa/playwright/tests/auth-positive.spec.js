@@ -913,7 +913,10 @@ test.describe('Auth email flow UI (email delivery is mocked; no messages are sen
     await page.locator('#newPassword').fill('QA-New-Password-2026!');
     await page.locator('#recoveryPanel form button').click();
     await expect(page.locator('#authMessage')).toContainText('تم تغيير كلمة المرور بنجاح');
-    expect(passwordUpdate?.body).toEqual({ password: 'QA-New-Password-2026!' });
+    expect(passwordUpdate?.method).toBe('PUT');
+    expect(passwordUpdate?.body?.password).toBe('QA-New-Password-2026!');
+    expect(passwordUpdate?.body?.code_challenge).toBeNull();
+    expect(passwordUpdate?.body?.code_challenge_method).toBeNull();
   });
 });
 
