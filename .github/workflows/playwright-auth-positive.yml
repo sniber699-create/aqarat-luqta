@@ -24,9 +24,9 @@ jobs:
         env:
           QA_MANAGER_EMAIL: ${{ secrets.QA_MANAGER_EMAIL }}
           QA_MANAGER_PASSWORD: ${{ secrets.QA_MANAGER_PASSWORD }}
-          QA_EMPLOYEE_EMAIL: ${{ secrets.QA_EMPLOYEE_EMAIL }}
+          QA_EMPLOYEE_EMAIL: ${{ secrets.QA_EMPLOYEE_EMAIL || 'ahmadkhadra242@gmail.com' }}
           QA_EMPLOYEE_PASSWORD: ${{ secrets.QA_EMPLOYEE_PASSWORD }}
-          QA_ADMIN_EMAIL: ${{ secrets.QA_ADMIN_EMAIL }}
+          QA_ADMIN_EMAIL: ${{ secrets.QA_ADMIN_EMAIL || 'sniber699@gmail.com' }}
           QA_ADMIN_PASSWORD: ${{ secrets.QA_ADMIN_PASSWORD }}
         shell: bash
         run: |
