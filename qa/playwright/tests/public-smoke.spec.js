@@ -142,6 +142,41 @@ test.describe('Limited UI release — property details and password recovery', (
       }
       return route.continue();
     });
+    // Provide a deterministic published listing fixture instead of depending on
+    // mutable/shared test-project listing data. This route is GET-only and local
+    // to this test; no listing row is created or changed in Supabase.
+    await page.route(url => url.hostname === 'aapduimdllxsqgohmnad.supabase.co'
+      && url.pathname === '/rest/v1/listings'
+      && url.searchParams.get('status') === 'eq.published', route => {
+      if (route.request().method() !== 'GET') return route.continue();
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        headers: { 'content-range': '0-0/1' },
+        body: JSON.stringify([{
+          id: 'qa-property-details',
+          title: 'عقار اختبار فتح التفاصيل',
+          governorate: 'دمشق',
+          area: 'المزة',
+          property_type: 'شقة',
+          deal_type: 'للبيع',
+          price: 100000,
+          currency: 'ل.س',
+          area_m2: 120,
+          rooms: 3,
+          whatsapp: null,
+          description: 'بيانات اختبار محلية فقط',
+          images: [],
+          status: 'published',
+          created_at: '2026-12-04T00:00:00.000Z',
+          office_id: null,
+          floor: '2',
+          ownership_type: 'طابو أخضر',
+          salon_count: 1,
+          balcony: 'شرفة'
+        }])
+      });
+    });
 
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     const firstDetailsButton = page.locator('#cards .card button').filter({ hasText: 'التفاصيل' }).first();
