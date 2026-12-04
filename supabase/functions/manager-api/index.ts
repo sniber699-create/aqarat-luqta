@@ -318,7 +318,7 @@ Deno.serve(async(req)=>{
    if(!["للبيع","للإيجار"].includes(dealType))return respond({error:"نوع العرض غير صحيح."},400);
    if(!Number.isFinite(price)||price<0)return respond({error:"السعر يجب أن يكون رقماً موجباً أو صفراً."},400);
    if(!["ل.س","$","€"].includes(currency))return respond({error:"العملة غير صحيحة."},400);
-   const areaM2=body.area_m2===null||body.area_m2===""?null:Number(body.area_m2),rooms=body.rooms===null||body.rooms===""?null:Number(body.rooms);
+   const areaM2=body.area_m2===null||body.area_m2===undefined||body.area_m2===""?null:Number(body.area_m2),rooms=body.rooms===null||body.rooms===undefined||body.rooms===""?null:Number(body.rooms);
    const salonCount=body.salon_count===null||body.salon_count===""||body.salon_count===undefined?null:Number(body.salon_count);
    if(salonCount!==null&&(!Number.isInteger(salonCount)||salonCount<0||salonCount>20))return respond({error:"عدد الصالونات غير صحيح."},400);
    if(areaM2!==null&&(!Number.isFinite(areaM2)||areaM2<0))return respond({error:"المساحة غير صحيحة."},400);
