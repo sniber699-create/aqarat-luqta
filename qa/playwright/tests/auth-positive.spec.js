@@ -636,6 +636,71 @@ test.describe('Authenticated QA role boundaries (isolated test project only)', (
     expect(employee?.status).toBe('active');
   });
 
+
+  test('confirmed QA employee can be invited again and accept the office invitation without email delivery', async ({ request }) => {
+    const managerToken = await signIn(request, qa.manager);
+    const employeeToken = await signIn(request, qa.employee);
+    const authHeaders = (token) => ({ apikey: TEST_KEY, Authorization: 'Bearer ' + token });
+    const managerApi = (data) => request.post(TEST_URL + '/functions/v1/manager-api', {
+      headers: { ...authHeaders(managerToken), 'Content-Type': 'application/json' }, data,
+    });
+    const employeeApi = (data) => request.post(TEST_URL + '/functions/v1/manager-api', {
+      headers: { ...authHeaders(employeeToken), 'Content-Type': 'application/json' }, data,
+    });
+
+    const dashboardResponse = await managerApi({ action: 'get_dashboard' });
+    expect(dashboardResponse.status()).toBe(200);
+    const dashboard = await dashboardResponse.json();
+    const employee = dashboard.members.find(
+      (member) => String(member.email || '').toLowerCase() === qa.employee.email.trim().toLowerCase(),
+    );
+    expect(employee?.member_role).toBe('employee');
+    expect(employee?.status).toBe('active');
+    expect(dashboard.listings.filter((listing) => listing.assigned_to === employee.user_id)).toHaveLength(0);
+
+    let removed = false;
+    let accepted = false;
+    try {
+      const remove = await managerApi({
+        action: 'set_member_status', member_id: employee.id, status: 'removed',
+      });
+      expect(remove.status()).toBe(200);
+      removed = true;
+
+      const invite = await managerApi({ action: 'invite_employee', email: qa.employee.email });
+      const inviteText = await invite.text();
+      expect(invite.status(), 'Re-inviting an existing confirmed QA account must not send email').toBe(200);
+      const inviteBody = JSON.parse(inviteText);
+      expect(inviteBody.sent_invite).toBe(false);
+
+      const accept = await employeeApi({ action: 'accept_invite' });
+      const acceptText = await accept.text();
+      expect(accept.status(), 'The invited, email-confirmed QA employee must accept the invitation').toBe(200);
+      accepted = true;
+
+      const finalDashboard = await managerApi({ action: 'get_dashboard' });
+      expect(finalDashboard.status()).toBe(200);
+      const finalMember = (await finalDashboard.json()).members.find((member) => member.id === employee.id);
+      expect(finalMember?.status).toBe('active');
+    } finally {
+      if (removed && !accepted) {
+        const current = await managerApi({ action: 'get_dashboard' });
+        if (current.status() === 200) {
+          const members = (await current.json()).members;
+          const state = members.find((member) => member.id === employee.id)?.status;
+          if (state === 'removed') {
+            const retryInvite = await managerApi({ action: 'invite_employee', email: qa.employee.email });
+            if (retryInvite.status() === 200) {
+              await employeeApi({ action: 'accept_invite' });
+            }
+          } else if (state === 'invited') {
+            await employeeApi({ action: 'accept_invite' });
+          }
+        }
+      }
+    }
+  });
+
   test('sponsored text ad request follows admin approval, paid activation, pause, expiry and rejection', async ({ request }) => {
     const employeeToken = await signIn(request, qa.employee);
     const adminToken = await signIn(request, qa.admin);
