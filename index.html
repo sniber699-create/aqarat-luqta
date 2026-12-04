@@ -634,7 +634,7 @@ async function saveListing(e){
    const result=await response.json().catch(()=>({}));
    if(!response.ok)throw new Error(result.error||"تعذر تحديث الإعلان.");
    saved=true;
-   toast("تم تحديث الإعلان");
+   toast(result.cleanup_warning?"تم تحديث الإعلان للمراجعة، لكن تعذر حذف بعض النسخ العامة القديمة.":"تم تحديث الإعلان");
   }else{
    obj.id=crypto.randomUUID();
    obj.status="pending";
