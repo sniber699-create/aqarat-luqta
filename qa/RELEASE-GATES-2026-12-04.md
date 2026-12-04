@@ -614,3 +614,11 @@ Using existing QA fixture identities only, Postgres was set to the `authenticate
 - Browser smoke run [47264778937](https://github.com/sniber699-create/aqarat-luqta/actions/runs/47264778937) completed successfully: **84 passed, 11 skipped**. The skipped tests are the opt-in authenticated role/image suite and are not counted as passing.
 - The API boundary workflow [47264778952](https://github.com/sniber699-create/aqarat-luqta/actions/runs/47264778952) is being rerun after QA manager-api v31 deployment; record its final result before closing this verification pass.
 - No production resource or persistent QA fixture row was changed.
+
+
+## 2026-12-04 follow-up: public office RPC and final post-v31 API check
+
+- After deploying QA `manager-api v31`, the isolated API boundary workflow was rerun: [47264778952](https://github.com/sniber699-create/aqarat-luqta/actions/runs/47264778952) completed successfully with **69 passed, 0 failed**. This confirms missing/invalid sessions are still rejected by the deployed v31 manager API, including `update_my_listing`; it does not prove positive role access.
+- A transaction-scoped public-office test inserted a temporary listing as an authenticated active office employee, switched it to published under the service role, then called `get_public_office_by_slug('office-d62e8bf4')` as `anon`. The public RPC returned the published listing, used the office's WhatsApp contact rather than the employee's private number, and did not expose `owner_id` or `assigned_to`. The transaction rolled back.
+- The public office browser smoke test also passed and confirmed the public profile page resolves the known QA office without contacting production Supabase.
+- The test project remains unchanged apart from the QA Edge Function deployment; all transactional probe rows were rolled back. Production remains untouched.
