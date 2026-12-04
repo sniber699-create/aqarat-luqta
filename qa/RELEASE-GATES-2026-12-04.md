@@ -658,3 +658,12 @@ Using existing QA fixture identities only, Postgres was set to the `authenticate
 - The scoped branch CI completed: Deno **21 passed**; API boundary **69 passed, no flaky retries** after increasing request/test timeouts; browser smoke **84 passed, 11 skipped**. The authenticated positive-role workflow job succeeded but its actual test step was skipped because isolated QA credentials are still not configured.
 - Added a reproducible package script and artifact workflow. The package includes 70 files: separate public/admin Cloudflare assets, all 9 migration source files, the guarded single-file SQL Editor release script, Supabase function sources, QA tests, documentation, and SHA-256 checksums. It excludes test-only database snapshots.
 - The package status deliberately remains **NOT APPROVED FOR PRODUCTION** until positive authenticated roles, real Storage/office-branding image lifecycle, email confirmation/recovery, and default-branch deployment guard gates are closed.
+
+
+## 2026-12-04 follow-up: default-branch admin deployment guard closed
+
+- Reviewed PR [#16](https://github.com/sniber699-create/aqarat-luqta/pull/16), whose only change removes the automatic `push` trigger from `.github/workflows/deploy-admin-ui-only.yml` while retaining the manual `workflow_dispatch` path and exact `DEPLOY-ADMIN` confirmation.
+- Merged the reviewed workflow-only change to `main` as commit `c9d02f2d3810b45dc5b788654ffe7570b0e5f7ec`.
+- Re-read the file from `main`: no `push` trigger, manual dispatch present, and confirmation check present. The full public/admin static-assets workflow on `main` also remains manual-only and requires exact `DEPLOY`.
+- No Cloudflare deployment was triggered, and no Supabase or Cloudflare production resource was changed. This closes the default-branch admin deployment guard gate only.
+- Remaining release gates: positive authenticated manager/employee/admin API checks; real property-image and office logo/cover Storage lifecycle; and end-to-end signup confirmation, admin resend-confirmation, and password-recovery email flow.
