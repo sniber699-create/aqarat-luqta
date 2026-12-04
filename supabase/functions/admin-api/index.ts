@@ -65,7 +65,7 @@ Deno.serve(async (req) => {
         }
         let removed=0;
         if(draftRemovable.length){
-            const {error}=await admin.storage.from("property-images-draft-qa").remove(draftRemovable);
+            const {error}=await admin.storage.from("property-images-draft").remove(draftRemovable);
             if(error){console.error("Draft property image cleanup failed:",error.message);return {ok:false,count:draftRemovable.length};}
             removed+=draftRemovable.length;
         }
@@ -86,17 +86,17 @@ Deno.serve(async (req) => {
           }
           const path=propertyImagePaths([image])[0];if(!path)throw new Error("إحدى الصور القديمة ليست ضمن مخزن الصور المعروف؛ أوقفنا تغيير الحالة لحماية خصوصيتها.");
           const slash=path.lastIndexOf("/"),folder=path.slice(0,slash),name=path.slice(slash+1);
-          const {data:found,error:listError}=await admin.storage.from("property-images-draft-qa").list(folder,{search:name});
+          const {data:found,error:listError}=await admin.storage.from("property-images-draft").list(folder,{search:name});
           if(listError)throw new Error("تعذر التحقق من النسخة الخاصة للصورة: "+listError.message);
           if(!(found||[]).some((item:any)=>item.name===name)){
-            const {error:copyError}=await admin.storage.from("property-images").copy(path,path,{destinationBucket:"property-images-draft-qa"});
+            const {error:copyError}=await admin.storage.from("property-images").copy(path,path,{destinationBucket:"property-images-draft"});
             if(copyError)throw new Error("تعذر تحويل صورة الإعلان إلى مساحة المراجعة الخاصة: "+copyError.message);
             copied.push(path);
           }
           next.push("draft:"+path);publicSources.push({image,path});
         }
         return {images:next,copied,publicSources};
-      }catch(error){if(copied.length){const {error:rollbackError}=await admin.storage.from("property-images-draft-qa").remove(copied);if(rollbackError)console.error("Draft image rollback failed:",rollbackError.message);}throw error;}
+      }catch(error){if(copied.length){const {error:rollbackError}=await admin.storage.from("property-images-draft").remove(copied);if(rollbackError)console.error("Draft image rollback failed:",rollbackError.message);}throw error;}
     };
     const cleanupPrivatizedPublicImages=async(sources:{image:string,path:string}[])=>{
       const removable:string[]=[];let ok=true;
@@ -187,7 +187,7 @@ Deno.serve(async (req) => {
                 const cleanupOk=await cleanupPrivatizedPublicImages(moved.publicSources);
                 return respond({ok:true,listing:updated,cleanup_warning:!cleanupOk});
             }catch(error){
-                if(moved.copied.length){const {error:rollbackError}=await admin.storage.from("property-images-draft-qa").remove(moved.copied);if(rollbackError)console.error("Draft rollback after admin status change failed:",rollbackError.message);}
+                if(moved.copied.length){const {error:rollbackError}=await admin.storage.from("property-images-draft").remove(moved.copied);if(rollbackError)console.error("Draft rollback after admin status change failed:",rollbackError.message);}
                 throw error;
             }
         }
@@ -207,7 +207,7 @@ Deno.serve(async (req) => {
                     if(listError)throw new Error("تعذر التحقق من وجود الصورة ضمن الصور المنشورة: "+listError.message);
                     const alreadyPublic=(existingPublic||[]).some((item:any)=>item.name===name);
                     if(!alreadyPublic){
-                        const {error:copyError}=await admin.storage.from("property-images-draft-qa").copy(path,path,{destinationBucket:"property-images"});
+                        const {error:copyError}=await admin.storage.from("property-images-draft").copy(path,path,{destinationBucket:"property-images"});
                         if(copyError)throw new Error("تعذر نقل إحدى الصور المؤقتة إلى صور الإعلانات المنشورة: "+copyError.message);
                         copiedPaths.push(path);
                     }
@@ -233,7 +233,7 @@ Deno.serve(async (req) => {
                     }
                 }
                 if(removableDraftPaths.length){
-                    const {error:removeError}=await admin.storage.from("property-images-draft-qa").remove([...new Set(removableDraftPaths)]);
+                    const {error:removeError}=await admin.storage.from("property-images-draft").remove([...new Set(removableDraftPaths)]);
                     if(removeError){cleanupWarning=true;console.error("Published draft image cleanup failed:",removeError.message);}
                 }
             }
