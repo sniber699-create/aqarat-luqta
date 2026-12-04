@@ -701,6 +701,153 @@ test.describe('Authenticated QA role boundaries (isolated test project only)', (
     }
   });
 
+
+  test('sponsored image and video creatives upload, validate, activate, serve signed media and clean up', async ({ request }) => {
+    const userToken = await signIn(request, qa.employee);
+    const adminToken = await signIn(request, qa.admin);
+    const headers = (token, json = true) => ({
+      apikey: TEST_KEY,
+      Authorization: 'Bearer ' + token,
+      ...(json ? { 'Content-Type': 'application/json' } : {}),
+    });
+    const userApi = (data) => request.post(TEST_URL + '/functions/v1/sponsored-ads-api', {
+      headers: headers(userToken), data,
+    });
+    const adminApi = (data) => request.post(TEST_URL + '/functions/v1/sponsored-ads-api', {
+      headers: headers(adminToken), data,
+    });
+    const mediaCases = [
+      {
+        type: 'image', mime: 'image/png', name: 'qa-sponsored.png',
+        bytes: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jXioAAAAASUVORK5CYII=', 'base64'),
+      },
+      {
+        type: 'video', mime: 'video/mp4', name: 'qa-sponsored.mp4',
+        // Minimal ISO-BMFF ftyp payload; the API validates stored MIME/size metadata, not video decoding.
+        bytes: Buffer.from('00000018667479706d7034320000000069736f6d6d703432', 'hex'),
+      },
+    ];
+
+    for (const media of mediaCases) {
+      const requestId = crypto.randomUUID();
+      let adId = null;
+      let userPath = null;
+      let approvedPath = null;
+      let userUploaded = false;
+      let adminUploaded = false;
+      try {
+        const signedRequest = await userApi({
+          action: 'create_upload', request_id: requestId,
+          file_name: media.name, content_type: media.mime,
+          file_size: media.bytes.length, creative_type: media.type,
+        });
+        const signedRequestText = await signedRequest.text();
+        expect(signedRequest.status(), media.type + ' request upload URL: ' + signedRequestText).toBe(200);
+        const signedRequestBody = JSON.parse(signedRequestText);
+        userPath = signedRequestBody.path;
+        expect(userPath).toContain('/' + requestId + '/');
+
+        const userUploadUrl = TEST_URL + '/storage/v1/object/upload/sign/' +
+          userPath + '?token=' + encodeURIComponent(signedRequestBody.token);
+        const userUpload = await request.put(userUploadUrl, {
+          headers: {
+            apikey: TEST_KEY, Authorization: 'Bearer ' + userToken,
+            'Content-Type': media.mime, 'x-upsert': 'false',
+          },
+          data: media.bytes,
+        });
+        const userUploadText = await userUpload.text();
+        expect(userUpload.status(), media.type + ' user upload: ' + userUploadText).toBe(200);
+        userUploaded = true;
+
+        const submitted = await userApi({
+          action: 'submit_request', request_id: requestId,
+          advertiser_name: 'QA Media Advertiser', advertiser_email: qa.employee.email,
+          contact_phone: '0000000000', category: 'real_estate',
+          creative_type: media.type, title: 'QA ' + media.type + ' sponsored lifecycle',
+          creative_storage_path: userPath,
+          requested_placement: 'home_top', requested_duration_days: 2,
+        });
+        const submittedText = await submitted.text();
+        expect(submitted.status(), media.type + ' request submission: ' + submittedText).toBe(200);
+        adId = JSON.parse(submittedText).id;
+        expect(adId).toMatch(/^[0-9a-f-]{36}$/i);
+
+        const review = await adminApi({ action: 'update_admin_ad', ad_id: adId, status: 'approved' });
+        expect(review.status(), media.type + ' review approval').toBe(200);
+
+        const adminSigned = await adminApi({
+          action: 'admin_create_upload', ad_id: adId,
+          file_name: media.name, content_type: media.mime, file_size: media.bytes.length,
+        });
+        const adminSignedText = await adminSigned.text();
+        expect(adminSigned.status(), media.type + ' admin upload URL: ' + adminSignedText).toBe(200);
+        const adminSignedBody = JSON.parse(adminSignedText);
+        approvedPath = adminSignedBody.path;
+        expect(approvedPath).toContain('approved/' + adId + '/');
+
+        const adminUploadUrl = TEST_URL + '/storage/v1/object/upload/sign/' +
+          approvedPath + '?token=' + encodeURIComponent(adminSignedBody.token);
+        const adminUpload = await request.put(adminUploadUrl, {
+          headers: {
+            apikey: TEST_KEY, Authorization: 'Bearer ' + adminToken,
+            'Content-Type': media.mime, 'x-upsert': 'false',
+          },
+          data: media.bytes,
+        });
+        const adminUploadText = await adminUpload.text();
+        expect(adminUpload.status(), media.type + ' admin upload: ' + adminUploadText).toBe(200);
+        adminUploaded = true;
+
+        const activation = await adminApi({
+          action: 'update_admin_ad', ad_id: adId, status: 'active',
+          payment_status: 'paid', price: 100, currency: 'ل.س',
+          duration_days: 2, placement: 'home_top',
+          creative_storage_path: approvedPath,
+        });
+        const activationText = await activation.text();
+        expect(activation.status(), media.type + ' activation: ' + activationText).toBe(200);
+
+        const active = await userApi({ action: 'active_ads' });
+        expect(active.status()).toBe(200);
+        const activeBody = await active.json();
+        const servedAd = activeBody.ads.find((ad) => ad.id === adId);
+        expect(servedAd, media.type + ' ad should be publicly served').toBeTruthy();
+        expect(servedAd.creative_type).toBe(media.type);
+        expect(servedAd.media_url).toMatch(/^https?:\/\//);
+
+        const servedMedia = await request.get(servedAd.media_url);
+        expect(servedMedia.status(), media.type + ' signed public media retrieval').toBe(200);
+        expect(Buffer.from(await servedMedia.body()).equals(media.bytes)).toBe(true);
+      } finally {
+        if (adId) {
+          // Unlink any creative before removing test objects; retain no active test advertisement.
+          const unlink = await adminApi({
+            action: 'update_admin_ad', ad_id: adId, status: 'rejected',
+            payment_status: 'unpaid', creative_url: 'https://example.com/qa-test-creative',
+          });
+          expect([200, 400, 404], media.type + ' unlink/reject cleanup').toContain(unlink.status());
+        }
+        if (approvedPath && adminUploaded) {
+          const cleanupApproved = await adminApi({
+            action: 'admin_cleanup_upload', ad_id: adId, path: approvedPath,
+          });
+          expect([200, 404], media.type + ' approved media cleanup').toContain(cleanupApproved.status());
+        } else if (approvedPath && adId) {
+          const cleanupApproved = await adminApi({
+            action: 'admin_cleanup_upload', ad_id: adId, path: approvedPath,
+          });
+          expect([200, 404], media.type + ' unused approved media cleanup').toContain(cleanupApproved.status());
+        }
+        if (userPath && userUploaded) {
+          const cleanupUser = await userApi({ action: 'cleanup_upload', path: userPath });
+          expect([200, 404], media.type + ' user upload cleanup').toContain(cleanupUser.status());
+        }
+        if (adId) console.log('QA_SPONSORED_MEDIA_CLEANUP_ID=' + adId);
+      }
+    }
+  });
+
   test('sponsored text ad request follows admin approval, paid activation, pause, expiry and rejection', async ({ request }) => {
     const employeeToken = await signIn(request, qa.employee);
     const adminToken = await signIn(request, qa.admin);
