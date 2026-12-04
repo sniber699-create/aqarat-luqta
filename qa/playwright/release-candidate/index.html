@@ -1,0 +1,741 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b5c4b">
+<meta name="description" content="عقارات لقطة - منصة سورية مجانية لعرض وطلب العقارات للبيع والإيجار في جميع المحافظات السورية.">
+<title>عقارات لقطة | منصة العقارات السورية</title>
+<style>
+:root{--g:#0b5c4b;--g2:#12836b;--gold:#d6ad5e;--bg:#f4f7f5;--card:#fff;--ink:#1c2924;--muted:#68766f;--line:#e1e9e4;--soft:#eaf4ef;--red:#b43b35;--shadow:0 10px 30px #153c2a12}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,"Segoe UI",Arial,sans-serif;line-height:1.65}button,input,select,textarea{font:inherit}button{cursor:pointer}.container{width:min(1150px,calc(100% - 28px));margin:auto}
+.top{background:#073e34;color:#e8f3ee;padding:7px 0;font-size:12px}.syria-flag{display:inline-flex;flex-direction:column;width:23px;height:15px;vertical-align:-3px;margin-left:5px;border:1px solid #ffffff55;border-radius:2px;overflow:hidden}.syria-flag i{display:block;flex:1}.syria-flag .white{background:#fff;position:relative}.syria-flag .green{background:#007a3d}.syria-flag .black{background:#000}.syria-flag .white:after{content:"★ ★ ★";position:absolute;inset:0;color:#007a3d;font:7px/5px Arial,sans-serif;letter-spacing:0;text-align:center;white-space:nowrap;top:1px}.top .container{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:8}.nav{min-height:72px;display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{display:flex;align-items:center;gap:10px}.logo{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,var(--g),#159879);display:grid;place-items:center;color:#fff;font-size:26px}.brand h1{font-size:21px;margin:0;color:var(--g)}.brand small{display:block;color:var(--muted);font-size:11px}.actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.btn{border:0;border-radius:10px;padding:9px 14px;background:var(--g);color:#fff;font-weight:700;text-decoration:none;display:inline-flex;justify-content:center;align-items:center;gap:6px}.btn:hover{background:var(--g2)}.btn.light{background:var(--soft);color:var(--g)}.btn.outline{background:#fff;color:var(--g);border:1px solid var(--line)}.btn.red{background:#fff0ef;color:var(--red)}.btn.sm{padding:6px 9px;font-size:12px}
+.hero{margin:22px auto 16px;padding:clamp(25px,5vw,52px);border-radius:22px;background:linear-gradient(110deg,#073e34f5,#0b5c4bed);color:#fff;position:relative;overflow:hidden}.hero:after{content:"🏡";position:absolute;left:6%;bottom:-24px;font-size:140px;opacity:.12}.hero h2{font-size:clamp(27px,4vw,42px);line-height:1.35;margin:0 0 10px;max-width:720px}.hero p{color:#d8e9e1;max-width:650px;margin:0 0 20px}.hero .btn{background:var(--gold);color:#26372f}
+.search{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow)}.filters{display:grid;grid-template-columns:2fr repeat(4,1fr) auto;gap:8px}.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}.field input,.field select,.field textarea{width:100%;min-width:0;border:1px solid var(--line);background:#fbfcfb;border-radius:9px;padding:9px;color:var(--ink)}.field textarea{min-height:85px;resize:vertical}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;gap:10px;align-items:center}.stat i{font-style:normal;background:var(--soft);width:38px;height:38px;border-radius:12px;display:grid;place-items:center}.stat b{display:block;color:var(--g);font-size:20px}.stat span{font-size:11px;color:var(--muted)}
+.heading{display:flex;justify-content:space-between;align-items:end;gap:10px;margin:27px 0 13px}.heading h2{margin:0;font-size:23px}.heading p{margin:3px 0 0;color:var(--muted);font-size:12px}.sort{border:1px solid var(--line);border-radius:9px;background:#fff;padding:8px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}.card{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 5px 18px #173d2910}.photo{height:195px;background:linear-gradient(135deg,#dce9e1,#eff3ef);display:grid;place-items:center;position:relative;font-size:42px;color:#71867b}.photo img{width:100%;height:100%;object-fit:cover}.tag{position:absolute;top:11px;right:11px;background:#fff;color:var(--g);border-radius:30px;padding:3px 10px;font-size:11px;font-weight:bold}.tag.rent{background:#fff3d9;color:#8a5d05}.body{padding:13px;display:flex;flex-direction:column;gap:6px;flex:1}.body h3{font-size:16px;margin:0}.muted{font-size:12px;color:var(--muted)}.office-brand{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted)}.office-brand img{width:25px;height:25px;border-radius:7px;object-fit:cover;border:1px solid var(--line)}.price{font-size:19px;font-weight:800;color:var(--g)}.meta{display:flex;gap:11px;flex-wrap:wrap;color:var(--muted);font-size:12px;border-top:1px solid var(--line);padding-top:8px}.card-actions{display:flex;gap:6px;margin-top:auto;padding-top:8px}.card-actions>*{flex:1}.empty{grid-column:1/-1;background:#fff;border:1px dashed #cbd9d0;border-radius:15px;text-align:center;padding:42px;color:var(--muted)}
+.panel{background:#fff;border:1px solid var(--line);border-radius:17px;padding:17px;margin:24px 0;box-shadow:var(--shadow)}.panel h2,.panel h3{margin-top:0}.hidden{display:none!important}.formgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}.wide{grid-column:1/-1}.notice{background:#fff7e7;border:1px solid #f0dfb9;color:#6b501b;border-radius:11px;padding:10px;font-size:12px;margin:10px 0}.help{font-size:11px;color:var(--muted)}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+footer{margin-top:40px;background:#073e34;color:#d8e8e1;padding:27px 0}.foot{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}.foot p{font-size:12px;color:#bcd1c7;margin:5px 0}
+.modal{position:fixed;inset:0;background:#0b211bd9;z-index:30;display:grid;place-items:center;padding:14px}.modalbox{background:#fff;border-radius:18px;padding:19px;width:min(680px,100%);max-height:90vh;overflow:auto}.modalhead{display:flex;justify-content:space-between;gap:8px;align-items:center}.modalhead h2{margin:0;font-size:20px}.close{border:0;background:#edf3ef;border-radius:9px;padding:7px 11px}.gallery{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.gallery img{width:100%;height:180px;object-fit:cover;border-radius:10px}.toast{position:fixed;bottom:17px;left:50%;transform:translateX(-50%);z-index:60;background:#173b2f;color:#fff;padding:9px 17px;border-radius:30px;display:none;max-width:90%;text-align:center}
+@media(max-width:900px){.filters{grid-template-columns:repeat(3,1fr)}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.container{width:calc(100% - 22px)}.brand h1{font-size:18px}.logo{width:40px;height:40px}.actions .btn{font-size:11px;padding:8px}.filters{grid-template-columns:1fr 1fr}.filters .field:first-child{grid-column:1/-1}.stats{gap:6px}.stat{padding:9px;gap:6px}.stat i{width:30px;height:30px}.stat b{font-size:17px}.stat span{font-size:10px}.cards{grid-template-columns:1fr}.photo{height:215px}.formgrid{grid-template-columns:1fr 1fr}.wide{grid-column:1/-1}.heading{align-items:start;flex-direction:column}}
+
+/* Property details use a full-screen view on desktop and mobile. */
+#detailModal{padding:0;place-items:stretch}
+#detailModal .modalbox{
+ width:100vw;height:100vh;height:100dvh;min-height:100vh;min-height:100dvh;
+ max-height:100vh;max-height:100dvh;margin:0;border-radius:0;
+ padding:24px;overflow-y:auto;
+}
+@media(max-width:600px){
+ #detailModal .modalbox{
+  padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
+ }
+}
+
+
+/* Larger uncropped property photo gallery inside full-screen details. */
+#detailModal .gallery{grid-template-columns:repeat(auto-fit,minmax(280px,1fr));align-items:start}
+#detailModal .gallery img{height:auto;max-height:55vh;object-fit:contain;background:#f1f5f2}
+@media(max-width:600px){
+ #detailModal .gallery{grid-template-columns:1fr}
+ #detailModal .gallery img{max-height:45vh}
+}
+
+
+/* Keep the close control visible while long property details scroll. */
+#detailModal .modalhead{position:sticky;top:0;z-index:5;background:#fff;padding:8px 0;border-bottom:1px solid var(--line);margin-bottom:12px}
+
+.sponsored-slot{margin:18px 0}.sponsored-slot:empty{display:none}.sponsored-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.sponsored-card{background:#fff;border:1px solid #e6d6ad;border-radius:15px;overflow:hidden;box-shadow:0 5px 18px #173d2910}.sponsored-card .sponsored-media{width:100%;max-height:250px;object-fit:contain;background:#f3f5f2;display:block}.sponsored-card .sponsored-copy{padding:13px}.sponsored-label{display:inline-block;background:#fff2d6;color:#805700;border-radius:20px;padding:4px 9px;font-size:11px;font-weight:700;margin-bottom:7px}.sponsored-card h3{margin:0 0 7px;font-size:16px}.sponsored-card p{white-space:pre-wrap;line-height:1.7;font-size:13px;margin:6px 0}.sponsored-request{margin:28px 0;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px}.sponsored-request .formgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.sponsored-request textarea{width:100%;min-height:90px;padding:11px;border:1px solid var(--line);border-radius:9px;font:inherit}.sponsored-request input,.sponsored-request select{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;font:inherit}@media(max-width:600px){.sponsored-request .formgrid{grid-template-columns:1fr}}</style>
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="عقارات لقطة">
+<meta name="theme-color" content="#0b5c4b">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icons/launchericon-192x192.png" type="image/png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<style>
+.app-update-banner{position:fixed;z-index:1000;top:12px;left:12px;right:12px;max-width:560px;margin:auto;background:#123d32;color:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 8px 28px #0003;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px}
+.app-update-banner button{border:0;border-radius:9px;padding:9px 13px;background:#d5a64b;color:#142b46;font-weight:700;white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="top"><div class="container"><span><span class="syria-flag" role="img" aria-label="العلم السوري الحديث"><i class="green"></i><i class="white"></i><i class="black"></i></span> منصة عقارية سورية مجانية</span><span>دمشق نقطة الانطلاق · جميع المحافظات السورية</span></div></div>
+<header><div class="container nav"><div class="brand"><div class="logo">⌂</div><div><h1>عقارات لقطة</h1><small>منصتك العقارية في سورية</small></div></div><div class="actions"><span id="userLabel" class="muted"></span><button id="authBtn" class="btn light" onclick="openAuth()">دخول / حساب جديد</button><button id="myBtn" class="btn outline hidden" onclick="openDashboard()">حسابي</button><a id="officeManagerLink" class="btn outline hidden" href="/office-manager.html">إدارة المكتب</a><button id="logoutBtn" class="btn red hidden" onclick="logout()">خروج</button></div></div></header>
+<main class="container">
+<section class="hero"><h2>اعثر على عقارك القادم… أو اعرض عقارك مجاناً</h2><p>منصة تجمع عروض البيع والإيجار في دمشق وجميع المحافظات السورية. ابحث بسهولة، شاهد التفاصيل، وتواصل مباشرة مع المعلن.</p><button class="btn" onclick="startPost()">＋ أضف عقارك مجاناً</button><button class="btn light" type="button" onclick="document.getElementById('sponsoredRequest').scrollIntoView({behavior:'smooth'})">اطلب إعلاناً ممولاً</button></section>
+<div id="sponsoredTop" class="sponsored-slot"></div>
+<section class="search"><div class="filters">
+<div class="field"><label>ابحث عن عقار</label><input id="q" placeholder="شقة في المزة، أرض في حلب…" oninput="render()"></div>
+<div class="field"><label>المحافظة</label><select id="gov" onchange="render()"><option value="">كل المحافظات</option></select></div>
+<div class="field"><label>نوع العرض</label><select id="deal" onchange="render()"><option value="">بيع وإيجار</option><option>للبيع</option><option>للإيجار</option></select></div>
+<div class="field"><label>نوع العقار</label><select id="type" onchange="render()"><option value="">كل الأنواع</option><option>شقة</option><option>بيت</option><option>فيلا</option><option>أرض</option><option>محل تجاري</option><option>مكتب</option><option>مستودع</option><option>مزرعة</option></select></div>
+<div class="field"><label>العملة</label><select id="currency" onchange="render()"><option value="">كل العملات</option><option>ل.س</option><option>$</option><option>€</option></select></div>
+<button class="btn" onclick="render()">بحث</button></div></section>
+<div id="sponsoredMiddle" class="sponsored-slot"></div>
+<div class="stats"><div class="stat"><i>🏠</i><div><b id="count">—</b><span>إعلان منشور</span></div></div><div class="stat"><i>📍</i><div><b>14</b><span>محافظة سورية</span></div></div><div class="stat"><i>🤝</i><div><b>مجاناً</b><span>نشر الإعلانات</span></div></div></div>
+<section id="listings"><div class="heading"><div><h2>أحدث العقارات</h2><p>إعلانات منشورة ومتاحة للزوار</p></div><select class="sort" id="sort" onchange="render()"><option value="new">الأحدث أولاً</option><option value="low">السعر: الأقل</option><option value="high">السعر: الأعلى</option></select></div><div class="cards" id="cards"><div class="empty">جارٍ تحميل العقارات…</div></div></section>
+<section id="dashboard" class="panel hidden"><div class="heading"><div><h2>لوحة حسابي</h2><p>إدارة إعلاناتك المنشورة أو التي تنتظر الموافقة</p></div><button class="btn outline sm" onclick="closeDashboard()">إغلاق</button></div>
+<div id="adminNotice" class="notice hidden">صلاحية مدير المنصة مفعّلة لهذا الحساب. يمكنك مراجعة الإعلانات المعلّقة.</div>
+<div id="officeInviteNotice" class="notice hidden">لديك دعوة للانضمام إلى مكتب عقاري. <button type="button" class="btn sm" onclick="acceptOfficeInvite()">قبول الدعوة</button></div>
+<form id="listingForm" onsubmit="saveListing(event)"><input type="hidden" id="editId"><h3 id="formTitle">إضافة إعلان عقاري</h3><div class="formgrid">
+<div class="field"><label>عنوان الإعلان *</label><input id="fTitle" required maxlength="110" placeholder="شقة للبيع في المزة"></div>
+<div class="field"><label>المحافظة *</label><select id="fGov" required></select></div>
+<div class="field"><label>المدينة / المنطقة / الحي</label><input id="fArea" placeholder="دمشق - المزة"></div>
+<div class="field"><label>نوع العقار *</label><select id="fType"><option>شقة</option><option>بيت</option><option>فيلا</option><option>أرض</option><option>محل تجاري</option><option>مكتب</option><option>مستودع</option><option>مزرعة</option></select></div>
+<div class="field"><label>نوع العرض *</label><select id="fDeal"><option>للبيع</option><option>للإيجار</option></select></div>
+<div class="field"><label>السعر *</label><input id="fPrice" type="number" min="0" required></div>
+<div class="field"><label>العملة</label><select id="fCur"><option>ل.س</option><option>$</option><option>€</option></select></div>
+<div class="field"><label>المساحة (م²)</label><input id="fSize" type="number" min="0"></div>
+<div class="field"><label>عدد الغرف</label><input id="fRooms" type="number" min="0"></div>
+<div class="field"><label>الطابق في البناء</label><input id="fFloor" maxlength="40" placeholder="مثلاً: أرضي، أول، ثالث"></div>
+<div class="field"><label>نوع الملكية</label><select id="fOwnership"><option value="">اختر نوع الملكية</option><option>طابو أخضر</option><option>حكم محكمة</option><option>كاتب عدل</option><option>غير ذلك</option></select></div>
+<div class="field"><label>عدد الصالونات</label><input id="fSalons" type="number" min="0" max="20" placeholder="مثلاً: 1"></div>
+<div class="field"><label>الشرفة / البرندا</label><select id="fBalcony"><option value="">اختر</option><option value="لا يوجد">لا يوجد</option><option value="شرفة">شرفة</option><option value="برندا">برندا</option><option value="شرفة وبرندا">شرفة وبرندا</option><option value="شرفة مغلقة">شرفة مغلقة</option></select></div>
+<div class="field"><label>رقم واتساب مع رمز الدولة</label><input id="fPhone" dir="ltr" placeholder="9639XXXXXXXX"></div>
+<div class="field wide"><label>صور العقار (حتى 5 صور)</label><input id="fImages" type="file" accept="image/*" multiple><div class="help">يفضل صور واضحة، وبحد أقصى 5 صور لكل إعلان.</div></div>
+<div class="field wide"><label>وصف العقار</label><textarea id="fDesc" maxlength="1800" placeholder="اكتب تفاصيل العقار ومميزاته…"></textarea></div></div>
+<div class="row" style="margin-top:13px"><button class="btn" id="saveBtn">إرسال الإعلان للمراجعة</button><button type="button" class="btn outline" onclick="resetForm()">تفريغ الحقول</button></div>
+</form><hr style="border:0;border-top:1px solid var(--line);margin:22px 0"><h3>إعلاناتي</h3><div id="myListings" class="muted">—</div><div id="moderation" class="hidden"><hr style="border:0;border-top:1px solid var(--line);margin:22px 0"><h3>مراجعة الإعلانات (للمدير)</h3><div id="allListings"></div></div></section>
+<div id="sponsoredBottom" class="sponsored-slot"></div>
+<section class="sponsored-request" id="sponsoredRequest">
+ <h2>الإعلان الممول</h2>
+ <p class="muted">خدمة إعلانية مدفوعة اختيارية للأنشطة والعقارات والمنتجات والخدمات. نشر العقارات واستخدام المنصة الأساسي مجانيان دائماً. سجّل الدخول أو أنشئ حساباً مجانياً لإرسال الطلب. سنراجع المادة ونتواصل معك لتحديد السعر والمدة ومكان الظهور قبل أي نشر.</p>
+ <form id="sponsoredRequestForm">
+  <div class="formgrid">
+   <div><label>اسم المعلن أو الجهة *</label><input id="sAdName" required maxlength="120"></div>
+   <div><label>رقم التواصل *</label><input id="sAdPhone" required dir="ltr" maxlength="40" placeholder="+963..."></div>
+   <div><label>البريد الإلكتروني</label><input id="sAdEmail" type="email" maxlength="160"></div>
+   <div><label>واتساب</label><input id="sAdWhatsapp" dir="ltr" maxlength="20"></div>
+   <div><label>تصنيف الإعلان</label><select id="sAdCategory"><option value="real_estate">عقارات</option><option value="clothing">ألبسة</option><option value="perfumes">عطور</option><option value="services">خدمات</option><option value="other">أخرى</option></select></div>
+   <div><label>نوع المادة الإعلانية</label><select id="sAdType"><option value="image">صورة</option><option value="video">فيديو</option><option value="text">إعلان نصي</option></select></div>
+   <div class="wide"><label>عنوان الإعلان *</label><input id="sAdTitle" required maxlength="140"></div>
+   <div class="wide"><label>نص الإعلان أو وصف ما تريد الإعلان عنه</label><textarea id="sAdContent" maxlength="5000" placeholder="اكتب تفاصيل الإعلان أو وصف التصميم المطلوب…"></textarea></div>
+   <div class="wide"><label>إرفاق صورة أو فيديو جاهز (اختياري)</label><input id="sAdFile" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"><div class="help">الحد الأقصى 10 ميغابايت. إذا لم تكن المادة جاهزة، اختر طلب تجهيز الإعلان أدناه.</div></div>
+   <div class="wide"><label>رابط المادة الإعلانية الجاهزة (اختياري)</label><input id="sAdCreativeUrl" type="url" dir="ltr" placeholder="https://..."></div>
+   <div><label>رابط الوجهة (اختياري)</label><input id="sAdTargetUrl" type="url" dir="ltr" placeholder="https://..."></div>
+   <div><label>مكان الظهور المطلوب (اختياري)</label><select id="sAdPlacement"><option value="">اتركه ليتم تحديده عند المراجعة</option><option value="home_top">أعلى الصفحة الرئيسية</option><option value="home_middle">بين البحث والعقارات</option><option value="home_bottom">أسفل العقارات</option></select></div>
+   <div><label>المدة المطلوبة بالأيام (اختياري)</label><input id="sAdDuration" type="number" min="1" max="365" placeholder="مثلاً 7"></div>
+   <div class="wide"><label style="display:flex;align-items:center;gap:8px"><input id="sAdNeedsDesign" type="checkbox" style="width:auto"> أحتاج إلى تجهيز أو تصميم المادة الإعلانية</label></div>
+  </div>
+  <div class="row" style="margin-top:13px"><button class="btn" id="sAdSubmit">إرسال طلب الإعلان</button><span id="sAdMessage" class="help" role="status" aria-live="polite"></span></div>
+ </form>
+</section>
+</main>
+<footer><div class="container foot"><div><b>عقارات لقطة 🏡</b><p>منصة سورية مجانية للبيع والإيجار.</p></div><div><b>دمشق أولاً… سورية كلها</b><p>تحقق من العقار والوثائق والملكية قبل إتمام أي اتفاق.</p></div></div></footer>
+<div id="authModal" class="modal hidden"><div class="modalbox"><div class="modalhead"><h2 id="authTitle">الدخول إلى حسابك</h2><button class="close" onclick="closeAuth()">✕</button></div><p class="muted">استخدم بريدك الإلكتروني وكلمة مرورك.</p><form id="authForm" onsubmit="submitAuth(event)"><div class="field"><label>البريد الإلكتروني</label><input id="email" type="email" required autocomplete="email"></div><div class="field" style="margin-top:10px"><label>كلمة المرور (8 أحرف على الأقل)</label><input id="password" type="password" required minlength="8" autocomplete="current-password"></div><div class="row" style="margin-top:14px"><button class="btn" id="authSubmit">تسجيل الدخول</button><button type="button" class="btn light" id="toggleAuth" onclick="toggleAuthMode()">إنشاء حساب جديد</button></div></form><button type="button" id="forgotBtn" class="btn light" style="margin-top:10px;width:100%">نسيت كلمة المرور؟</button><div id="recoveryVerifyPanel" class="hidden"><hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><h3>تأكيد طلب الاستعادة</h3><p class="help">اضغط متابعة لتأكيد رابط الاستعادة ثم تعيين كلمة مرور جديدة.</p><button type="button" id="confirmRecoveryBtn" class="btn" style="margin-top:12px" onclick="confirmPasswordRecovery()">متابعة وتأكيد الرابط</button></div><div id="recoveryPanel" class="hidden"><hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><h3>تعيين كلمة مرور جديدة</h3><form onsubmit="saveNewPassword(event)"><div class="field"><label>كلمة المرور الجديدة (8 أحرف على الأقل)</label><input id="newPassword" type="password" minlength="8" required autocomplete="new-password"></div><button class="btn" style="margin-top:12px">حفظ كلمة المرور الجديدة</button></form></div><p id="authMessage" class="help"></p></div></div>
+<div id="detailModal" class="modal hidden" onclick="if(event.target===this)closeDetail()"><div class="modalbox"><div class="modalhead"><h2 id="dTitle"></h2><button class="close" onclick="closeDetail()">إغلاق ✕</button></div><div id="dContent"></div></div></div>
+<div id="toast" class="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://lslcprusixcatigmaoza.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_K854-N0CQ_JGe8xdnxhxMw_lSn-9gyI";
+const CONFIGURED = SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("PASTE_") && !SUPABASE_ANON_KEY.includes("PASTE_");
+const GOVS=["دمشق","ريف دمشق","حلب","حمص","حماة","اللاذقية","طرطوس","إدلب","درعا","السويداء","القنيطرة","دير الزور","الرقة","الحسكة"];
+const $=id=>document.getElementById(id);let sb=null,user=null,role="member",profileReadError="",officeMembership=null,items=[],authMode="login",editing=null,observedAuthUserId=null;
+const MANAGER_API_URL=SUPABASE_URL+"/functions/v1/manager-api";
+const ADMIN_API_URL=SUPABASE_URL+"/functions/v1/admin-api";
+const SPONSORED_API_URL=SUPABASE_URL+"/functions/v1/sponsored-ads-api";
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(s){let t=$("toast");t.textContent=s;t.style.display="block";clearTimeout(window._toastTimer);window._toastTimer=setTimeout(()=>t.style.display="none",3200)}
+function fillGovs(){["gov","fGov"].forEach(id=>GOVS.forEach(g=>{let o=document.createElement("option");o.value=g;o.textContent=g;$(id).appendChild(o)}))}
+function money(x){return Number(x.price||0).toLocaleString("ar-SY")+" "+(x.currency||"ل.س")}
+function fmt(x){
+ const rawDesc=String(x.description||"");
+ const marker="\n\n[بيانات العقار]\n";
+ const at=rawDesc.lastIndexOf(marker);
+ let desc=rawDesc,floorFromText="",ownershipFromText="";
+ if(at>=0){desc=rawDesc.slice(0,at);const meta=rawDesc.slice(at+marker.length);for(const line of meta.split("\n")){if(line.startsWith("الطابق: "))floorFromText=line.slice(8);if(line.startsWith("نوع الملكية: "))ownershipFromText=line.slice(13)}}
+ return {...x,id:x.id,title:x.title,gov:x.governorate,area:x.area||"",type:x.property_type,deal:x.deal_type,price:x.price,currency:x.currency,size:x.area_m2||"",rooms:x.rooms||"",floor:x.floor||floorFromText,ownership:x.ownership_type||ownershipFromText,salons:x.salon_count??"",balcony:x.balcony||"",office_id:x.office_id||null,phone:x.whatsapp||"",desc,images:x.images||[],status:x.status,created:new Date(x.created_at).getTime()}
+}
+
+// إحصاء الزيارات: معرّف عشوائي محلي لا يكشف هوية الزائر
+function getVisitorId(){
+ try{let id=localStorage.getItem("aqarat_luqta_visitor_id");if(!id){id=crypto.randomUUID();localStorage.setItem("aqarat_luqta_visitor_id",id)}return id}
+ catch(e){return crypto.randomUUID()}
+}
+function trackVisit(eventType="page",listingId=null){
+ try{
+  if(eventType==="page"){
+   const key="aqarat_luqta_seen_"+location.pathname;
+   if(sessionStorage.getItem(key))return;
+   sessionStorage.setItem(key,"1");
+  }
+  sb.from("site_visits").insert({visitor_id:getVisitorId(),event_type:eventType,path:location.pathname,listing_id:listingId}).then(({error})=>{if(error)console.warn("Visitor tracking:",error.message)});
+ }catch(e){console.warn("Visitor tracking unavailable",e)}
+}
+
+function showPasswordRecovery(){
+ openAuth();
+ $("authForm").classList.add("hidden");
+ $("forgotBtn").classList.add("hidden");
+ $("recoveryVerifyPanel").classList.add("hidden");
+ $("recoveryPanel").classList.remove("hidden");
+ $("authTitle").textContent="تعيين كلمة مرور جديدة";
+ $("authMessage").textContent="أدخل كلمة المرور الجديدة لحسابك.";
+}
+async function checkMaintenanceMode(){
+ try{
+  const {data,error}=await sb.from("site_settings").select("maintenance_enabled,maintenance_message").eq("id",true).maybeSingle();
+  if(error)throw error;
+  if(!data?.maintenance_enabled)return false;
+  const message=String(data.maintenance_message||"تم إيقاف المنصة حتى إشعار آخر");
+  document.body.innerHTML="";
+  document.body.style.cssText="margin:0;min-height:100vh;background:#f3f7f5;font-family:Tahoma,Arial,sans-serif;display:grid;place-items:center;padding:22px;box-sizing:border-box";
+  const style=document.createElement("style");
+  style.textContent="*{box-sizing:border-box}.maintenance-card{width:min(620px,100%);background:#fff;border:1px solid #dce8e2;border-radius:22px;padding:38px 28px;text-align:center;box-shadow:0 16px 48px #163c2a12}.maintenance-mark{width:64px;height:64px;margin:0 auto 18px;border-radius:18px;background:#e8f3ee;color:#0b5c4b;display:grid;place-items:center;font-size:30px}.maintenance-card h1{color:#174c3e;font-size:25px;margin:0 0 14px}.maintenance-card p{color:#52665e;font-size:16px;line-height:2;white-space:pre-wrap;margin:0}.maintenance-brand{margin-top:24px;color:#0b5c4b;font-weight:bold;font-size:14px}";
+  document.head.appendChild(style);
+  const card=document.createElement("main");card.className="maintenance-card";
+  const mark=document.createElement("div");mark.className="maintenance-mark";mark.textContent="⌂";
+  const heading=document.createElement("h1");heading.textContent="عقارات لقطة";
+  const paragraph=document.createElement("p");paragraph.textContent=message;
+  const brand=document.createElement("div");brand.className="maintenance-brand";brand.textContent="منصتك العقارية في سورية";
+  card.append(mark,heading,paragraph,brand);document.body.appendChild(card);
+  return true;
+ }catch(error){console.warn("Maintenance status could not be loaded; continuing normally.",error);return false}
+}
+
+async function init(){
+ fillGovs();
+ if(!CONFIGURED){
+  $("cards").innerHTML='<div class="empty"><b>المنصة جاهزة للربط بقاعدة البيانات</b><p>أكمل إعداد Supabase وفق دليل التشغيل المرفق ليبدأ الموقع بعرض الإعلانات الحقيقية.</p></div>';
+  return;
+ }
+ sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+ if(await checkMaintenanceMode())return;
+ trackVisit("page");
+ sb.auth.onAuthStateChange((event,session)=>{
+  setTimeout(async()=>{
+   // Show the password form immediately; profile/listing requests must not delay recovery.
+   const nextUserId=session?.user?.id||null;
+   if(nextUserId!==observedAuthUserId){
+    observedAuthUserId=nextUserId;
+    $("dashboard").classList.add("hidden");
+    $("moderation").classList.add("hidden");
+    $("adminNotice").classList.add("hidden");
+    $("officeInviteNotice").classList.add("hidden");
+    editing=null;
+   }
+   user=session?.user||null;
+   if(!session){role="member";officeMembership=null;}
+   await loadProfile();
+   updateAuthUI();
+   await loadPublic();
+   if(event==="PASSWORD_RECOVERY") showPasswordRecovery();
+  },0);
+ });
+ await refreshUser();
+ const recoveryParams=new URLSearchParams(window.location.search);
+ if(recoveryParams.get("type")==="recovery" && recoveryParams.get("token_hash")){
+  openAuth();
+  $("authForm").classList.add("hidden");
+  $("forgotBtn").classList.add("hidden");
+  $("recoveryPanel").classList.add("hidden");
+  $("recoveryVerifyPanel").classList.remove("hidden");
+  $("authTitle").textContent="تأكيد استعادة كلمة المرور";
+  $("authMessage").textContent="وصلنا رابط الاستعادة. اضغط متابعة لتأكيده بأمان.";
+ }
+ await loadPublic();
+}
+async function refreshUser(){
+ const {data}=await sb.auth.getSession();
+ user=data.session?.user||null;
+ observedAuthUserId=user?.id||null;
+ await loadProfile();
+ updateAuthUI();
+}
+
+/* التحقق من صلاحية المدير: RPC أولاً ثم قراءة الملف الشخصي كخيار احتياطي */
+async function loadProfile(){
+ role="member";
+ profileReadError="";
+ if(!user||!sb){officeMembership=null;return;}
+
+ try{
+  // تجاهل سجلات العضوية التاريخية removed؛ فقد يكون للمستخدم عضوية قديمة وأخرى حالية.
+  const {data:membershipData,error:membershipError}=await sb.from("office_members")
+   .select("office_id,member_role,status,invited_email")
+   .eq("user_id",user.id).in("status",["invited","active","suspended"]).maybeSingle();
+  if(membershipError)throw membershipError;
+  officeMembership=membershipData||null;
+ }catch(err){officeMembership=null;console.warn("Office membership lookup:",err)}
+
+ try{
+  const {data,error}=await sb.rpc("is_admin");
+  if(!error&&data===true){
+   role="admin";
+   return;
+  }
+  if(error)profileReadError=error.message||"تعذر التحقق من صلاحية المدير";
+ }catch(err){
+  profileReadError=err?.message||"تعذر التحقق من صلاحية المدير";
+ }
+
+ try{
+  const {data,error}=await sb.from("profiles").select("role").eq("id",user.id).maybeSingle();
+  if(error){
+   profileReadError+=(profileReadError?" | ":"")+error.message;
+   console.error("تعذر قراءة صلاحية الحساب من profiles:",error);
+   return;
+  }
+  const raw=String(data?.role||"").trim().toLowerCase();
+  role=["admin","مسؤول","مدير","مدير المنصة","administrator"].includes(raw)?"admin":"member";
+ }catch(err){
+  profileReadError+=(profileReadError?" | ":"")+(err?.message||"خطأ غير معروف");
+  console.error("Profile check error:",err);
+ }
+}
+
+function updateAuthUI(){
+ $("authBtn").classList.toggle("hidden",!!user);
+ $("myBtn").classList.toggle("hidden",!user);
+ $("myBtn").textContent=role==="admin"?"لوحة الإدارة":"حسابي";
+ $("logoutBtn").classList.toggle("hidden",!user);
+ $("officeManagerLink").classList.toggle("hidden",!(user&&officeMembership&&officeMembership.member_role==="manager"&&officeMembership.status==="active"));
+ $("userLabel").textContent=user?(user.email||"حسابي"):"";
+}
+async function loadPublic(){
+ if(!sb)return;
+ const {data,error}=await sb.from("listings").select("id,title,governorate,area,property_type,deal_type,price,currency,area_m2,rooms,whatsapp,description,images,status,created_at,office_id,floor,ownership_type,salon_count,balcony").eq("status","published").order("created_at",{ascending:false}).limit(150);
+ if(error){
+  console.error("Supabase loadPublic error:",error);
+  $("cards").innerHTML='<div class="empty">تعذر تحميل الإعلانات: '+esc(error.message||"خطأ غير معروف")+'</div>';
+  return;
+ }
+ let officeMap=new Map();
+ try{
+  const {data:offices,error:officeError}=await sb.rpc("get_public_offices");
+  if(!officeError&&Array.isArray(offices))officeMap=new Map(offices.map(o=>[o.id,o]));
+  else if(officeError)console.warn("Public office list:",officeError.message);
+ }catch(e){console.warn("Public office list unavailable",e)}
+ items=(data||[]).map(row=>({...fmt(row),office:officeMap.get(row.office_id)||null}));
+ render();
+ await loadSponsoredAds();
+}
+async function sponsoredApi(payload){
+ const headers={"Content-Type":"application/json","apikey":SUPABASE_ANON_KEY};
+ if(payload.action!=="active_ads"){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){openAuth();throw Error("سجّل الدخول أو أنشئ حساباً مجانياً قبل إرسال طلب الإعلان الممول.");}
+  headers.Authorization="Bearer "+session.access_token;
+ }
+ const response=await fetch(SPONSORED_API_URL,{method:"POST",headers,body:JSON.stringify(payload)});
+ const result=await response.json().catch(()=>({}));
+ if(!response.ok)throw Error(result.error||"تعذر تنفيذ طلب الإعلان الممول.");
+ return result;
+}
+function renderSponsoredSlot(id,ads){
+ const target=$(id);if(!target)return;
+ if(!ads.length){target.innerHTML="";return;}
+ target.innerHTML=`<div class="sponsored-grid">${ads.map(ad=>{
+  let media="";
+  if(ad.media_url&&ad.creative_type==="image")media=`<img class="sponsored-media" src="${esc(ad.media_url)}" alt="${esc(ad.title)}" loading="lazy">`;
+  if(ad.media_url&&ad.creative_type==="video")media=`<video class="sponsored-media" src="${esc(ad.media_url)}" controls preload="metadata"></video>`;
+  const content=ad.content_text?`<p>${esc(ad.content_text)}</p>`:"";
+  const targetUrl=ad.target_url&&/^https:\/\//i.test(ad.target_url)?ad.target_url:"";
+  return `<article class="sponsored-card">${media}<div class="sponsored-copy"><span class="sponsored-label">إعلان ممول</span><h3>${esc(ad.title)}</h3>${content}${targetUrl?`<a class="btn sm" href="${esc(targetUrl)}" target="_blank" rel="noopener noreferrer">اعرف المزيد</a>`:""}</div></article>`;
+ }).join("")}</div>`;
+}
+async function loadSponsoredAds(){
+ try{
+  const result=await sponsoredApi({action:"active_ads"});
+  const ads=Array.isArray(result.ads)?result.ads:[];
+  renderSponsoredSlot("sponsoredTop",ads.filter(a=>a.placement==="home_top"));
+  renderSponsoredSlot("sponsoredMiddle",ads.filter(a=>a.placement==="home_middle"));
+  renderSponsoredSlot("sponsoredBottom",ads.filter(a=>a.placement==="home_bottom"));
+ }catch(error){console.warn("Sponsored ads unavailable:",error.message)}
+}
+async function submitSponsoredRequest(event){
+ event.preventDefault();
+ const button=$("sAdSubmit"),message=$("sAdMessage");button.disabled=true;button.textContent="جارٍ إرسال الطلب…";message.textContent="";
+ let uploadedPath=null;
+ try{
+  const requestId=crypto.randomUUID(),file=$("sAdFile").files[0]||null,type=$("sAdType").value,needsDesign=$("sAdNeedsDesign").checked;
+  if(file){
+   if(file.size>10*1024*1024)throw Error("حجم الملف يتجاوز 10 ميغابايت.");
+   if(type==="image"&&!file.type.startsWith("image/"))throw Error("اختر ملف صورة لأن نوع الإعلان صورة.");
+   if(type==="video"&&!file.type.startsWith("video/"))throw Error("اختر ملف فيديو لأن نوع الإعلان فيديو.");
+   if(type==="text")throw Error("الإعلان النصي لا يحتاج إلى ملف مرفق.");
+   const upload=await sponsoredApi({action:"create_upload",request_id:requestId,file_name:file.name,content_type:file.type,file_size:file.size});
+   const {error}=await sb.storage.from("sponsored-ads").uploadToSignedUrl(upload.path,upload.token,file,{contentType:file.type,upsert:false});
+   if(error)throw error;uploadedPath=upload.path;
+  }
+  const payload={
+   action:"submit_request",request_id:requestId,advertiser_name:$("sAdName").value,
+   advertiser_email:$("sAdEmail").value,contact_phone:$("sAdPhone").value,whatsapp:$("sAdWhatsapp").value,
+   category:$("sAdCategory").value,creative_type:type,title:$("sAdTitle").value,
+   content_text:$("sAdContent").value,creative_storage_path:uploadedPath,
+   creative_url:$("sAdCreativeUrl").value,target_url:$("sAdTargetUrl").value,
+   requested_placement:$("sAdPlacement").value,requested_duration_days:$("sAdDuration").value,
+   needs_design:needsDesign
+  };
+  const result=await sponsoredApi(payload);
+  $("sponsoredRequestForm").reset();message.textContent=result.message||"تم إرسال الطلب بنجاح.";
+ }catch(error){if(uploadedPath){try{await sponsoredApi({action:"cleanup_upload",path:uploadedPath})}catch(cleanupError){console.warn("Sponsored upload cleanup:",cleanupError.message)}}message.textContent=error.message||"تعذر إرسال الطلب."}
+ finally{button.disabled=false;button.textContent="إرسال طلب الإعلان"}
+}
+function render(){
+ let q=$("q").value.trim().toLowerCase(),gov=$("gov").value,deal=$("deal").value,type=$("type").value,cur=$("currency").value;
+ let a=items.filter(x=>(!q||[x.title,x.gov,x.area,x.type,x.floor,x.ownership,x.desc,x.office?.name].join(" ").toLowerCase().includes(q))&&(!gov||x.gov===gov)&&(!deal||x.deal===deal)&&(!type||x.type===type)&&(!cur||x.currency===cur));
+ let s=$("sort").value;
+ a.sort((x,y)=>s==="low"?x.price-y.price:s==="high"?y.price-x.price:y.created-x.created);
+ $("count").textContent=items.length.toLocaleString("ar-SY");
+ $("cards").innerHTML=a.length?a.map(x=>{const whatsapp=x.office?(x.office.whatsapp||""):x.phone;const callPhone=x.office?.contact_phone||"";return `<article class="card"><div class="photo">${x.images?.[0]?`<img src="${esc(x.images[0])}" alt="${esc(x.title)}" loading="lazy">`:"🏡"}<span class="tag ${x.deal==="للإيجار"?"rent":""}">${esc(x.deal)}</span></div><div class="body"><h3>${esc(x.title)}</h3><div class="muted">📍 ${esc(x.gov)}${x.area?" – "+esc(x.area):""}</div><div class="price">${money(x)}</div><div class="meta"><span>${esc(x.type)}</span>${x.size?`<span>${esc(x.size)} م²</span>`:""}${x.rooms?`<span>${esc(x.rooms)} غرف</span>`:""}${x.floor?`<span>الطابق: ${esc(x.floor)}</span>`:""}${x.salons!==""?`<span>الصالونات: ${esc(x.salons)}</span>`:""}${x.balcony?`<span>${esc(x.balcony)}</span>`:""}</div>${x.office?`<div class="office-brand">${x.office.logo_url?`<img src="${esc(x.office.logo_url)}" alt="">`:"🏢"}<a href="/office.html?slug=${encodeURIComponent(x.office.slug)}">${esc(x.office.name)}</a></div>`:""}<div class="card-actions"><button class="btn sm" onclick="showDetail('${x.id}')">التفاصيل</button>${whatsapp?`<a class="btn light sm" target="_blank" rel="noopener" href="https://wa.me/${esc(whatsapp)}?text=${encodeURIComponent("مرحباً، أنا مهتم بإعلان: "+x.title)}">واتساب</a>`:""}${callPhone?`<a class="btn outline sm" href="tel:${esc(callPhone.replace(/\D/g,""))}">اتصال</a>`:""}</div></div></article>`}).join(""):'<div class="empty">لا توجد إعلانات مطابقة حالياً.</div>';
+}
+function openAuth(){
+ if(!CONFIGURED){toast("يجب إكمال إعداد قاعدة البيانات أولاً. راجع دليل التشغيل.");return}
+ $("authModal").classList.remove("hidden");
+}
+function closeAuth(){$("authModal").classList.add("hidden")}
+async function sendPasswordReset(){
+ const email=$("email").value.trim();
+ const message=$("authMessage");
+ const button=$("forgotBtn");
+ if(!email){message.textContent="اكتب بريدك الإلكتروني أولاً، ثم اضغط نسيت كلمة المرور مرة أخرى.";toast("اكتب بريدك الإلكتروني أولاً");$("email").focus();return;}
+ if(!sb||!sb.auth){message.textContent="تعذر الاتصال بخدمة تسجيل الدخول. حدّث الصفحة وحاول مجدداً.";toast("خدمة تسجيل الدخول غير جاهزة");return;}
+ button.disabled=true;
+ message.textContent="جارٍ إرسال رابط الاستعادة إلى بريدك الإلكتروني…";
+ try{
+  const redirectTo=window.location.origin+"/?recovery=1";
+  const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo});
+  if(error){message.textContent="تعذر إرسال رابط الاستعادة: "+error.message;toast("تعذر إرسال رابط الاستعادة");}
+  else{message.textContent="تم طلب إرسال رابط الاستعادة إلى "+email+". افتح بريدك الوارد وتحقق أيضاً من الرسائل غير المرغوب فيها.";toast("تم طلب إرسال رابط الاستعادة إلى بريدك");}
+ }catch(err){
+  const detail=err&&err.message?err.message:"خطأ غير معروف";
+  message.textContent="حدث خطأ أثناء إرسال الرابط: "+detail;
+  toast("حدث خطأ أثناء إرسال الرابط");
+ }finally{button.disabled=false;}
+}
+$("forgotBtn").addEventListener("click",sendPasswordReset);
+async function confirmPasswordRecovery(){
+ const params=new URLSearchParams(window.location.search);
+ const tokenHash=params.get("token_hash");
+ const type=params.get("type");
+ const button=$("confirmRecoveryBtn");
+ if(!tokenHash || type!=="recovery"){$("authMessage").textContent="رابط الاستعادة غير مكتمل. اطلب رابطاً جديداً من صفحة الدخول.";return;}
+ button.disabled=true;
+ $("authMessage").textContent="جارٍ التحقق من رابط الاستعادة…";
+ try{
+  const {error}=await sb.auth.verifyOtp({token_hash:tokenHash,type:"recovery"});
+  if(error){$("authMessage").textContent="تعذر تأكيد الرابط: "+error.message+" . قد يكون انتهى أو استُخدم مسبقاً." ;return;}
+  window.history.replaceState({},document.title,window.location.pathname);
+  showPasswordRecovery();
+  $("authMessage").textContent="تم تأكيد الرابط. أدخل كلمة المرور الجديدة الآن.";
+ }catch(err){$("authMessage").textContent="حدث خطأ أثناء تأكيد الرابط: "+(err?.message||"خطأ غير معروف");}
+ finally{button.disabled=false;}
+}
+async function saveNewPassword(e){
+ e.preventDefault();
+ let password=$("newPassword").value;
+ let {error}=await sb.auth.updateUser({password});
+ if(error){$("authMessage").textContent="تعذر تغيير كلمة المرور: "+error.message;return}
+ $("authMessage").textContent="تم تغيير كلمة المرور بنجاح. يمكنك الآن تسجيل الدخول.";
+ window.history.replaceState({},document.title,window.location.pathname);
+ $("recoveryPanel").classList.add("hidden");
+ $("authForm").classList.remove("hidden");
+ $("forgotBtn").classList.remove("hidden");
+ $("password").value=password;
+ authMode="login";
+ $("authTitle").textContent="الدخول إلى حسابك";
+ $("authSubmit").textContent="تسجيل الدخول";
+}
+function toggleAuthMode(){
+ authMode=authMode==="login"?"signup":"login";
+ $("authTitle").textContent=authMode==="login"?"الدخول إلى حسابك":"إنشاء حساب معلن";
+ $("authSubmit").textContent=authMode==="login"?"تسجيل الدخول":"إنشاء الحساب";
+ $("toggleAuth").textContent=authMode==="login"?"إنشاء حساب جديد":"لدي حساب بالفعل";
+ $("authMessage").textContent="";
+}
+async function submitAuth(e){
+ e.preventDefault();
+ let email=$("email").value.trim(),password=$("password").value;
+ $("authSubmit").disabled=true;
+ let result=authMode==="login"?await sb.auth.signInWithPassword({email,password}):await sb.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin}});
+ $("authSubmit").disabled=false;
+ if(result.error){$("authMessage").textContent=result.error.message;return}
+ if(authMode==="signup"&&!result.data.session){
+  $("authMessage").textContent="تم إنشاء الحساب. تحقق من بريدك الإلكتروني لتأكيد التسجيل، ثم سجّل الدخول.";
+  return;
+ }
+ closeAuth();
+ toast(authMode==="login"?"أهلاً بعودتك":"تم إنشاء الحساب");
+ await refreshUser();
+ await loadPublic();
+}
+async function logout(){
+ await sb.auth.signOut();
+ user=null;
+ role="member";
+ officeMembership=null;
+ updateAuthUI();
+ $("dashboard").classList.add("hidden");
+ toast("تم تسجيل الخروج");
+}
+function startPost(){
+ if(!user){openAuth();toast("سجّل الدخول أولاً لإضافة إعلان");return}
+ openDashboard();
+ $("listingForm").scrollIntoView({behavior:"smooth"});
+}
+async function openDashboard(){
+ if(!user){openAuth();return}
+ await loadProfile();
+ updateAuthUI();
+ $("officeInviteNotice").classList.toggle("hidden",!(officeMembership&&officeMembership.status==="invited"));
+ $("dashboard").classList.remove("hidden");
+ $("adminNotice").classList.toggle("hidden",role!=="admin");
+ $("moderation").classList.toggle("hidden",role!=="admin");
+ await loadMine();
+ $("dashboard").scrollIntoView({behavior:"smooth"});
+}
+async function acceptOfficeInvite(){
+ try{
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session)throw Error("سجّل الدخول أولاً.");
+  const r=await fetch(MANAGER_API_URL,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token},body:JSON.stringify({action:"accept_invite"})});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||"تعذر قبول الدعوة.");
+  toast("تم قبول دعوة المكتب بنجاح.");await loadProfile();updateAuthUI();$("officeInviteNotice").classList.add("hidden");
+ }catch(e){toast(e.message||"تعذر قبول الدعوة.")}
+}
+function closeDashboard(){$("dashboard").classList.add("hidden")}
+async function loadMine(){
+ // اعرض الإعلانات الشخصية التي يملكها المستخدم، وإعلانات المكتب المسندة إليه فقط. لا تستخدم owner_id وحده لإعلانات المكتب لأن الإعلان قد يكون أُعيد إسناده لموظف آخر.
+ let {data,error}=await sb.from("listings").select("*").or(`and(office_id.is.null,owner_id.eq.${user.id}),assigned_to.eq.${user.id}`).order("created_at",{ascending:false});
+ if(error){$("myListings").textContent="تعذر تحميل إعلاناتك";return}
+ let a=(data||[]).map(fmt);
+ $("myListings").innerHTML=a.length?a.map(x=>`<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:9px 0"><div><b>${esc(x.title)}</b><div class="help">${esc(x.gov)} · ${money(x)} · الحالة: ${x.status==="published"?"منشور":x.status==="rejected"?"مرفوض":"بانتظار المراجعة"}</div></div><div class="row"><button class="btn outline sm" onclick="editItem('${x.id}')">تعديل</button>${x.office_id?(officeMembership?.member_role==="employee"?`<button class="btn light sm" onclick="requestOfficeDelete('${x.id}')">طلب حذف</button>`:""):`<button class="btn red sm" onclick="deleteItem('${x.id}')">حذف</button>`}</div></div>`).join(""):"لم تضف أي إعلان بعد.";
+ if(role==="admin"){
+  let {data:all,error:allError}=await sb.from("listings").select("*").order("created_at",{ascending:false}).limit(200);
+  if(allError){
+   $("allListings").textContent="تعذر تحميل قائمة الإعلانات للمراجعة: "+allError.message;
+   console.error("Admin listings error:",allError);
+   return;
+  }
+  let b=(all||[]).map(fmt);
+  $("allListings").innerHTML=b.length?b.map(x=>`<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:9px 0"><div><b>${esc(x.title)}</b><div class="help">${esc(x.gov)} · ${esc(x.status)}</div></div><div class="row"><button class="btn light sm" onclick="previewAdminListing('${x.id}')">معاينة</button>${x.status==="pending"?`<button class="btn outline sm" onclick="editItem('${x.id}')">تعديل</button>`:""}${x.status!=="published"?`<button class="btn sm" onclick="moderate('${x.id}','published')">نشر</button>`:""}<button class="btn outline sm" onclick="moderate('${x.id}','rejected')">رفض</button><button class="btn red sm" onclick="deleteItem('${x.id}',true)">حذف</button></div></div>`).join(""):"لا توجد إعلانات.";
+ }
+}
+async function previewAdminListing(id){
+ if(role!=="admin"){toast("هذه المعاينة متاحة لمدير المنصة فقط");return}
+ const {data,error}=await sb.from("listings").select("*").eq("id",id).single();
+ if(error||!data){
+  toast("تعذر فتح معاينة الإعلان: "+(error?.message||"الإعلان غير متاح"));
+  return;
+ }
+ const x=fmt(data);
+ $("dTitle").textContent=x.title||"معاينة الإعلان";
+ const imgs=(x.images||[]).map(u=>`<img src="${esc(u)}" alt="صورة العقار" loading="lazy">`).join("");
+ const statusLabel=x.status==="pending"?"بانتظار موافقة المدير":x.status==="published"?"منشور":x.status==="rejected"?"مرفوض":esc(x.status||"غير محدد");
+ $("dContent").innerHTML=`<div class="notice">معاينة خاصة بلوحة الإدارة — حالة الإعلان: <b>${statusLabel}</b>. فتح المعاينة لا ينشر الإعلان ولا يغيّر حالته.</div><div class="muted">📍 ${esc(x.gov||"")} ${x.area?"– "+esc(x.area):""}</div><div class="price" style="margin:8px 0">${money(x)}</div><div class="meta">${esc(x.deal||"")} · ${esc(x.type||"")}${x.size?" · "+esc(x.size)+" م²":""}${x.rooms?" · "+esc(x.rooms)+" غرف":""}${x.floor?" · الطابق: "+esc(x.floor):""}${x.ownership?" · الملكية: "+esc(x.ownership):""}${x.salons!==""?" · الصالونات: "+esc(x.salons):""}${x.balcony?" · "+esc(x.balcony):""}</div>${imgs?`<div class="gallery">${imgs}</div>`:'<p class="muted">لا توجد صور مرفقة بهذا الإعلان.</p>'}<h3>وصف العقار</h3><p style="white-space:pre-wrap">${esc(x.desc||"لا يوجد وصف إضافي.")}</p><p><b>رقم واتساب:</b> <span dir="ltr">${esc(x.phone||"غير متوفر")}</span></p>`;
+ $("detailModal").classList.remove("hidden");
+}
+async function compress(file){
+ return new Promise((resolve,reject)=>{
+  const reader=new FileReader();
+  reader.onerror=()=>reject(new Error("تعذر قراءة إحدى الصور."));
+  reader.onload=()=>{
+   const image=new Image();
+   image.onerror=()=>reject(new Error("إحدى الصور غير صالحة أو تعذر فتحها."));
+   image.onload=()=>{
+    const scale=Math.min(1,1200/Math.max(image.width,image.height));
+    const canvas=document.createElement("canvas");
+    canvas.width=Math.round(image.width*scale);
+    canvas.height=Math.round(image.height*scale);
+    canvas.getContext("2d").drawImage(image,0,0,canvas.width,canvas.height);
+    canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("تعذر ضغط إحدى الصور.")),"image/jpeg",.78);
+   };
+   image.src=reader.result;
+  };
+  reader.readAsDataURL(file);
+ });
+}
+async function cleanupUploadedImages(images){
+ if(!images||!images.length)return;
+ const {data:{session}}=await sb.auth.getSession();
+ if(!session)throw Error("انتهت الجلسة قبل تنظيف الصور المرفوعة.");
+ const response=await fetch(MANAGER_API_URL,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token},body:JSON.stringify({action:"cleanup_my_images",images})});
+ const result=await response.json().catch(()=>({}));
+ if(!response.ok)throw Error(result.error||"تعذر تنظيف الصور المرفوعة.");
+}
+async function uploadImages(files){
+ const selected=Array.from(files);
+ if(selected.some(file=>!file.type.startsWith("image/")))throw new Error("يرجى اختيار ملفات صور فقط.");
+ const prepared=[];
+ for(const file of selected)prepared.push(await compress(file));
+ const urls=[];
+ try{
+  for(const blob of prepared){
+   const path=`${user.id}/${crypto.randomUUID()}.jpg`;
+   const {error}=await sb.storage.from("property-images").upload(path,blob,{contentType:"image/jpeg",upsert:false});
+   if(error)throw error;
+   const {data}=sb.storage.from("property-images").getPublicUrl(path);
+   urls.push(data.publicUrl);
+  }
+  return urls;
+ }catch(uploadError){
+  if(urls.length){
+   try{await cleanupUploadedImages(urls)}
+   catch(cleanupError){throw new Error((uploadError.message||"تعذر رفع الصور.")+" وتعذر أيضاً تنظيف بعض الصور التي رُفعت قبل الخطأ.")}
+  }
+  throw uploadError;
+ }
+}
+async function saveListing(e){
+ e.preventDefault();
+ if(!user)return;
+ let id=$("editId").value,old=editing;
+ let obj={
+  title:$("fTitle").value.trim(),
+  governorate:$("fGov").value,
+  area:$("fArea").value.trim(),
+  property_type:$("fType").value,
+  deal_type:$("fDeal").value,
+  price:Number($("fPrice").value),
+  currency:$("fCur").value,
+  area_m2:Number($("fSize").value)||null,
+  rooms:Number($("fRooms").value)||null,
+  floor:$("fFloor").value.trim()||null,
+  ownership_type:$("fOwnership").value||null,
+  salon_count:$("fSalons").value===""?null:Number($("fSalons").value),
+  balcony:$("fBalcony").value||null,
+  whatsapp:$("fPhone").value.replace(/\D/g,""),
+  description:$("fDesc").value.trim()
+ };
+ $("saveBtn").disabled=true;
+ let uploadedImages=[],saved=false;
+ try{
+  const files=Array.from($("fImages").files);
+  const existingImages=Array.isArray(old?.images)?old.images:[];
+  const remainingSlots=Math.max(0,5-existingImages.length);
+  if(files.length>remainingSlots)throw new Error(`هذا الإعلان يحتوي على ${existingImages.length} صور؛ يمكنك إضافة ${remainingSlots} صورة فقط ليبقى المجموع 5.`);
+  if(files.length){
+   const urls=await uploadImages(files);
+   uploadedImages=urls;
+   if(urls.length!==files.length)throw new Error("لم يتم تجهيز جميع الصور المختارة؛ لم يتم حفظ الإعلان.");
+   obj.images=[...existingImages,...urls];
+  }else if(old)obj.images=existingImages;
+  else obj.images=[];
+  if(id){
+   let {error}=await sb.from("listings").update(obj).eq("id",id);
+   if(error)throw error;
+   saved=true;
+   toast("تم تحديث الإعلان");
+  }else{
+   obj.id=crypto.randomUUID();
+   obj.status="pending";
+   obj.owner_id=user.id;
+   let {error}=await sb.from("listings").insert(obj);
+   if(error)throw error;
+   saved=true;
+   toast("وصل إعلانك للمراجعة وسيُنشر بعد الموافقة");
+  }
+  resetForm();
+  await loadMine();
+  await loadPublic();
+ }catch(err){
+  let message=err.message||"خطأ غير معروف";
+  if(!saved&&uploadedImages.length){
+   try{await cleanupUploadedImages(uploadedImages)}
+   catch(cleanupError){console.warn("Could not clean uploaded images after listing save failure:",cleanupError);message+=" تعذر تنظيف بعض الصور المرفوعة."}
+  }
+  toast("تعذر حفظ الإعلان: "+message);
+ }finally{$("saveBtn").disabled=false}
+}
+function editItem(id){
+ sb.from("listings").select("*").eq("id",id).single().then(({data,error})=>{
+  if(error)return toast("تعذر فتح الإعلان");
+  let x=fmt(data);
+  editing=x;
+  $("editId").value=id;
+  for(let [k,v] of Object.entries({fTitle:x.title,fGov:x.gov,fArea:x.area,fType:x.type,fDeal:x.deal,fPrice:x.price,fCur:x.currency,fSize:x.size,fRooms:x.rooms,fFloor:x.floor,fOwnership:x.ownership,fSalons:x.salons,fBalcony:x.balcony,fPhone:x.phone,fDesc:x.desc}))$(k).value=v??"";
+  $("formTitle").textContent="تعديل الإعلان";
+  $("saveBtn").textContent="حفظ التعديلات";
+  $("listingForm").scrollIntoView({behavior:"smooth"});
+ });
+}
+function resetForm(){
+ $("listingForm").reset();
+ $("editId").value="";
+ editing=null;
+ $("formTitle").textContent="إضافة إعلان عقاري";
+ $("saveBtn").textContent="إرسال الإعلان للمراجعة";
+}
+async function requestOfficeDelete(id){if(!confirm("سيصل طلب حذف الإعلان إلى مدير المكتب للموافقة. متابعة؟"))return;try{const {data:{session}}=await sb.auth.getSession();if(!session)throw Error("سجّل الدخول أولاً.");const r=await fetch(MANAGER_API_URL,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token},body:JSON.stringify({action:"request_delete_listing",listing_id:id})});const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||"تعذر إرسال الطلب.");toast(j.message||"تم إرسال طلب الحذف.");await loadMine()}catch(e){toast(e.message||"تعذر إرسال الطلب.")}}
+async function deleteItem(id,admin=false){
+ if(!confirm("هل تريد حذف هذا الإعلان؟"))return;
+ try{
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session)throw Error("سجّل الدخول أولاً.");
+  const endpoint=admin?ADMIN_API_URL:MANAGER_API_URL,action=admin?"delete_listing":"delete_my_listing";
+  const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token},body:JSON.stringify({action,listing_id:id})});
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok)throw Error(result.error||"تعذر حذف الإعلان.");
+  toast(result.message||"تم حذف الإعلان.");
+  await loadMine();
+  await loadPublic();
+ }catch(error){toast("تعذر حذف الإعلان: "+(error.message||"خطأ غير معروف"))}
+}
+async function moderate(id,status){
+ try{
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session)throw Error("سجّل الدخول أولاً.");
+  const r=await fetch(ADMIN_API_URL,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token},body:JSON.stringify({action:"set_listing_status",listing_id:id,status})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw Error(j.error||"تعذر تغيير حالة الإعلان.");
+  toast("تم تحديث حالة الإعلان");
+  await loadMine();
+  await loadPublic();
+ }catch(e){toast("تعذر تغيير حالة الإعلان: "+(e.message||"خطأ غير معروف"))}
+}
+function showDetail(id){
+ trackVisit("listing",id);
+ let x=items.find(a=>a.id===id);
+ if(!x)return;
+ $("dTitle").textContent=x.title;
+ let imgs=(x.images||[]).map(u=>`<img src="${esc(u)}" alt="صورة العقار">`).join("");
+ const whatsapp=x.office?(x.office.whatsapp||""):x.phone;
+ const callPhone=x.office?.contact_phone||"";
+ const officeLine=x.office?`<p class="office-brand">${x.office.logo_url?`<img src="${esc(x.office.logo_url)}" alt="">`:"🏢"}<b>المكتب المعلن:</b> <a href="/office.html?slug=${encodeURIComponent(x.office.slug)}">${esc(x.office.name)}</a></p>`:"";
+ $("dContent").innerHTML=`<div class="muted">📍 ${esc(x.gov)}${x.area?" – "+esc(x.area):""}</div><div class="price" style="margin:8px 0">${money(x)}</div><div class="meta">${esc(x.deal)} · ${esc(x.type)} ${x.size?"· "+esc(x.size)+" م²":""} ${x.rooms?"· "+esc(x.rooms)+" غرف":""} ${x.floor?"· الطابق: "+esc(x.floor):""} ${x.ownership?"· الملكية: "+esc(x.ownership):""} ${x.salons!==""?"· الصالونات: "+esc(x.salons):""} ${x.balcony?"· "+esc(x.balcony):""}</div>${officeLine}${imgs?`<div class="gallery">${imgs}</div>`:""}<p style="white-space:pre-wrap">${esc(x.desc||"لا يوجد وصف إضافي.")}</p>${whatsapp?`<a class="btn" target="_blank" rel="noopener" href="https://wa.me/${esc(whatsapp)}?text=${encodeURIComponent("مرحباً، أنا مهتم بإعلان: "+x.title)}">تواصل عبر واتساب</a>`:""}${callPhone?`<a class="btn light" href="tel:${esc(callPhone.replace(/\D/g,""))}">اتصال بالمكتب</a>`:""}`;
+ $("detailModal").classList.remove("hidden");
+ document.body.classList.add("detail-open");
+}
+function closeDetail(){$("detailModal").classList.add("hidden");document.body.classList.remove("detail-open")}
+
+
+let appUpdateRegistration=null,appUpdateReloading=false,appUpdateApproved=false;
+function showAppUpdateNotice(registration){
+ if(document.getElementById("appUpdateBanner"))return;
+ const banner=document.createElement("div");banner.id="appUpdateBanner";banner.className="app-update-banner";
+ const label=document.createElement("span");label.textContent="يتوفر تحديث جديد لمنصة عقارات لقطة.";
+ const button=document.createElement("button");button.type="button";button.textContent="تحديث الآن";
+ button.addEventListener("click",()=>{const waiting=registration.waiting;if(waiting){appUpdateApproved=true;waiting.postMessage({type:"SKIP_WAITING"});button.disabled=true;button.textContent="جارٍ التحديث…";}});
+ banner.append(label,button);document.body.appendChild(banner);
+}
+if("serviceWorker" in navigator){
+ window.addEventListener("load",()=>{
+  navigator.serviceWorker.register("/service-worker.js",{scope:"/",updateViaCache:"none"}).then(registration=>{
+   appUpdateRegistration=registration;
+   if(registration.waiting&&navigator.serviceWorker.controller)showAppUpdateNotice(registration);
+   registration.addEventListener("updatefound",()=>{
+    const installing=registration.installing;if(!installing)return;
+    installing.addEventListener("statechange",()=>{
+     if(installing.state==="installed"&&navigator.serviceWorker.controller)showAppUpdateNotice(registration);
+    });
+   });
+   registration.update().catch(error=>console.warn("PWA update check:",error));
+  }).catch(error=>console.warn("PWA registration:",error));
+ });
+ navigator.serviceWorker.addEventListener("controllerchange",()=>{
+  if(!appUpdateApproved||appUpdateReloading)return;appUpdateReloading=true;window.location.reload();
+ });
+}
+
+$("sponsoredRequestForm").addEventListener("submit",submitSponsoredRequest);
+$("sAdType").addEventListener("change",()=>{$("sAdFile").disabled=$("sAdType").value==="text";if($("sAdType").value==="text")$("sAdFile").value="";});
+init();
+</script>
+</body>
+</html>
