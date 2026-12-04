@@ -202,9 +202,15 @@ Deno.serve(async (req) => {
                 if(image.startsWith("draft:")){
                     const path=draftImagePath(image);
                     if(!path)throw new Error("مسار صورة مؤقتة غير صالح.");
-                    const {error:copyError}=await admin.storage.from("property-images-draft-qa").copy(path,path,{destinationBucket:"property-images"});
-                    if(copyError)throw new Error("تعذر نقل إحدى الصور المؤقتة إلى صور الإعلانات المنشورة: "+copyError.message);
-                    copiedPaths.push(path);
+                    const slash=path.lastIndexOf("/"),folder=path.slice(0,slash),name=path.slice(slash+1);
+                    const {data:existingPublic,error:listError}=await admin.storage.from("property-images").list(folder,{search:name});
+                    if(listError)throw new Error("تعذر التحقق من وجود الصورة ضمن الصور المنشورة: "+listError.message);
+                    const alreadyPublic=(existingPublic||[]).some((item:any)=>item.name===name);
+                    if(!alreadyPublic){
+                        const {error:copyError}=await admin.storage.from("property-images-draft-qa").copy(path,path,{destinationBucket:"property-images"});
+                        if(copyError)throw new Error("تعذر نقل إحدى الصور المؤقتة إلى صور الإعلانات المنشورة: "+copyError.message);
+                        copiedPaths.push(path);
+                    }
                     const {data}=admin.storage.from("property-images").getPublicUrl(path);
                     publishedImages.push(data.publicUrl);
                 }else publishedImages.push(image);
