@@ -6,6 +6,7 @@ on:
       - integration/consolidated-platform
     paths:
       - '.github/workflows/production-readonly-smoke.yml'
+      - '.github/workflows/deploy-cloudflare-static-assets.yml'
   workflow_dispatch:
 
 permissions:
