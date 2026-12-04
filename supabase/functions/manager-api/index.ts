@@ -61,7 +61,7 @@ Deno.serve(async(req)=>{
     }
     let removed=0;
     if(draftRemovable.length){
-      const {error}=await admin.storage.from("property-images-draft-qa").remove(draftRemovable);
+      const {error}=await admin.storage.from("property-images-draft").remove(draftRemovable);
       if(error){console.error("Draft property image cleanup failed:",error.message);return {ok:false,count:draftRemovable.length};}
       removed+=draftRemovable.length;
     }
@@ -82,17 +82,17 @@ Deno.serve(async(req)=>{
         }
         const path=propertyImagePaths([image])[0];if(!path)throw new Error("إحدى الصور القديمة ليست ضمن مخزن الصور المعروف؛ أوقفنا التعديل لحماية خصوصيتها.");
         const slash=path.lastIndexOf("/"),folder=path.slice(0,slash),name=path.slice(slash+1);
-        const {data:found,error:listError}=await admin.storage.from("property-images-draft-qa").list(folder,{search:name});
+        const {data:found,error:listError}=await admin.storage.from("property-images-draft").list(folder,{search:name});
         if(listError)throw new Error("تعذر التحقق من النسخة الخاصة للصورة: "+listError.message);
         if(!(found||[]).some((item:any)=>item.name===name)){
-          const {error:copyError}=await admin.storage.from("property-images").copy(path,path,{destinationBucket:"property-images-draft-qa"});
+          const {error:copyError}=await admin.storage.from("property-images").copy(path,path,{destinationBucket:"property-images-draft"});
           if(copyError)throw new Error("تعذر تحويل صورة الإعلان إلى مساحة المراجعة الخاصة: "+copyError.message);
           copied.push(path);
         }
         next.push("draft:"+path);publicSources.push({image,path});
       }
       return {images:next,copied,publicSources};
-    }catch(error){if(copied.length){const {error:rollbackError}=await admin.storage.from("property-images-draft-qa").remove(copied);if(rollbackError)console.error("Draft image rollback failed:",rollbackError.message);}throw error;}
+    }catch(error){if(copied.length){const {error:rollbackError}=await admin.storage.from("property-images-draft").remove(copied);if(rollbackError)console.error("Draft image rollback failed:",rollbackError.message);}throw error;}
   };
   const cleanupPrivatizedPublicImages=async(sources:{image:string,path:string}[])=>{
     const removable:string[]=[];let ok=true;
@@ -144,7 +144,7 @@ Deno.serve(async(req)=>{
    try{
     const {data:updated,error:updateError}=await admin.from("listings").update(patch).eq("id",listingId).eq("owner_id",user.id).is("office_id",null).select("id,status").maybeSingle();
     if(updateError)throw updateError;if(!updated)throw new Error("تعذر تحديث الإعلان؛ لم يتم العثور عليه.");
-   }catch(error){if(moved.copied.length){const {error:rollbackError}=await admin.storage.from("property-images-draft-qa").remove(moved.copied);if(rollbackError)console.error("Draft rollback after owner update failed:",rollbackError.message);}throw error;}
+   }catch(error){if(moved.copied.length){const {error:rollbackError}=await admin.storage.from("property-images-draft").remove(moved.copied);if(rollbackError)console.error("Draft rollback after owner update failed:",rollbackError.message);}throw error;}
    const cleanupOk=await cleanupPrivatizedPublicImages(moved.publicSources);
    return respond({ok:true,message:cleanupOk?"تم حفظ التعديلات وإعادة الإعلان للمراجعة.":"تم حفظ التعديلات وإعادة الإعلان للمراجعة، لكن تعذر حذف بعض النسخ العامة القديمة.",cleanup_warning:!cleanupOk});
   }
@@ -301,7 +301,7 @@ Deno.serve(async(req)=>{
    try{
     const {data:updated,error}=await admin.from("listings").update({...patch,images:moved.images}).eq("id",listingId).eq("office_id",officeId).select("id").maybeSingle();
     if(error)throw error;if(!updated)throw new Error("تعذر تحديث الإعلان.");
-   }catch(error){if(moved.copied.length){const {error:rollbackError}=await admin.storage.from("property-images-draft-qa").remove(moved.copied);if(rollbackError)console.error("Draft rollback after manager update failed:",rollbackError.message);}throw error;}
+   }catch(error){if(moved.copied.length){const {error:rollbackError}=await admin.storage.from("property-images-draft").remove(moved.copied);if(rollbackError)console.error("Draft rollback after manager update failed:",rollbackError.message);}throw error;}
    const cleanupOk=await cleanupPrivatizedPublicImages(moved.publicSources);
    return respond({ok:true,message:"تم حفظ التعديلات وإعادة الإعلان للمراجعة.",cleanup_warning:!cleanupOk});
   }
