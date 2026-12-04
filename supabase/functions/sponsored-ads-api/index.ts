@@ -1,4 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { inferSponsoredCreativeType, validateSponsoredCreativeMetadata } from "./sponsored-creative.ts";
+// Stored creative metadata policy is covered by the isolated Deno unit suite.
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -8,7 +10,6 @@ const cors = {
 };
 const allowedMime = new Set(["image/jpeg","image/png","image/webp","video/mp4","video/webm"]);
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
 Deno.serve(async (req) => {
   const respond = (body: unknown, status = 200) =>
     new Response(JSON.stringify(body), { status, headers: cors });
@@ -26,10 +27,21 @@ Deno.serve(async (req) => {
     const action = String(body.action || "");
     const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
 
+    // Inspect the stored object itself; client-declared MIME type and size are not trusted.
+    const inspectCreative = async (path: string, creativeType: string) => {
+      const { data, error } = await admin.storage.from("sponsored-ads").info(path);
+      if (error || !data) {
+        return { valid: false, message: "تعذر التحقق من ملف المادة الإعلانية المخزّن." };
+      }
+      const validation = validateSponsoredCreativeMetadata(data, creativeType);
+      return {
+        valid: validation.valid,
+        message: "نوع الملف الفعلي أو حجمه لا يطابق شروط الإعلان الممول.",
+      };
+    };
+
     if (action === "active_ads") {
       const now = new Date().toISOString();
-      await admin.from("sponsored_ads").update({ status: "expired", updated_at: now })
-        .eq("status", "active").lte("ends_at", now);
       const { data, error } = await admin.from("sponsored_ads")
         .select("id,category,creative_type,title,content_text,creative_storage_path,creative_url,target_url,placement,starts_at,ends_at")
         .eq("status", "active").lte("starts_at", now).gt("ends_at", now)
@@ -78,7 +90,7 @@ Deno.serve(async (req) => {
         const { data: ad, error: adError } = await admin.from("sponsored_ads").select("id,creative_type").eq("id", adId).maybeSingle();
         if (adError) throw adError;
         if (!ad) return respond({ error: "الإعلان الممول غير موجود." }, 404);
-        const fileName = String(body.file_name || "").split(/[\\\\/]/).pop() || "creative";
+        const fileName = String(body.file_name || "").split(/[\\/]/).pop() || "creative";
         const contentType = String(body.content_type || "").toLowerCase();
         const fileSize = Number(body.file_size || 0);
         if (!allowedMime.has(contentType)) return respond({ error: "نوع الملف غير مدعوم." }, 400);
@@ -86,7 +98,7 @@ Deno.serve(async (req) => {
         if (ad.creative_type === "video" && !contentType.startsWith("video/")) return respond({ error: "هذا الإعلان يحتاج إلى فيديو." }, 400);
         if (ad.creative_type === "text") return respond({ error: "الإعلان النصي لا يحتاج إلى ملف." }, 400);
         if (!Number.isFinite(fileSize) || fileSize <= 0 || fileSize > 10 * 1024 * 1024) return respond({ error: "حجم الملف يجب ألا يتجاوز 10 ميغابايت." }, 400);
-        const safeName = fileName.replace(/[^a-zA-Z0-9._-]/g, "_").replace(/\\.[^.]*$/, "").slice(0, 70);
+        const safeName = fileName.replace(/[^a-zA-Z0-9._-]/g, "_").replace(/\.[^.]*$/, "").slice(0, 70);
         const extension = contentType === "image/jpeg" ? "jpg" : contentType.split("/")[1];
         const path = `approved/${adId}/${crypto.randomUUID()}-${safeName || "creative"}.${extension}`;
         const { data, error } = await admin.storage.from("sponsored-ads").createSignedUploadUrl(path);
@@ -125,7 +137,7 @@ Deno.serve(async (req) => {
       if (rawPrice !== null && (!Number.isFinite(rawPrice) || rawPrice < 0)) return respond({ error: "السعر غير صالح." }, 400);
       if (duration !== null && (!Number.isInteger(duration) || duration < 1 || duration > 365)) return respond({ error: "المدة يجب أن تكون بين يوم و365 يوماً." }, 400);
       if (placement && !["home_top","home_middle","home_bottom"].includes(placement)) return respond({ error: "مكان الظهور غير صالح." }, 400);
-      const { data: existing, error: lookupError } = await admin.from("sponsored_ads").select("id,creative_type").eq("id", id).maybeSingle();
+      const { data: existing, error: lookupError } = await admin.from("sponsored_ads").select("id,creative_type,content_text,creative_storage_path,creative_url").eq("id", id).maybeSingle();
       if (lookupError) throw lookupError;
       if (!existing) return respond({ error: "الإعلان الممول غير موجود." }, 404);
       const patch: Record<string, unknown> = {
@@ -164,6 +176,29 @@ Deno.serve(async (req) => {
         patch.creative_url = creativeUrl;
         patch.creative_storage_path = null;
       }
+      if (status === "active") {
+        const finalPath = Object.prototype.hasOwnProperty.call(patch, "creative_storage_path")
+          ? patch.creative_storage_path as string | null
+          : existing.creative_storage_path;
+        const finalUrl = Object.prototype.hasOwnProperty.call(patch, "creative_url")
+          ? patch.creative_url as string | null
+          : existing.creative_url;
+
+        if (existing.creative_type === "text") {
+          if (String(existing.content_text || "").trim().length < 3) {
+            return respond({ error: "لا يمكن تفعيل الإعلان النصي قبل وجود نص نهائي." }, 409);
+          }
+        } else {
+          if (!finalPath && !finalUrl) {
+            return respond({ error: "لا يمكن تفعيل الإعلان قبل إرفاق المادة الإعلانية النهائية." }, 409);
+          }
+          if (finalPath) {
+            const inspected = await inspectCreative(String(finalPath), existing.creative_type);
+            if (!inspected.valid) return respond({ error: inspected.message }, 400);
+          }
+        }
+      }
+
       const { data: updated, error: updateError } = await admin.from("sponsored_ads").update(patch).eq("id", id).select("*").single();
       if (updateError) throw updateError;
       return respond({ ok: true, ad: updated, message: status === "active" ? "تم تفعيل الإعلان الممول." : status === "rejected" ? "تم رفض طلب الإعلان." : "تم حفظ بيانات الإعلان الممول." });
@@ -179,9 +214,13 @@ Deno.serve(async (req) => {
       const requestId = String(body.request_id || "");
       const fileName = String(body.file_name || "").split(/[\\/]/).pop() || "creative";
       const contentType = String(body.content_type || "").toLowerCase();
+      const creativeType = inferSponsoredCreativeType(contentType, body.creative_type);
       const fileSize = Number(body.file_size || 0);
       if (!uuidPattern.test(requestId)) return respond({ error: "معرّف طلب الإعلان غير صالح." }, 400);
+      if (!creativeType) return respond({ error: "نوع الإعلان لا يقبل ملفاً مرفقاً أو لا يطابق نوع الملف." }, 400);
       if (!allowedMime.has(contentType)) return respond({ error: "نوع الملف غير مدعوم. استخدم صورة JPG أو PNG أو WebP أو فيديو MP4 أو WebM." }, 400);
+      if (creativeType === "image" && !contentType.startsWith("image/")) return respond({ error: "نوع الإعلان صورة؛ ارفع ملف صورة." }, 400);
+      if (creativeType === "video" && !contentType.startsWith("video/")) return respond({ error: "نوع الإعلان فيديو؛ ارفع ملف فيديو." }, 400);
       if (!Number.isFinite(fileSize) || fileSize <= 0 || fileSize > 10 * 1024 * 1024) return respond({ error: "حجم الملف يجب ألا يتجاوز 10 ميغابايت." }, 400);
       const safeName = fileName.replace(/[^a-zA-Z0-9._-]/g, "_").replace(/\.[^.]*$/, "").slice(0, 70);
       const extension = contentType === "image/jpeg" ? "jpg" : contentType.split("/")[1];
@@ -219,7 +258,7 @@ Deno.serve(async (req) => {
       const advertiserName = String(body.advertiser_name || "").trim();
       const email = String(body.advertiser_email || "").trim().toLowerCase();
       const phone = String(body.contact_phone || "").trim();
-      const whatsapp = String(body.whatsapp || "").replace(/\\D/g, "").slice(0, 20);
+      const whatsapp = String(body.whatsapp || "").replace(/\D/g, "").slice(0, 20);
       const category = String(body.category || "other");
       const creativeType = String(body.creative_type || "");
       const title = String(body.title || "").trim();
@@ -235,7 +274,7 @@ Deno.serve(async (req) => {
       if (!uuidPattern.test(requestId)) return respond({ error: "معرّف الطلب غير صالح." }, 400);
       if (advertiserName.length < 2 || advertiserName.length > 120) return respond({ error: "اكتب اسم المعلن بشكل صحيح." }, 400);
       if (phone.replace(/[^0-9+]/g, "").length < 6) return respond({ error: "رقم التواصل مطلوب." }, 400);
-      if (email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return respond({ error: "البريد الإلكتروني غير صالح." }, 400);
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return respond({ error: "البريد الإلكتروني غير صالح." }, 400);
       if (!["real_estate","clothing","perfumes","services","other"].includes(category)) return respond({ error: "تصنيف الإعلان غير صالح." }, 400);
       if (!["image","video","text"].includes(creativeType)) return respond({ error: "نوع الإعلان غير صالح." }, 400);
       if (title.length < 2 || title.length > 140) return respond({ error: "عنوان الإعلان مطلوب (2 إلى 140 حرفاً)." }, 400);
@@ -255,11 +294,8 @@ Deno.serve(async (req) => {
 
       if (creativePath) {
         if (!creativePath.startsWith(`requests/${userId}/${requestId}/`) || creativePath.includes("..")) return respond({ error: "مسار ملف الإعلان غير صالح." }, 400);
-        const folder = `requests/${userId}/${requestId}`;
-        const { data: files, error: listError } = await admin.storage.from("sponsored-ads").list(folder);
-        if (listError) throw listError;
-        const leaf = creativePath.split("/").pop();
-        if (!(files || []).some(file => file.name === leaf)) return respond({ error: "لم يتم العثور على الملف المرفق. أعد رفعه ثم أرسل الطلب." }, 400);
+        const inspected = await inspectCreative(creativePath, creativeType);
+        if (!inspected.valid) return respond({ error: inspected.message }, 400);
       }
 
       const { data, error } = await admin.from("sponsored_ads").insert({
