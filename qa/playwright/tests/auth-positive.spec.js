@@ -435,7 +435,14 @@ test.describe('Authenticated QA role boundaries (isolated test project only)', (
       const signedBody = await signed.json();
       const signedPath = signedBody.signedURL || signedBody.signedUrl;
       expect(signedPath).toBeTruthy();
-      const preview = await request.get(new URL(signedPath, TEST_URL).toString(), {
+      // The raw Storage REST endpoint may return a path relative to the Storage service
+      // ("/object/sign/..."); normalize it to the project Storage API origin.
+      const signedUrl = /^https?:\\/\\//i.test(signedPath)
+        ? signedPath
+        : new URL(signedPath.startsWith('/storage/v1/')
+          ? signedPath
+          : `/storage/v1${signedPath.startsWith('/') ? '' : '/'}${signedPath}`, TEST_URL).toString();
+      const preview = await request.get(signedUrl, {
         headers: { apikey: TEST_KEY },
       });
       expect(preview.status()).toBe(200);
