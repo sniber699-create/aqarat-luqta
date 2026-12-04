@@ -591,7 +591,7 @@ Using existing QA fixture identities only, Postgres was set to the `authenticate
 
 ### One-time QA runner attempt — not counted as a product test
 
-- A temporary, token-protected QA-only runner was deployed to provision disposable users and attempt the authenticated office/image lifecycle. Its first fixture failed at the office-assignment assertion because the runner's user client did not establish the expected authenticated office context. This is a harness failure; it is **not** evidence that the application feature passed or failed.
+- A temporary, token-protected QA-only runner was deployed to provision disposable users and attempt the authenticated office/image lifecycle. Its first fixture failed the office-assignment assertion; the runner output did not provide enough detail to isolate whether this was caused by the temporary harness session setup or fixture timing. Treat this as an inconclusive harness failure, not a product pass or product failure.
 - The runner's `finally` cleanup completed. Follow-up counts confirmed **0** temporary QA users, offices, listings, delete requests, and property-image objects remained.
 - The runner was immediately replaced with a JWT-protected **410 disabled stub** (QA function version 2, `verify_jwt=true`). It is not part of the product or production deployment.
 - No image bytes were uploaded in this attempt, so the full Storage binary lifecycle remains unverified.
