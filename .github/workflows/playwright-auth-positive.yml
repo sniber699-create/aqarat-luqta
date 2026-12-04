@@ -74,7 +74,7 @@ jobs:
           QA_EMPLOYEE_PASSWORD: ${{ secrets.QA_EMPLOYEE_PASSWORD }}
           QA_ADMIN_EMAIL: ${{ secrets.QA_ADMIN_EMAIL || 'sniber699@gmail.com' }}
           QA_ADMIN_PASSWORD: ${{ secrets.QA_ADMIN_PASSWORD }}
-        run: npx playwright test tests/auth-positive.spec.js
+        run: npx playwright test tests/auth-positive.spec.js --workers=1
       - name: Run office asset Storage lifecycle check
         if: steps.qa-secrets.outputs.manager_ready == 'true' && steps.qa-secrets.outputs.ready != 'true'
         working-directory: qa/playwright
