@@ -57,11 +57,14 @@ Branch: $BRANCH
 Commit: $COMMIT
 Status: NOT APPROVED FOR PRODUCTION
 
+Closed review items:
+- Static SECURITY DEFINER function definitions and effective execute privileges reviewed on QA; see docs/SECURITY-DEFINER-REVIEW-2026-12-04.md.
+- Manual-only admin deployment guard merged to the default branch in PR #16 (commit c9d02f2d3810b45dc5b788654ffe7570b0e5f7ec). The main-branch admin workflow now has no push trigger and requires workflow_dispatch with exact DEPLOY-ADMIN confirmation.
+
 Open release gates:
 - Positive authenticated manager/employee/admin API checks.
 - Real Storage upload -> signed preview -> publish -> public download -> cleanup, plus office logo/cover upload and public display.
 - End-to-end signup confirmation, admin resend-confirmation, and password-recovery email flow.
-- Ensure the manual-only admin deployment guard is on the default branch before merging the candidate.
 
 No production database, Auth, Storage, Edge Function, or Cloudflare Worker was changed while preparing this package.
 Do not deploy until the release gates are closed and the owner explicitly approves production deployment.
