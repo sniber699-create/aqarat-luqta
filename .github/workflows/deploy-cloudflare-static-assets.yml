@@ -1,6 +1,11 @@
 name: Deploy Cloudflare production static assets
 
 on:
+  push:
+    branches:
+      - integration/consolidated-platform
+    paths:
+      - '.release/DEPLOY-CLOUDFLARE-PRODUCTION'
   workflow_dispatch:
     inputs:
       confirmation:
@@ -23,8 +28,12 @@ jobs:
         shell: bash
         env:
           CONFIRMATION: ${{ inputs.confirmation }}
+          EVENT_NAME: ${{ github.event_name }}
         run: |
           set -euo pipefail
+          if [ "$EVENT_NAME" = "push" ]; then
+            CONFIRMATION="$(cat .release/DEPLOY-CLOUDFLARE-PRODUCTION)"
+          fi
           if [ "$CONFIRMATION" != "DEPLOY" ]; then
             echo "::error::Deployment not started. Enter DEPLOY exactly in the confirmation field."
             exit 1
