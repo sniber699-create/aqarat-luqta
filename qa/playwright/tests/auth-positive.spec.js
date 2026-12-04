@@ -441,7 +441,7 @@ test.describe('Authenticated QA role boundaries (isolated test project only)', (
       if (signedUrlObject.pathname.startsWith('/object/sign/')) {
         signedUrlObject.pathname = `/storage/v1${signedUrlObject.pathname}`;
       }
-      const preview = await request.get(signedUrl, {
+      const preview = await request.get(signedUrlObject.toString(), {
         headers: { apikey: TEST_KEY },
       });
       expect(preview.status()).toBe(200);
