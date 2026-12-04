@@ -1,3 +1,4 @@
+# Manager-only credentials run the isolated office-asset Storage lifecycle check.
 name: Playwright authenticated QA role checks
 
 on:
