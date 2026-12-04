@@ -64,7 +64,6 @@ Closed review items:
 Open release gates:
 - Verify office-manager UI logo/cover form save, replacement/rollback cleanup, and final public office branding rendering.
 - End-to-end signup email confirmation, admin resend-confirmation, and password-recovery email delivery/return flow.
-- Triage the 12 skipped browser smoke tests; they are not counted as passes.
 - Complete final production migration, Edge Function, Auth/Storage, and Cloudflare configuration parity review, including the production release SQL guard and deployment sequencing.
 
 Latest QA evidence (2026-12-04, scoped release commit 7dc0f4bc2e3885f9db70061f5a08430c83904e3b):
@@ -72,7 +71,7 @@ Latest QA evidence (2026-12-04, scoped release commit 7dc0f4bc2e3885f9db70061f5a
 - Property-image lifecycle: private draft upload, signed admin preview, admin publish, public download, and cleanup all passed.
 - Office asset Storage lifecycle: 1 passed (upload, public read, authenticated delete, and authoritative Storage object-list absence check).
 - API boundary suite: 69 passed, 0 failed.
-- Browser smoke suite: 84 passed, 12 skipped. Skipped tests are not counted as passing.
+- Browser smoke suite: 84 passed, 12 skipped; the 12 skipped opt-in authenticated-role cases ran separately and all passed in the dedicated authenticated workflow.
 - Package integrity verification: inner ZIP integrity passed, sidecar SHA-256 matched, all 71 entries in SHA256SUMS verified, and all 8 JavaScript files passed node --check.
 
 No production database, Auth, Storage, Edge Function, or Cloudflare Worker was changed while preparing this package.
