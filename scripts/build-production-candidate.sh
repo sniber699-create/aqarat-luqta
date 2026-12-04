@@ -65,6 +65,7 @@ Open release gates:
 - Confirm/configure custom SMTP for both QA and production. Supabase's default hosted email provider only sends to organization team addresses and currently allows 2 messages/hour; available project inspection tools do not expose whether custom SMTP is already configured.
 - Complete controlled real-email end-to-end tests for signup confirmation, Admin resend-confirmation, and password recovery after SMTP is verified. Current browser tests mock email endpoints and intentionally send no real messages.
 - Complete final production migration, Edge Function, Auth/Storage, and Cloudflare configuration parity review, then confirm deployment sequencing and obtain explicit owner approval.
+- Test and enable Leaked Password Protection on QA and production before launch; it is currently disabled in both projects. Re-review the intentional SECURITY DEFINER grants after the final deployment.
 
 Latest QA evidence (2026-12-04):
 - Authenticated manager/employee/admin, property-image lifecycle, office asset Storage, office branding UI/public logo+cover rendering, rollback cleanup, signup/reset request handling, recovery event timing, and resend authorization: **17 passed, 0 failed** in workflow [47297814857](https://github.com/sniber699-create/aqarat-luqta/actions/runs/47297814857).
