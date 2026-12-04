@@ -4,11 +4,6 @@ on:
   push:
     branches:
       - release/production-candidate-2026-12-04
-    paths:
-      - 'scripts/build-production-candidate.sh'
-      - '.github/workflows/build-production-candidate.yml'
-      - 'docs/QA-AND-PRODUCTION-RELEASE.md'
-      - 'qa/RELEASE-GATES-2026-12-04.md'
   workflow_dispatch:
 
 permissions:
