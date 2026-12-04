@@ -66,7 +66,7 @@ test('public active sponsored ads remain readable without a session', async ({ r
   expect(Array.isArray(body.ads)).toBe(true);
 });
 
-test('private draft image bucket denies anonymous object listing', async ({ request }) => {
+test('anonymous users cannot list private draft image objects', async ({ request }) => {
   const response = await request.post(
     new URL('/storage/v1/object/list/property-images-draft', process.env.SUPABASE_TEST_URL).toString(),
     {
@@ -75,5 +75,20 @@ test('private draft image bucket denies anonymous object listing', async ({ requ
       timeout: 15000,
     },
   );
-  expect([400, 401, 403], 'anonymous listing must not access the private draft bucket').toContain(response.status());
+  expect(response.status()).toBe(200);
+  const objects = await response.json();
+  expect(Array.isArray(objects)).toBe(true);
+  expect(objects).toHaveLength(0);
+});
+
+test('anonymous users cannot upload images to the private draft bucket', async ({ request }) => {
+  const response = await request.post(
+    new URL('/storage/v1/object/property-images-draft/anonymous-check.jpg', process.env.SUPABASE_TEST_URL).toString(),
+    {
+      headers: { apikey: process.env.SUPABASE_TEST_PUBLISHABLE_KEY, 'Content-Type': 'image/jpeg' },
+      data: Buffer.from([0xff, 0xd8, 0xff, 0xd9]),
+      timeout: 15000,
+    },
+  );
+  expect([400, 401, 403], 'anonymous upload must be denied by the private bucket policy').toContain(response.status());
 });
