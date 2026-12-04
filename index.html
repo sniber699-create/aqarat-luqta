@@ -529,7 +529,7 @@ async function previewAdminListing(id){
    if(typeof image==="string"&&image.startsWith("draft:")){
     const path=image.slice(6);
     if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/[A-Za-z0-9._-]+$/i.test(path))throw new Error("مسار إحدى الصور المؤقتة غير صالح.");
-    const {data:signed,error:signedError}=await sb.storage.from("property-images-draft-qa").createSignedUrl(path,300);
+    const {data:signed,error:signedError}=await sb.storage.from("property-images-draft").createSignedUrl(path,300);
     if(signedError||!signed?.signedUrl)throw signedError||new Error("تعذر إنشاء رابط معاينة آمن لإحدى الصور.");
     imageUrls.push(signed.signedUrl);
    }else if(typeof image==="string")imageUrls.push(image);
@@ -578,7 +578,7 @@ async function uploadImages(files){
  try{
   for(const blob of prepared){
    const path=`${user.id}/${crypto.randomUUID()}.jpg`;
-   const {error}=await sb.storage.from("property-images-draft-qa").upload(path,blob,{contentType:"image/jpeg",upsert:false});
+   const {error}=await sb.storage.from("property-images-draft").upload(path,blob,{contentType:"image/jpeg",upsert:false});
    if(error)throw error;
    draftRefs.push("draft:"+path);
   }
