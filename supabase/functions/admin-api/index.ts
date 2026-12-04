@@ -76,7 +76,7 @@ Deno.serve(async (req) => {
         }
         return {ok:true,count:removed};
     };
-    switch(action){    switch(action){
+    switch(action){
       case "get_maintenance":{
         const {data,error}=await admin.from("site_settings").select("maintenance_enabled,maintenance_message,updated_at").eq("id",true).single();
         if(error)throw error;
@@ -186,7 +186,7 @@ Deno.serve(async (req) => {
             throw error;
         }
       }
-      case "list_listings":{      case "list_listings":{
+      case "list_listings":{
         const {data,error}=await admin.from("listings").select("id,title,governorate,status,owner_id,office_id,assigned_to,created_at").order("created_at",{ascending:false}).limit(500);
         if(error)throw error;return respond({listings:data||[]});
       }
