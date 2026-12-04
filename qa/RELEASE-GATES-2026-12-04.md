@@ -451,3 +451,10 @@ No source application code, database, Auth settings, RLS, grants, Edge Function 
 - Updated `qa/playwright/tests/public-smoke.spec.js` in commit `f905ece13615892bfd6efd9e3ab5786d9bc2a1e5` to intercept only the test project's GET request for published listings and return one deterministic in-memory fixture. The test continues to stub its visitor-analytics POST. No listing row is created or modified in Supabase.
 - The deterministic-fixture change has not yet been confirmed by a workflow run for commit `f905ece13615892bfd6efd9e3ab5786d9bc2a1e5`; the release gate remains open. Do not mark the candidate green until that exact commit (or a descendant containing it) passes the browser smoke workflow.
 - No production Worker, production Supabase project, production Auth configuration, or production data was changed.
+
+### Re-run after deterministic fixture change
+
+- Push-triggered CI has now started for fixture-fix commit `f905ece13615892bfd6efd9e3ab5786d9bc2a1e5`.
+- Browser smoke run: `47243112272` — currently in progress at the time of this note.
+- API access run: `47243112469` — currently in progress at the time of this note.
+- These runs target the exact commit containing the deterministic listing fixture. Await terminal conclusions before closing the release gate.
