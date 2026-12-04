@@ -1,5 +1,15 @@
 const { test, expect } = require('@playwright/test');
 
+const fs = require('node:fs');
+const path = require('node:path');
+
+test('UI-only release candidate preserves the production sponsored upload request shape', () => {
+  const candidatePath = path.resolve(__dirname, '../release-candidate/index.html');
+  const candidate = fs.readFileSync(candidatePath, 'utf8');
+  expect(candidate).toContain('sponsoredApi({action:"create_upload",request_id:requestId,file_name:file.name,content_type:file.type,file_size:file.size})');
+  expect(candidate).not.toContain('action:"create_upload",request_id:requestId,creative_type:type');
+});
+
 function watchForProductionRequests(page) {
   const blocked = [];
   page.on('request', request => {
