@@ -211,6 +211,7 @@ async function init(){
  sb.auth.onAuthStateChange((event,session)=>{
   setTimeout(async()=>{
    // Show the password form immediately; profile/listing requests must not delay recovery.
+   if(event==="PASSWORD_RECOVERY") showPasswordRecovery();
    const nextUserId=session?.user?.id||null;
    if(nextUserId!==observedAuthUserId){
     observedAuthUserId=nextUserId;
@@ -225,7 +226,6 @@ async function init(){
    await loadProfile();
    updateAuthUI();
    await loadPublic();
-   if(event==="PASSWORD_RECOVERY") showPasswordRecovery();
   },0);
  });
  await refreshUser();
