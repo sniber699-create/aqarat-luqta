@@ -62,18 +62,15 @@ Closed review items:
 - Manual-only admin deployment guard merged to the default branch in PR #16 (commit c9d02f2d3810b45dc5b788654ffe7570b0e5f7ec). The main-branch admin workflow now has no push trigger and requires workflow_dispatch with exact DEPLOY-ADMIN confirmation.
 
 Open release gates:
-- Verify office-manager UI logo/cover form save, replacement/rollback cleanup, and final public office branding rendering.
 - End-to-end signup email confirmation, admin resend-confirmation, and password-recovery email delivery/return flow.
 - Complete final production migration, Edge Function, Auth/Storage, and Cloudflare configuration parity review, including the production release SQL guard and deployment sequencing.
 
-Latest QA evidence (2026-12-04, scoped release commit 7dc0f4bc2e3885f9db70061f5a08430c83904e3b):
-- Authenticated manager/employee/admin and image lifecycle suite: 12 passed, 0 failed.
-- Property-image lifecycle: private draft upload, signed admin preview, admin publish, public download, and cleanup all passed.
-- Office asset Storage lifecycle: 1 passed (upload, public read, authenticated delete, and authoritative Storage object-list absence check).
-- API boundary suite: 69 passed, 0 failed.
-- Browser smoke suite: 84 passed, 12 skipped; the 12 skipped opt-in authenticated-role cases ran separately and all passed in the dedicated authenticated workflow.
-- Package integrity verification: inner ZIP integrity passed, sidecar SHA-256 matched, all 71 entries in SHA256SUMS verified, and all 8 JavaScript files passed node --check.
-
+Latest QA evidence (2026-12-04, authenticated workflow [47295814153](https://github.com/sniber699-create/aqarat-luqta/actions/runs/47295814153)):
+- Authenticated manager/employee/admin, property-image lifecycle, office asset Storage, office branding UI, public logo/cover rendering, and failed-save cleanup: **13 passed, 0 failed**.
+- The office UI test restored the original logo/cover bytes and URLs and removed temporary uploads; a read-only QA query confirmed exactly two original office-assets objects remain.
+- API boundary suite: **69 passed, 0 failed**.
+- Browser smoke suite: **84 passed, 12 skipped**; the 12 skipped opt-in authenticated-role cases ran separately and passed in the dedicated authenticated workflow.
+- Candidate package integrity was verified: inner ZIP integrity passed, sidecar SHA-256 matched, all 71 entries in SHA256SUMS verified, and all 8 JavaScript files passed node --check.
 No production database, Auth, Storage, Edge Function, or Cloudflare Worker was changed while preparing this package.
 Do not deploy until the release gates are closed and the owner explicitly approves production deployment.
 EOF
