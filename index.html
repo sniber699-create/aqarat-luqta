@@ -207,10 +207,11 @@ async function init(){
   return;
  }
  sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
- if(await checkMaintenanceMode())return;
- trackVisit("page");
+ // Register before the maintenance check: Auth may process an email-recovery URL while that request is pending.
+ let maintenanceCheck;
  sb.auth.onAuthStateChange((event,session)=>{
   setTimeout(async()=>{
+   if(await maintenanceCheck)return;
    // Show the password form immediately; profile/listing requests must not delay recovery.
    if(event==="PASSWORD_RECOVERY") showPasswordRecovery();
    const nextUserId=session?.user?.id||null;
@@ -229,6 +230,9 @@ async function init(){
    await loadPublic();
   },0);
  });
+ maintenanceCheck=checkMaintenanceMode();
+ if(await maintenanceCheck)return;
+ trackVisit("page");
  await refreshUser();
  const recoveryParams=new URLSearchParams(window.location.search);
  if(recoveryParams.get("type")==="recovery" && recoveryParams.get("token_hash")){
@@ -455,7 +459,7 @@ async function submitAuth(e){
  e.preventDefault();
  let email=$("email").value.trim(),password=$("password").value;
  $("authSubmit").disabled=true;
- let result=authMode==="login"?await sb.auth.signInWithPassword({email,password}):await sb.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin}});
+ let result=authMode==="login"?await sb.auth.signInWithPassword({email,password}):await sb.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin+"/"}});
  $("authSubmit").disabled=false;
  if(result.error){$("authMessage").textContent=result.error.message;return}
  if(authMode==="signup"&&!result.data.session){
