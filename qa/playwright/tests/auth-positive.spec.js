@@ -449,8 +449,9 @@ test.describe('Authenticated QA role boundaries (isolated test project only)', (
         headers: { ...authHeaders(adminToken), 'Content-Type': 'application/json' },
         data: { action: 'set_listing_status', listing_id: listingId, status: 'published' },
       });
-      expect(publish.status()).toBe(200);
-      const publishBody = await publish.json();
+      const publishResponseText = await publish.text();
+      expect(publish.status(), `admin publish response: ${publishResponseText}`).toBe(200);
+      const publishBody = JSON.parse(publishResponseText);
       expect(publishBody.listing?.status).toBe('published');
       expect(publishBody.cleanup_warning).toBe(false);
 
