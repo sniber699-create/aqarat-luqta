@@ -343,3 +343,12 @@ A further read-only source review traced the database locking and authorization 
 5. Keep the sold/rented test-only schema drift excluded until its original migration and intended feature source are recovered.
 
 No source application code, database, Auth settings, RLS, grants, Edge Function deployment, Cloudflare Worker, main branch, or production resource was changed in this follow-up. Only this report is being updated on `integration/consolidated-platform`.
+
+
+## 2026-12-04 follow-up: confirmation workflow and admin verification boundary
+
+- Re-read the consolidated branch's `admin-api`, `manager-api`, `sponsored-ads-api`, shared site URL resolver, sponsored-creative migration, and admin dashboard UI.
+- The platform-admin `confirm_user` action is protected by authenticated user lookup and a server-side `profiles.role === "admin"` check. The dashboard button is labelled `تأكيد بعد التحقق` and its confirmation dialog explicitly asks the administrator to verify the email owner's identity and request before manually confirming. This matches the intended manual-support path, but the verification itself is an operational human step and is not technically attested by the API. Do not describe it as automated identity verification.
+- Manager API contract review reconfirmed that employee deletion is a request workflow, while manager-only actions are behind an active manager membership check. Membership status changes and reassignment/deletion decisions use the reviewed RPC paths; positive runtime role testing remains outstanding.
+- Sponsored creative upload paths are scoped under the authenticated user's request folder or the admin-approved ad folder. Submission checks stored Storage metadata; activation rechecks stored metadata for Storage-backed media and requires payment confirmation, positive price, duration, and placement. External HTTPS creative URLs remain a manual review boundary because remote MIME/size is not verified.
+- No new application changes were made in this pass. No database, Auth, Edge Function, Cloudflare Worker, main branch, or production resource was changed. The only outstanding release blockers remain those listed above: production sponsored creative guard/function parity, main admin workflow protection, isolated authenticated lifecycle coverage, and resolution/exclusion of test-only sold/rented drift.
