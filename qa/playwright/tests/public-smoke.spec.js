@@ -135,6 +135,15 @@ test('deployed QA Pages preview serves the public, office, manager, and admin pa
   const serviceWorkerResponse = await page.request.get(preview + '/admin/admin-sw.js');
   expect(serviceWorkerResponse.status()).toBe(200);
   expect(await serviceWorkerResponse.text()).toContain('Intentionally does not cache');
+  await expect.poll(async () => page.evaluate(async () => (
+    await navigator.serviceWorker.getRegistrations()
+  ).map(registration => new URL(registration.scope).pathname))).toContain('/admin/');
+  const adminWorkerScript = await page.evaluate(async () => {
+    const registrations = await navigator.serviceWorker.getRegistrations();
+    const registration = registrations.find(item => new URL(item.scope).pathname === '/admin/');
+    return registration?.active?.scriptURL || registration?.waiting?.scriptURL || registration?.installing?.scriptURL || null;
+  });
+  expect(adminWorkerScript).toContain('/admin/admin-sw.js');
 
   expect(productionRequests, 'The deployed QA preview must never contact production Supabase').toEqual([]);
   expect(pageErrors, 'Unexpected errors on deployed QA preview pages').toEqual([]);
