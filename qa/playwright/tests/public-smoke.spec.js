@@ -116,3 +116,54 @@ test.describe('Supabase test Edge Function invalid-token checks', () => {
     expect(response.status()).toBe(401);
   });
 });
+
+test.describe('Limited UI release — property details and password recovery', () => {
+  test('property details open full-screen without writing visitor analytics', async ({ page }) => {
+    const productionRequests = watchForProductionRequests(page);
+    // Opening details normally records a visit. Stub only that analytics insert so
+    // this UI assertion remains read-only against the shared test database.
+    await page.route('**/rest/v1/site_visits**', route => {
+      if (route.request().method() === 'POST') {
+        return route.fulfill({ status: 201, contentType: 'application/json', body: '[]' });
+      }
+      return route.continue();
+    });
+
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    const firstDetailsButton = page.locator('#cards .card button').filter({ hasText: 'التفاصيل' }).first();
+    await expect(firstDetailsButton).toBeVisible({ timeout: 15000 });
+    await firstDetailsButton.click();
+
+    const modal = page.locator('#detailModal');
+    await expect(modal).toBeVisible();
+    await expect(page.locator('body')).toHaveClass(/detail-open/);
+    const dimensions = await modal.locator('.modalbox').evaluate(element => {
+      const rect = element.getBoundingClientRect();
+      return { width: rect.width, height: rect.height, viewportWidth: innerWidth, viewportHeight: innerHeight };
+    });
+    expect(Math.abs(dimensions.width - dimensions.viewportWidth)).toBeLessThanOrEqual(1);
+    expect(Math.abs(dimensions.height - dimensions.viewportHeight)).toBeLessThanOrEqual(1);
+
+    await modal.getByRole('button', { name: /إغلاق/ }).click();
+    await expect(modal).toBeHidden();
+    await expect(page.locator('body')).not.toHaveClass(/detail-open/);
+    expect(productionRequests, 'The browser must never contact production Supabase').toEqual([]);
+  });
+
+  test('password recovery event shows the new-password form immediately', async ({ page }) => {
+    const productionRequests = watchForProductionRequests(page);
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+
+    // Exercise the UI state handler directly; do not send a reset email or change a password.
+    await page.evaluate(() => window.showPasswordRecovery());
+    await expect(page.locator('#authModal')).toBeVisible();
+    await expect(page.locator('#authForm')).toBeHidden();
+    await expect(page.locator('#forgotBtn')).toBeHidden();
+    await expect(page.locator('#recoveryVerifyPanel')).toBeHidden();
+    await expect(page.locator('#recoveryPanel')).toBeVisible();
+    await expect(page.locator('#authTitle')).toHaveText('تعيين كلمة مرور جديدة');
+
+    expect(productionRequests, 'The browser must never contact production Supabase').toEqual([]);
+  });
+});
+
