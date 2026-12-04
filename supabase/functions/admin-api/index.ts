@@ -84,7 +84,7 @@ Deno.serve(async (req) => {
           if(image.startsWith("draft:")){
             const path=draftImagePath(image);if(!path)throw new Error("مسار صورة مؤقتة غير صالح.");next.push(image);continue;
           }
-          const path=propertyImagePaths([image])[0];if(!path){next.push(image);continue;}
+          const path=propertyImagePaths([image])[0];if(!path)throw new Error("إحدى الصور القديمة ليست ضمن مخزن الصور المعروف؛ أوقفنا تغيير الحالة لحماية خصوصيتها.");
           const slash=path.lastIndexOf("/"),folder=path.slice(0,slash),name=path.slice(slash+1);
           const {data:found,error:listError}=await admin.storage.from("property-images-draft-qa").list(folder,{search:name});
           if(listError)throw new Error("تعذر التحقق من النسخة الخاصة للصورة: "+listError.message);
