@@ -551,3 +551,11 @@ Using existing QA fixture identities only, Postgres was set to the `authenticate
 - Database role/RLS behavior for manager/employee/admin visibility, deletion boundaries, and assignment-before-removal was verified transactionally in QA.
 - Positive Authenticated Edge Function tests, the actual employee delete-request API path, and a real Storage binary upload/publication cycle remain open. Production migration/function/Worker parity and the deliberately scoped production release package also remain separate gates.
 - No production database, Auth configuration, Edge Function, Cloudflare Worker, or user data was changed in this follow-up.
+
+## 2026-12-04 follow-up: safe release path without merging to main
+
+- Confirmed the full production static-assets workflow on `main` is manual-only and requires exact `DEPLOY` confirmation.
+- The separate admin-only workflow on `main` still has a `push` trigger for `admin/**`, `icons/**`, and itself. This is a **merge blocker**, not an unavoidable blocker for a controlled release from the consolidated branch.
+- The consolidated branch contains manual-only public/admin deployment workflows. The safe release path, if approved, is to keep the candidate on `integration/consolidated-platform` and dispatch the full static-assets workflow from that branch with its exact confirmation. Do not merge or push these admin assets to `main` first.
+- Before any future merge to `main`, change `deploy-admin-ui-only.yml` to manual-only and review the merge separately.
+- Production is still not ready today because the production migrations/functions have not been applied and the authenticated positive-role/image lifecycle and sponsored-ad lifecycle tests remain unexecuted. This correction only clarifies the deployment route; it does not close those release gates.
