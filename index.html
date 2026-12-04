@@ -521,14 +521,10 @@ async function loadMine(){
 }
 async function previewAdminListing(id){
  if(role!=="admin"){toast("هذه المعاينة متاحة لمدير المنصة فقط");return}
- const {data,error}=await sb.from("listings").select("*").eq("id",id).single();
- if(error||!data){
-  toast("تعذر فتح معاينة الإعلان: "+(error?.message||"الإعلان غير متاح"));
-  return;
- }
- const x=fmt(data);
- $("dTitle").textContent=x.title||"معاينة الإعلان";
- const imageUrls=[];
+ try{
+  const {data,error}=await sb.from("listings").select("*").eq("id",id).single();
+  if(error||!data)throw error||new Error("الإعلان غير متاح");
+  const x=fmt(data),imageUrls=[];
   for(const image of (x.images||[])){
    if(typeof image==="string"&&image.startsWith("draft:")){
     const path=image.slice(6);
@@ -538,10 +534,12 @@ async function previewAdminListing(id){
     imageUrls.push(signed.signedUrl);
    }else if(typeof image==="string")imageUrls.push(image);
   }
+  $("dTitle").textContent=x.title||"معاينة الإعلان";
   const imgs=imageUrls.map(u=>`<img src="${esc(u)}" alt="صورة العقار" loading="lazy">`).join("");
- const statusLabel=x.status==="pending"?"بانتظار موافقة المدير":x.status==="published"?"منشور":x.status==="rejected"?"مرفوض":esc(x.status||"غير محدد");
- $("dContent").innerHTML=`<div class="notice">معاينة خاصة بلوحة الإدارة — حالة الإعلان: <b>${statusLabel}</b>. فتح المعاينة لا ينشر الإعلان ولا يغيّر حالته.</div><div class="muted">📍 ${esc(x.gov||"")} ${x.area?"– "+esc(x.area):""}</div><div class="price" style="margin:8px 0">${money(x)}</div><div class="meta">${esc(x.deal||"")} · ${esc(x.type||"")}${x.size?" · "+esc(x.size)+" م²":""}${x.rooms?" · "+esc(x.rooms)+" غرف":""}${x.floor?" · الطابق: "+esc(x.floor):""}${x.ownership?" · الملكية: "+esc(x.ownership):""}${x.salons!==""?" · الصالونات: "+esc(x.salons):""}${x.balcony?" · "+esc(x.balcony):""}</div>${imgs?`<div class="gallery">${imgs}</div>`:'<p class="muted">لا توجد صور مرفقة بهذا الإعلان.</p>'}<h3>وصف العقار</h3><p style="white-space:pre-wrap">${esc(x.desc||"لا يوجد وصف إضافي.")}</p><p><b>رقم واتساب:</b> <span dir="ltr">${esc(x.phone||"غير متوفر")}</span></p>`;
- $("detailModal").classList.remove("hidden");
+  const statusLabel=x.status==="pending"?"بانتظار موافقة المدير":x.status==="published"?"منشور":x.status==="rejected"?"مرفوض":esc(x.status||"غير محدد");
+  $("dContent").innerHTML=`<div class="notice">معاينة خاصة بلوحة الإدارة — حالة الإعلان: <b>${statusLabel}</b>. فتح المعاينة لا ينشر الإعلان ولا يغيّر حالته.</div><div class="muted">📍 ${esc(x.gov||"")} ${x.area?"– "+esc(x.area):""}</div><div class="price" style="margin:8px 0">${money(x)}</div><div class="meta">${esc(x.deal||"")} · ${esc(x.type||"")}${x.size?" · "+esc(x.size)+" م²":""}${x.rooms?" · "+esc(x.rooms)+" غرف":""}${x.floor?" · الطابق: "+esc(x.floor):""}${x.ownership?" · الملكية: "+esc(x.ownership):""}${x.salons!==""?" · الصالونات: "+esc(x.salons):""}${x.balcony?" · "+esc(x.balcony):""}</div>${imgs?`<div class="gallery">${imgs}</div>`:'<p class="muted">لا توجد صور مرفقة بهذا الإعلان.</p>'}<h3>وصف العقار</h3><p style="white-space:pre-wrap">${esc(x.desc||"لا يوجد وصف إضافي.")}</p><p><b>رقم واتساب:</b> <span dir="ltr">${esc(x.phone||"غير متوفر")}</span></p>`;
+  $("detailModal").classList.remove("hidden");
+ }catch(error){toast("تعذر فتح معاينة الإعلان: "+(error.message||"خطأ غير معروف"))}
 }
 async function compress(file){
  return new Promise((resolve,reject)=>{
