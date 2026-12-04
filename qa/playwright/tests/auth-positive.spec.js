@@ -849,7 +849,7 @@ test.describe('Auth email flow UI (email delivery is mocked; no messages are sen
     await expect(page.locator('#authMessage')).toContainText('تم طلب إرسال رابط الاستعادة');
     expect(recoveryRequest).toBeTruthy();
     expect(recoveryRequest.body.email).toBe('qa-auth-recovery@example.invalid');
-    expect(new URL(recoveryRequest.url).searchParams.get('redirect_to')).toBe(`${new URL(page.url()).origin}/?recovery=1`);
+    expect(new URL(recoveryRequest.url).searchParams.get('redirect_to')).toBe(`${new URL(page.url()).origin}/`);
   });
 
   test('PASSWORD_RECOVERY event is captured even while maintenance check is pending', async ({ page }) => {
