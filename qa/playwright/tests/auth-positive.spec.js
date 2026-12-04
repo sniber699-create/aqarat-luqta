@@ -500,4 +500,76 @@ test.describe('Authenticated QA role boundaries (isolated test project only)', (
     }
   });
 
+  test('office manager can upload, publicly read, and delete an office identity image', async ({ request }) => {
+    const managerToken = await signIn(request, qa.manager);
+    const employeeToken = await signIn(request, qa.employee);
+    const dashboard = await invoke(request, 'manager-api', 'get_dashboard', managerToken);
+    expect(dashboard.status()).toBe(200);
+    const { office } = await dashboard.json();
+    expect(office?.id).toMatch(/^[0-9a-f-]{36}$/i);
+
+    const imageBytes = Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/mWQAAAAASUVORK5CYII=',
+      'base64',
+    );
+    const managerPath = `${office.id}/${crypto.randomUUID()}.png`;
+    const employeePath = `${office.id}/${crypto.randomUUID()}.png`;
+    const authHeaders = (token) => ({
+      apikey: TEST_KEY,
+      Authorization: `Bearer ${token}`,
+    });
+    let uploaded = false;
+
+    try {
+      const employeeUpload = await request.post(
+        `${TEST_URL}/storage/v1/object/office-assets/${employeePath}`,
+        {
+          headers: { ...authHeaders(employeeToken), 'Content-Type': 'image/png', 'x-upsert': 'false' },
+          data: imageBytes,
+        },
+      );
+      expect([400, 403], 'employees must not upload office identity assets').toContain(employeeUpload.status());
+
+      const upload = await request.post(
+        `${TEST_URL}/storage/v1/object/office-assets/${managerPath}`,
+        {
+          headers: { ...authHeaders(managerToken), 'Content-Type': 'image/png', 'x-upsert': 'false' },
+          data: imageBytes,
+        },
+      );
+      expect(upload.status(), 'active office manager must upload an identity image to their own office folder').toBe(200);
+      uploaded = true;
+
+      const publicUrl = `${TEST_URL}/storage/v1/object/public/office-assets/${managerPath}`;
+      const publicRead = await request.get(publicUrl);
+      const publicBytes = await publicRead.body();
+      expect(publicRead.status(), 'office identity image must be publicly readable').toBe(200);
+      expect(Buffer.from(publicBytes).equals(imageBytes)).toBe(true);
+
+      const deleteResponse = await request.delete(
+        `${TEST_URL}/storage/v1/object/office-assets`,
+        {
+          headers: { ...authHeaders(managerToken), 'Content-Type': 'application/json' },
+          data: { prefixes: [managerPath] },
+        },
+      );
+      expect(deleteResponse.status(), 'active office manager must delete their own identity image').toBe(200);
+      uploaded = false;
+
+      const afterDelete = await request.get(publicUrl);
+      expect([400, 404]).toContain(afterDelete.status());
+    } finally {
+      if (uploaded) {
+        const cleanup = await request.delete(
+          `${TEST_URL}/storage/v1/object/office-assets`,
+          {
+            headers: { ...authHeaders(managerToken), 'Content-Type': 'application/json' },
+            data: { prefixes: [managerPath] },
+          },
+        );
+        expect([200, 404]).toContain(cleanup.status());
+      }
+    }
+  });
+
 });
