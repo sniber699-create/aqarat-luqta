@@ -188,3 +188,32 @@ Read-only investigation was performed against both existing Supabase projects. N
 - Change commit: `60e154514129e9a1db1c556f4cad8da16a6207d0`. The resulting workflow was fetched again and verified to contain no `push` trigger and an unconditional confirmation step.
 - This change does not deploy anything. The current `main` branch remains unchanged until an explicitly approved future integration/merge; production Cloudflare Workers were not touched.
 - The public Cloudflare deployment workflow was also inspected: it is manual-only and requires exact `DEPLOY` confirmation.
+
+## 2026-12-04 follow-up: migration inventory and sponsored-ads production guard gap
+
+A second read-only pass compared the actual test and production migration ledgers, public table columns, and named constraints.
+
+### Migration provenance
+
+- The consolidated branch's tracked migration directory contains the production office-system migration, sponsored-ads base migration, office security migration, maintenance migration, and `20261203233537_sponsored_ads_activation_requires_creative.sql`.
+- The test project's migration ledger additionally contains `add_listing_sold_tracking`, `safe_delete_sold_listing_preserve_history`, and `add_rental_completion_tracking`, but no corresponding SQL files exist in the consolidated branch's tracked migration directory. The four test-only columns (`sold_at`, `sold_by`, `rented_at`, `rented_by`) therefore have no recoverable migration source in the current branch. Do not reconstruct them from column names alone.
+- The test ledger's `test_base_schema_only` and `test_auth_profile_trigger` entries are test-environment setup, not production migrations. Test and production ledgers are not interchangeable.
+
+### Sponsored-ad activation invariant
+
+- Both projects have the payment/date/placement activation constraint and the original `sponsored_ads_creative_present` constraint.
+- Test additionally has `sponsored_ads_active_requires_final_creative`, matching the tracked migration `20261203233537_sponsored_ads_activation_requires_creative.sql`.
+- Production does **not** have that additional constraint, and production still runs `sponsored-ads-api v2` while test runs v11. The consolidated branch contains the stronger server-side metadata inspection and activation validation.
+- This is a real test/production safety gap: the production database currently lacks the extra DB-level rule that blocks activation of an image/video campaign without a final creative. No active campaign data or test campaigns were created during this review. Do not activate image/video sponsored ads in production until the production DB guard and matching function implementation are reconciled through a reviewed, explicitly approved release.
+
+### Office-system parity
+
+- The tracked `20261203050846_office_system_production.sql` is present in the branch and is recorded in production's migration ledger (production records it under version `20261203050846` as `20261203_office_system_production`; test has a reviewed9 test variant). The core office/listing schema sampled earlier matches between projects apart from the test-only sold/rented tracking fields.
+- Public production currently has zero listings with `office_id`, so the latent sold/rented RPC difference does not currently affect public office listings. It must be resolved before introducing office-linked published listings.
+
+### Release gate decision
+
+- Do not promote test DB schema wholesale to production.
+- Before any production release, prepare a narrowly scoped, reviewed migration for the sponsored-ad final-creative constraint, and review the corresponding Edge Function v11 delta against production v2. This remains a future release action and requires explicit approval.
+- Recover the sold/rented feature's original migration and source, or formally exclude that test-only feature and remove its environment-only drift only after a separately reviewed plan. No speculative migration was generated.
+- This pass made no changes to either Supabase database, Auth, grants, RLS, Edge Functions, Cloudflare, or production records. No paid service or new project was created.
