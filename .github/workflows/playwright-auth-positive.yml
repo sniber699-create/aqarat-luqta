@@ -17,7 +17,7 @@ permissions:
 jobs:
   authenticated-roles:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 15
     steps:
       - name: Check whether isolated QA credentials are configured
         id: qa-secrets
@@ -49,12 +49,22 @@ jobs:
       - name: Install test dependencies
         working-directory: qa/playwright
         run: npm install --no-audit --no-fund
+      - name: Prepare isolated test site
+        if: steps.qa-secrets.outputs.ready == 'true'
+        working-directory: qa/playwright
+        env:
+          SUPABASE_TEST_URL: https://aapduimdllxsqgohmnad.supabase.co
+          SUPABASE_TEST_PUBLISHABLE_KEY: sb_publishable_zzKEGJKAyRRM4UJ--IZ-BQ_ecWHgjTh
+        run: node prepare-test-site.js
+      - name: Install Chromium for authenticated UI checks
+        if: steps.qa-secrets.outputs.ready == 'true'
+        working-directory: qa/playwright
+        run: npx playwright install --with-deps chromium
       - name: Run authenticated QA checks
         if: steps.qa-secrets.outputs.ready == 'true'
         working-directory: qa/playwright
         env:
           CI: 'true'
-          API_ONLY: 'true'
           SUPABASE_TEST_URL: https://aapduimdllxsqgohmnad.supabase.co
           SUPABASE_TEST_PUBLISHABLE_KEY: sb_publishable_zzKEGJKAyRRM4UJ--IZ-BQ_ecWHgjTh
           QA_MANAGER_EMAIL: ${{ secrets.QA_MANAGER_EMAIL }}
