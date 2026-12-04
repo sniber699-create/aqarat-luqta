@@ -758,12 +758,42 @@ test.describe('Office manager branding UI (isolated QA project)', () => {
       });
       if (restoreOffice.status() !== 200) cleanupErrors.push(`restore office profile: HTTP ${restoreOffice.status()}`);
 
-      if (newPaths.length) {
-        const remove = await request.delete(`${TEST_URL}/storage/v1/object/office-assets`, {
-          headers: { ...authHeaders, 'Content-Type': 'application/json' },
-          data: { prefixes: [...new Set(newPaths)] },
-        });
-        if (![200, 204].includes(remove.status())) cleanupErrors.push(`remove test assets: HTTP ${remove.status()}`);
+      // Reconcile against the authoritative Storage listing, not only request events.
+      // This also cleans orphaned test uploads left by an interrupted/overlapping prior run.
+      const keepPaths = new Set([office.logo_url, office.cover_url].filter(Boolean).map(getAssetPath));
+      const listOfficeAssets = () => request.post(`${TEST_URL}/storage/v1/object/list/office-assets`, {
+        headers: { ...authHeaders, 'Content-Type': 'application/json' },
+        data: { prefix: `${office.id}/`, limit: 100, offset: 0 },
+      });
+      const beforeCleanup = await listOfficeAssets();
+      if (beforeCleanup.status() !== 200) {
+        cleanupErrors.push(`list office assets before cleanup: HTTP ${beforeCleanup.status()}`);
+      } else {
+        const listed = await beforeCleanup.json();
+        const orphanPaths = listed.map(object => {
+          const name = String(object.name || '');
+          return name.startsWith(`${office.id}/`) ? name : `${office.id}/${name}`;
+        }).filter(path => !keepPaths.has(path));
+        if (orphanPaths.length) {
+          const remove = await request.delete(`${TEST_URL}/storage/v1/object/office-assets`, {
+            headers: { ...authHeaders, 'Content-Type': 'application/json' },
+            data: { prefixes: orphanPaths },
+          });
+          if (![200, 204].includes(remove.status())) cleanupErrors.push(`remove orphan office assets: HTTP ${remove.status()}`);
+        }
+        const afterCleanup = await listOfficeAssets();
+        if (afterCleanup.status() !== 200) {
+          cleanupErrors.push(`verify office asset cleanup: HTTP ${afterCleanup.status()}`);
+        } else {
+          const remaining = await afterCleanup.json();
+          const remainingPaths = remaining.map(object => {
+            const name = String(object.name || '');
+            return name.startsWith(`${office.id}/`) ? name : `${office.id}/${name}`;
+          });
+          if (remainingPaths.length !== keepPaths.size || remainingPaths.some(path => !keepPaths.has(path))) {
+            cleanupErrors.push(`office asset folder not restored exactly: ${remainingPaths.join(', ')}`);
+          }
+        }
       }
       expect(cleanupErrors, 'The QA office branding fixture and uploaded images must be fully restored/removed').toEqual([]);
     }
