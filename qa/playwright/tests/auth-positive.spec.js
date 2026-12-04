@@ -5,8 +5,8 @@ const TEST_KEY = process.env.SUPABASE_TEST_PUBLISHABLE_KEY || '';
 
 const qa = {
   manager: { email: process.env.QA_MANAGER_EMAIL, password: process.env.QA_MANAGER_PASSWORD },
-  employee: { email: process.env.QA_EMPLOYEE_EMAIL, password: process.env.QA_EMPLOYEE_PASSWORD },
-  admin: { email: process.env.QA_ADMIN_EMAIL, password: process.env.QA_ADMIN_PASSWORD },
+  employee: { email: process.env.QA_EMPLOYEE_EMAIL || 'ahmadkhadra242@gmail.com', password: process.env.QA_EMPLOYEE_PASSWORD },
+  admin: { email: process.env.QA_ADMIN_EMAIL || 'sniber699@gmail.com', password: process.env.QA_ADMIN_PASSWORD },
 };
 
 const qaEmails = Object.values(qa).map((account) => String(account.email || '').trim().toLowerCase());
