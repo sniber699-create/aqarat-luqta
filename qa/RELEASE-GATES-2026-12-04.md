@@ -559,3 +559,46 @@ Using existing QA fixture identities only, Postgres was set to the `authenticate
 - The consolidated branch contains manual-only public/admin deployment workflows. The safe release path, if approved, is to keep the candidate on `integration/consolidated-platform` and dispatch the full static-assets workflow from that branch with its exact confirmation. Do not merge or push these admin assets to `main` first.
 - Before any future merge to `main`, change `deploy-admin-ui-only.yml` to manual-only and review the merge separately.
 - Production is still not ready today because the production migrations/functions have not been applied and the authenticated positive-role/image lifecycle and sponsored-ad lifecycle tests remain unexecuted. This correction only clarifies the deployment route; it does not close those release gates.
+
+
+## 2026-12-04 follow-up: office employee editing fix and latest QA verification
+
+### Functional gap found and fixed on the consolidated branch
+
+- The public account page showed an **Edit** action for office listings assigned to an employee, but the `manager-api.update_my_listing` handler previously accepted only personal listings where `office_id IS NULL`. As a result, an office employee could see the edit button but the save request was rejected.
+- The same route was also used by the platform-admin moderation UI to edit pending listings, but it did not permit an admin to edit another user's pending listing.
+- Fixed `supabase/functions/manager-api/index.ts` on `integration/consolidated-platform`:
+  - an active employee may edit only a listing assigned to that employee in the same active office;
+  - after reassignment, the previous assignee is denied and the new assignee is authorized, even if `owner_id` remains the original creator;
+  - platform admins may edit pending listings through the moderation UI;
+  - office-listing edits do not overwrite the office's private WhatsApp/contact record from the employee/admin form;
+  - edits return the listing to `pending` for review and do not allow changing `office_id` or `assigned_to`.
+- Added opt-in authenticated Playwright coverage for employee reassignment/edit boundaries, admin moderation edit, employee direct-delete denial, and manager edit/delete. The test is designed to create and remove its own temporary listing and does not create a persistent delete-request row.
+- Added `update_my_listing` to the API unauthenticated-action matrix.
+
+### Verification after the code change
+
+- Deno workflow runs [47263945101](https://github.com/sniber699-create/aqarat-luqta/actions/runs/47263945101) and [47263931076](https://github.com/sniber699-create/aqarat-luqta/actions/runs/47263931076) completed successfully: **12 Deno unit tests passed**, and `deno check` passed for manager-api, admin-api, and sponsored-ads-api.
+- Browser smoke run [47264026078](https://github.com/sniber699-create/aqarat-luqta/actions/runs/47264026078) completed successfully: **84 passed, 11 skipped**. The 11 skips include the opt-in authenticated role/image-flow suite; they are not counted as passing.
+- API boundary run [47264026038](https://github.com/sniber699-create/aqarat-luqta/actions/runs/47264026038) completed successfully: **69 passed**, including missing/invalid-session checks for `update_my_listing`.
+- The authenticated role workflow completed at the job level, but its actual test step was skipped because the six isolated QA credential secrets remain unconfigured.
+- Deployed the branch manager-api to the **QA project only** as version 30 and compared its entrypoint plus shared site-URL helper byte-for-byte with the branch; both match exactly. QA function versions are now admin-api v36, manager-api v30, sponsored-ads-api v12. Production remains unchanged at v4, v1, and v2 respectively.
+
+### Transactional database role tests retained
+
+- The read-only/rollback RLS matrix recorded above remains valid: manager, employee, and admin listing/member visibility; employee direct-delete denial; manager delete allowed within rollback; assignment-before-removal RPC behavior.
+- No database schema, grants, policies, Auth settings, or persistent sample rows were changed in this follow-up.
+
+### One-time QA runner attempt — not counted as a product test
+
+- A temporary, token-protected QA-only runner was deployed to provision disposable users and attempt the authenticated office/image lifecycle. Its first fixture failed at the office-assignment assertion because the runner's user client did not establish the expected authenticated office context. This is a harness failure; it is **not** evidence that the application feature passed or failed.
+- The runner's `finally` cleanup completed. Follow-up counts confirmed **0** temporary QA users, offices, listings, delete requests, and property-image objects remained.
+- The runner was immediately replaced with a JWT-protected **410 disabled stub** (QA function version 2, `verify_jwt=true`). It is not part of the product or production deployment.
+- No image bytes were uploaded in this attempt, so the full Storage binary lifecycle remains unverified.
+
+### Current release gate
+
+- The employee-edit/admin-moderation code gap is fixed on the consolidated branch and the updated manager-api is deployed to QA.
+- Browser, API-boundary, and Deno/type-check suites are green.
+- Positive authenticated manager/employee/admin API tests and the real Storage upload → signed preview → publish → public download → cleanup cycle remain open. Production migration/function parity and the narrowly scoped release package also remain open.
+- No production database, Auth configuration, Edge Function, Cloudflare Worker, or user data was changed.
