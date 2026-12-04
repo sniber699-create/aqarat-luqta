@@ -510,7 +510,7 @@ test.describe('Office asset Storage lifecycle (isolated QA project)', () => {
     const officeId = dashboard.office?.id;
     expect(officeId, 'QA manager dashboard must return its office ID').toBeTruthy();
 
-    const imagePath = `${officeId}/qa-office-asset-${Date.now()}.png`;
+    const imagePath = `${officeId}/${require('node:crypto').randomUUID()}.png`;
     const imageBytes = Buffer.from(
       'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADUlEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC',
       'base64',
