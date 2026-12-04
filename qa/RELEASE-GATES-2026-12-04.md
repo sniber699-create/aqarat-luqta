@@ -692,3 +692,11 @@ Using existing QA fixture identities only, Postgres was set to the `authenticate
 - Scoped package workflow [47294205673](https://github.com/sniber699-create/aqarat-luqta/actions/runs/47294205673) completed successfully and produced artifact **15821990678**, size 1,090,510 bytes, SHA-256 `bd3cd5b55b8e40db436354a1f5ce32101860701ee6c74ec9f7343e1294c08d3e`.
 - Remaining release gates include end-to-end signup email confirmation, admin resend-confirmation, password-recovery email delivery/return flow, office-manager UI logo/cover save and public branding verification, and final production migration/function/config parity review. The 12 smoke-job skips are covered by the separate authenticated workflow and are not an outstanding test gap. The candidate remains **NOT APPROVED FOR PRODUCTION**.
 - No production database, Auth configuration, Storage, Edge Function, Cloudflare Worker, or user data was changed.
+
+
+## Final package refresh after QA evidence and status-script reconciliation
+
+- Updated the candidate status generator so future packages no longer report the authenticated role and property-image tests as unexecuted. The 12 cases skipped in the anonymous browser-smoke job are the same opt-in tests that ran separately and passed 12/12 in the authenticated workflow.
+- Final package build [47294875762](https://github.com/sniber699-create/aqarat-luqta/actions/runs/47294875762) completed successfully from commit `bbec970a47bbc0667b6a6eb188149d553bd4f632`. Artifact **15821967269**, size 1,091,604 bytes; outer artifact digest `sha256:5b2ede962395bc6f70241d02b6fa52fe240d50e56ba5429c72f1ae48ec858398`.
+- Downloaded and independently verified the package: outer sidecar SHA-256 matched; inner ZIP integrity passed; all **71/71** SHA256SUMS entries matched; all **8/8** JavaScript files passed `node --check`; packaged RELEASE-STATUS correctly says **NOT APPROVED FOR PRODUCTION** and reflects the 12 authenticated passes and remaining email/UI/parity gates.
+- This was a package/documentation refresh only. No production service was deployed or modified.
