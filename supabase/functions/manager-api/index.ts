@@ -20,7 +20,8 @@ Deno.serve(async(req)=>{
    if(value===null||value===undefined||value==="")return null;
    const raw=String(value);let parsed:URL;try{parsed=new URL(raw)}catch{throw new Error("رابط شعار أو غلاف المكتب غير صالح.");}
    const projectOrigin=new URL(url).origin,officeAssetPrefix=`/storage/v1/object/public/office-assets/${officeId}/`;
-   if(parsed.protocol!=="https:"||parsed.origin!==projectOrigin||!parsed.pathname.startsWith(officeAssetPrefix))throw new Error("يجب أن تكون صور المكتب مرفوعة ضمن مجلد هذا المكتب فقط.");
+   const filename=parsed.pathname.startsWith(officeAssetPrefix)?parsed.pathname.slice(officeAssetPrefix.length):"";
+   if(parsed.protocol!=="https:"||parsed.origin!==projectOrigin||parsed.search||parsed.hash||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(?:jpg|png|webp)$/i.test(filename))throw new Error("يجب أن تكون صور المكتب مرفوعة ضمن مجلد هذا المكتب فقط وباسم ملف صالح.");
    return parsed.toString();
   };
   const body=await req.json().catch(()=>({})),action=String(body.action||"");
@@ -317,7 +318,7 @@ Deno.serve(async(req)=>{
    if(!["للبيع","للإيجار"].includes(dealType))return respond({error:"نوع العرض غير صحيح."},400);
    if(!Number.isFinite(price)||price<0)return respond({error:"السعر يجب أن يكون رقماً موجباً أو صفراً."},400);
    if(!["ل.س","$","€"].includes(currency))return respond({error:"العملة غير صحيحة."},400);
-   const areaM2=body.area_m2===null||body.area_m2===""?null:Number(body.area_m2),rooms=body.rooms===null||body.rooms===""?null:Number(body.rooms);
+   const areaM2=body.area_m2===null||body.area_m2===undefined||body.area_m2===""?null:Number(body.area_m2),rooms=body.rooms===null||body.rooms===undefined||body.rooms===""?null:Number(body.rooms);
    const salonCount=body.salon_count===null||body.salon_count===""||body.salon_count===undefined?null:Number(body.salon_count);
    if(salonCount!==null&&(!Number.isInteger(salonCount)||salonCount<0||salonCount>20))return respond({error:"عدد الصالونات غير صحيح."},400);
    if(areaM2!==null&&(!Number.isFinite(areaM2)||areaM2<0))return respond({error:"المساحة غير صحيحة."},400);
