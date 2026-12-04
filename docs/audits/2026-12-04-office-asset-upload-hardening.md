@@ -26,8 +26,8 @@ QA/release-candidate source only. No Supabase schema, Storage objects, Edge Func
 - Inline JavaScript in `cloudflare/public/office-manager.html` passed `node --check`.
 - Local mocked tests passed for valid JPEG/PNG/WebP signatures, mismatched signatures, unsupported MIME, zero-byte and over-5-MiB rejection, missing office identity, foreign-office path rejection, and cleanup-path deduplication.
 
-## Remaining limitation
-These checks do not constitute a live binary Storage lifecycle test. No authenticated QA manager session was available to perform a real upload, public download, replacement, and deletion through Supabase Storage. Existing QA metadata and RLS probes are not evidence of a complete binary transfer. Keep the release gate open until that test is completed.
+## Verification status at initial review
+At the time of the initial source review, no live binary Storage lifecycle test had been run, so the release gate remained open. This limitation was superseded by the live QA lifecycle evidence recorded below. The office-manager UI save/replacement/public-branding flow remains open.
 
 ## Follow-up hardening — strict object-path validation
 - The manager UI cleanup helper now accepts only a URL from this Supabase project with exactly two path components: the current office UUID folder and a UUID-based filename ending in .jpg, .png, or .webp.
