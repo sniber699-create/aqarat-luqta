@@ -1,6 +1,12 @@
 name: Playwright authenticated QA role checks
 
 on:
+  push:
+    branches:
+      - integration/consolidated-platform
+    paths:
+      - 'qa/playwright/**'
+      - '.github/workflows/playwright-auth-positive.yml'
   workflow_dispatch:
 
 permissions:
