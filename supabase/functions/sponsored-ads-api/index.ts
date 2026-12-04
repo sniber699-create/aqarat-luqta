@@ -1,5 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { validateSponsoredCreativeMetadata } from "./sponsored-creative.ts";
+import { inferSponsoredCreativeType, validateSponsoredCreativeMetadata } from "./sponsored-creative.ts";
 // Stored creative metadata policy is covered by the isolated Deno unit suite.
 
 const cors = {
@@ -214,10 +214,10 @@ Deno.serve(async (req) => {
       const requestId = String(body.request_id || "");
       const fileName = String(body.file_name || "").split(/[\\/]/).pop() || "creative";
       const contentType = String(body.content_type || "").toLowerCase();
-      const creativeType = String(body.creative_type || "");
+      const creativeType = inferSponsoredCreativeType(contentType, body.creative_type);
       const fileSize = Number(body.file_size || 0);
       if (!uuidPattern.test(requestId)) return respond({ error: "معرّف طلب الإعلان غير صالح." }, 400);
-      if (!["image", "video"].includes(creativeType)) return respond({ error: "نوع الإعلان لا يقبل ملفاً مرفقاً." }, 400);
+      if (!creativeType) return respond({ error: "نوع الإعلان لا يقبل ملفاً مرفقاً أو لا يطابق نوع الملف." }, 400);
       if (!allowedMime.has(contentType)) return respond({ error: "نوع الملف غير مدعوم. استخدم صورة JPG أو PNG أو WebP أو فيديو MP4 أو WebM." }, 400);
       if (creativeType === "image" && !contentType.startsWith("image/")) return respond({ error: "نوع الإعلان صورة؛ ارفع ملف صورة." }, 400);
       if (creativeType === "video" && !contentType.startsWith("video/")) return respond({ error: "نوع الإعلان فيديو؛ ارفع ملف فيديو." }, 400);
