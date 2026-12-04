@@ -126,11 +126,13 @@ test('deployed QA Pages preview serves the public, office, manager, and admin pa
   await expect(page.locator('#login')).toBeVisible();
   await expect(page.locator('#loginBtn')).toBeVisible();
 
-  const manifestResponse = await page.request.get(preview + '/manifest.webmanifest');
+  const manifestResponse = await page.request.get(preview + '/admin/manifest.webmanifest');
   expect(manifestResponse.status()).toBe(200);
   const adminManifest = await manifestResponse.json();
   expect(adminManifest.display).toBe('standalone');
-  const serviceWorkerResponse = await page.request.get(preview + '/admin-sw.js');
+  expect(adminManifest.start_url).toBe('/admin/');
+  expect(adminManifest.scope).toBe('/admin/');
+  const serviceWorkerResponse = await page.request.get(preview + '/admin/admin-sw.js');
   expect(serviceWorkerResponse.status()).toBe(200);
   expect(await serviceWorkerResponse.text()).toContain('Intentionally does not cache');
 
