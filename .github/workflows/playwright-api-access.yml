@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - integration/consolidated-platform
+      - release/production-candidate-2026-12-04
     paths:
       - 'qa/playwright/**'
       - 'supabase/functions/sponsored-ads-api/**'
