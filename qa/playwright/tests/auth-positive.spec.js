@@ -491,3 +491,71 @@ test.describe('Authenticated QA role boundaries (isolated test project only)', (
   });
 
 });
+
+// This isolated test needs only one QA office-manager account. It exercises
+// the real Storage API without relying on the full three-role identity set.
+test.describe('Office asset Storage lifecycle (isolated QA project)', () => {
+  test.skip(!qa.manager.email || !qa.manager.password, 'Configure QA_MANAGER_EMAIL and QA_MANAGER_PASSWORD in CI secrets.');
+
+  test.beforeEach(() => {
+    assertIsolatedTestConfig();
+  });
+
+  test('office manager can upload, publicly read, and delete an office identity image', async ({ request }) => {
+    const token = await signIn(request, qa.manager);
+    const authHeaders = { apikey: TEST_KEY, Authorization: `Bearer ${token}` };
+    const dashboardResponse = await invoke(request, 'manager-api', 'get_dashboard', token);
+    expect(dashboardResponse.status(), 'QA manager must have an active office').toBe(200);
+    const dashboard = await dashboardResponse.json();
+    const officeId = dashboard.office?.id;
+    expect(officeId, 'QA manager dashboard must return its office ID').toBeTruthy();
+
+    const imagePath = `${officeId}/qa-office-asset-${Date.now()}.png`;
+    const imageBytes = Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADUlEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC',
+      'base64',
+    );
+    const publicUrl = `${TEST_URL}/storage/v1/object/public/office-assets/${imagePath}`;
+    let uploaded = false;
+
+    try {
+      const upload = await request.post(
+        `${TEST_URL}/storage/v1/object/office-assets/${imagePath}`,
+        {
+          headers: { ...authHeaders, 'Content-Type': 'image/png', 'x-upsert': 'false' },
+          data: imageBytes,
+        },
+      );
+      expect([200, 201], 'Active office manager must be allowed to upload an office asset').toContain(upload.status());
+      uploaded = true;
+
+      const publicRead = await request.get(publicUrl);
+      expect(publicRead.status(), 'Office asset must be publicly readable').toBe(200);
+      expect(Buffer.from(await publicRead.body()).equals(imageBytes)).toBe(true);
+
+      const remove = await request.delete(
+        `${TEST_URL}/storage/v1/object/office-assets`,
+        {
+          headers: { ...authHeaders, 'Content-Type': 'application/json' },
+          data: { prefixes: [imagePath] },
+        },
+      );
+      expect([200, 204], 'Office manager must be allowed to delete their office asset').toContain(remove.status());
+      uploaded = false;
+
+      const afterDelete = await request.get(publicUrl);
+      expect([400, 404], 'Deleted office asset must no longer be publicly readable').toContain(afterDelete.status());
+    } finally {
+      if (uploaded) {
+        const cleanup = await request.delete(
+          `${TEST_URL}/storage/v1/object/office-assets`,
+          {
+            headers: { ...authHeaders, 'Content-Type': 'application/json' },
+            data: { prefixes: [imagePath] },
+          },
+        );
+        expect([200, 204, 404], 'QA office asset must be cleaned up').toContain(cleanup.status());
+      }
+    }
+  });
+});
