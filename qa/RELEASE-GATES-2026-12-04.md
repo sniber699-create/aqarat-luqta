@@ -362,3 +362,10 @@ No source application code, database, Auth settings, RLS, grants, Edge Function 
 - The final reassignment function restores the saved private WhatsApp number when an office listing is returned to personal ownership, and deletes the private-contact row. The office listing trigger keeps employee-created office listings assigned to the authenticated employee and stores the private contact separately.
 - This was a source-level SQL review only. It does not establish that the full migration replays cleanly against a fresh database or that all role combinations pass runtime tests. The migration is already recorded in production history, so do not rerun it or attempt to replay it as a repair. Keep production unchanged.
 - No additional schema discrepancy or safe standalone code correction was established by this pass. Remaining runtime/production gates are unchanged.
+
+
+## 2026-12-04 follow-up: password recovery UI retained
+
+- Confirmed the consolidated `index.html` includes the `نسيت كلمة المرور؟` action, Supabase `resetPasswordForEmail` request, recovery-link confirmation panel, and a dedicated in-modal `تعيين كلمة مرور جديدة` form using `auth.updateUser({ password })`.
+- The `PASSWORD_RECOVERY` auth event opens the recovery modal immediately before profile/public-data loading, avoiding a delayed or hidden password form. The token-hash recovery route also displays a confirmation step before allowing the new password to be saved.
+- This existing flow is retained as a release requirement; no password or account data was changed. The end-to-end email delivery and password update still require an isolated QA account to validate fully, which is not currently provisioned. Do not claim that full authenticated recovery has been runtime-tested.
