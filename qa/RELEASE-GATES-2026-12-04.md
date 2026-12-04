@@ -369,3 +369,11 @@ No source application code, database, Auth settings, RLS, grants, Edge Function 
 - Confirmed the consolidated `index.html` includes the `نسيت كلمة المرور؟` action, Supabase `resetPasswordForEmail` request, recovery-link confirmation panel, and a dedicated in-modal `تعيين كلمة مرور جديدة` form using `auth.updateUser({ password })`.
 - The `PASSWORD_RECOVERY` auth event opens the recovery modal immediately before profile/public-data loading, avoiding a delayed or hidden password form. The token-hash recovery route also displays a confirmation step before allowing the new password to be saved.
 - This existing flow is retained as a release requirement; no password or account data was changed. The end-to-end email delivery and password update still require an isolated QA account to validate fully, which is not currently provisioned. Do not claim that full authenticated recovery has been runtime-tested.
+
+
+## 2026-12-04 follow-up: integration branch merge scope
+
+- Compared `main` with `integration/consolidated-platform`: the integration branch is 163 commits ahead and 0 behind, sharing the current main tip as its merge base.
+- The compare includes 34 changed paths spanning application UI, Edge Functions, SQL migrations, snapshots, workflows, QA, and audit documentation. Therefore, merging the entire branch is a broad release operation, not a narrow deployment-workflow fix.
+- Do not merge the full integration branch directly to main as a shortcut. Before any production release, prepare and review a deliberately scoped release set, validate its migration/function dependency order, and keep the deployment workflow manual-confirmation guard in the release set. No merge or deployment was performed in this review.
+- Reconfirmed that the main-branch admin-only workflow still has a push trigger for admin assets and only validates `DEPLOY-ADMIN` on manual dispatch. The integration copy removes the push trigger and always validates the confirmation. The production static-assets workflow is already manual-only and validates `DEPLOY` unconditionally.
