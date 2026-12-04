@@ -293,8 +293,6 @@ Deno.serve(async(req)=>{
    }catch(error){if(moved.copied.length){const {error:rollbackError}=await admin.storage.from("property-images-draft-qa").remove(moved.copied);if(rollbackError)console.error("Draft rollback after manager update failed:",rollbackError.message);}throw error;}
    const cleanupOk=await cleanupPrivatizedPublicImages(moved.publicSources);
    return respond({ok:true,message:"تم حفظ التعديلات وإعادة الإعلان للمراجعة.",cleanup_warning:!cleanupOk});
-   if(error)throw error;if(!updated)return respond({error:"الإعلان غير موجود ضمن إعلانات مكتبك."},404);
-   return respond({ok:true,message:"تم حفظ تعديلات الإعلان."});
   }
   if(action==="review_delete_request"){
    const requestId=String(body.request_id||""),decision=String(body.decision||"");
