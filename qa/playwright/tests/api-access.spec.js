@@ -65,3 +65,15 @@ test('public active sponsored ads remain readable without a session', async ({ r
   const body = await response.json();
   expect(Array.isArray(body.ads)).toBe(true);
 });
+
+test('private draft image bucket denies anonymous object listing', async ({ request }) => {
+  const response = await request.post(
+    new URL('/storage/v1/object/list/property-images-draft', process.env.SUPABASE_TEST_URL).toString(),
+    {
+      headers: baseHeaders(),
+      data: { prefix: '', limit: 1, offset: 0, sortBy: { column: 'name', order: 'asc' } },
+      timeout: 15000,
+    },
+  );
+  expect([400, 401, 403], 'anonymous listing must not access the private draft bucket').toContain(response.status());
+});
