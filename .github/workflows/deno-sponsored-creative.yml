@@ -26,6 +26,6 @@ jobs:
         with:
           deno-version: v2.x
       - name: Run focused Deno unit tests
-        run: deno test qa/deno/*.test.ts
+        run: deno test --allow-read=. qa/deno/*.test.ts
       - name: Type-check manager and admin Edge Functions
         run: deno check supabase/functions/manager-api/index.ts supabase/functions/admin-api/index.ts supabase/functions/sponsored-ads-api/index.ts
