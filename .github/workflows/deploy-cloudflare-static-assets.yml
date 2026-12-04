@@ -6,6 +6,7 @@ on:
       - integration/consolidated-platform
     paths:
       - '.release/DEPLOY-CLOUDFLARE-PRODUCTION'
+      - '.github/workflows/deploy-cloudflare-static-assets.yml'
   workflow_dispatch:
     inputs:
       confirmation:
