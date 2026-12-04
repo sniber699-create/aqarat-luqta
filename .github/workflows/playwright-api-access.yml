@@ -1,0 +1,46 @@
+name: Playwright isolated API access checks
+
+on:
+  push:
+    branches:
+      - integration/consolidated-platform
+    paths:
+      - 'qa/playwright/**'
+      - 'supabase/functions/sponsored-ads-api/**'
+      - 'supabase/migrations/*sponsored_ads*'
+      - '.github/workflows/playwright-api-access.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  api-access:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      SUPABASE_TEST_URL: https://aapduimdllxsqgohmnad.supabase.co
+      SUPABASE_TEST_PUBLISHABLE_KEY: sb_publishable_zzKEGJKAyRRM4UJ--IZ-BQ_ecWHgjTh
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install test dependencies
+        working-directory: qa/playwright
+        run: npm install --no-audit --no-fund
+      - name: Run API-only access checks
+        working-directory: qa/playwright
+        env:
+          CI: 'true'
+          API_ONLY: 'true'
+        run: npx playwright test tests/api-access.spec.js
+      - name: Upload API report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-api-access-report
+          path: qa/playwright/playwright-report/
+          retention-days: 7
