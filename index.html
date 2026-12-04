@@ -405,7 +405,7 @@ async function sendPasswordReset(){
  button.disabled=true;
  message.textContent="جارٍ إرسال رابط الاستعادة إلى بريدك الإلكتروني…";
  try{
-  const redirectTo=window.location.origin+"/?recovery=1";
+  const redirectTo=window.location.origin+"/";
   const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo});
   if(error){message.textContent="تعذر إرسال رابط الاستعادة: "+error.message;toast("تعذر إرسال رابط الاستعادة");}
   else{message.textContent="تم طلب إرسال رابط الاستعادة إلى "+email+". افتح بريدك الوارد وتحقق أيضاً من الرسائل غير المرغوب فيها.";toast("تم طلب إرسال رابط الاستعادة إلى بريدك");}
