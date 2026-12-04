@@ -1,0 +1,85 @@
+name: Production read-only smoke checks
+
+on:
+  push:
+    branches:
+      - integration/consolidated-platform
+    paths:
+      - '.github/workflows/production-readonly-smoke.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aqarat-luqta-production-readonly-smoke
+  cancel-in-progress: false
+
+jobs:
+  production-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      SITE_URL: https://aqarat-luqta.sniber699.workers.dev
+      ADMIN_URL: https://aqarat-luqta-admin.sniber699.workers.dev
+      SUPABASE_URL: https://lslcprusixcatigmaoza.supabase.co
+      SUPABASE_KEY: sb_publishable_K854-N0CQ_JGe8xdnxhxMw_lSn-9gyI
+    steps:
+      - name: Check production public pages and PWA assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --location --fail --silent --show-error --retry 4 --retry-delay 2 "$SITE_URL/" -o /tmp/home.html
+          curl --location --fail --silent --show-error --retry 4 --retry-delay 2 "$SITE_URL/office.html" -o /tmp/office.html
+          curl --location --fail --silent --show-error --retry 4 --retry-delay 2 "$SITE_URL/office-manager.html" -o /tmp/office-manager.html
+          curl --location --fail --silent --show-error --retry 4 --retry-delay 2 "$ADMIN_URL/" -o /tmp/admin.html
+          curl --location --fail --silent --show-error --retry 4 --retry-delay 2 "$ADMIN_URL/manifest.webmanifest" -o /tmp/admin-manifest.json
+          curl --location --fail --silent --show-error --retry 4 --retry-delay 2 "$ADMIN_URL/admin-sw.js" -o /tmp/admin-sw.js
+          curl --location --fail --silent --show-error --retry 4 --retry-delay 2 "$ADMIN_URL/icons/launchericon-192x192.png" -o /tmp/admin-icon-192.png
+          grep -q "عقارات لقطة" /tmp/home.html
+          grep -q "عقارات لقطة" /tmp/office.html
+          grep -q "عقارات لقطة" /tmp/office-manager.html
+          grep -q "لوحة الإدارة المستقلة" /tmp/admin.html
+          grep -q '"display": "standalone"' /tmp/admin-manifest.json
+          grep -q "Intentionally does not cache" /tmp/admin-sw.js
+          test -s /tmp/admin-icon-192.png
+
+      - name: Check production public Supabase RPCs
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error "$SUPABASE_URL/rest/v1/rpc/get_public_offices" \
+            -H "apikey: $SUPABASE_KEY" -H "Content-Type: application/json" -d '{}' \
+            -o /tmp/offices.json
+          jq -e 'type == "array" and any(.[]; .slug == "office-d62e8bf4")' /tmp/offices.json
+          curl --fail --silent --show-error "$SUPABASE_URL/rest/v1/rpc/get_public_office_by_slug" \
+            -H "apikey: $SUPABASE_KEY" -H "Content-Type: application/json" \
+            -d '{"p_slug":"office-d62e8bf4"}' -o /tmp/office-profile.json
+          jq -e '.office.slug == "office-d62e8bf4" and (.listings | type == "array")' /tmp/office-profile.json
+
+      - name: Check production public sponsored ads endpoint
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error "$SUPABASE_URL/functions/v1/sponsored-ads-api" \
+            -H "apikey: $SUPABASE_KEY" -H "Content-Type: application/json" \
+            -d '{"action":"active_ads"}' -o /tmp/active-ads.json
+          jq -e '.ads | type == "array"' /tmp/active-ads.json
+
+      - name: Check protected production APIs reject anonymous access
+        shell: bash
+        run: |
+          set -euo pipefail
+          for spec in "manager-api:get_dashboard" "admin-api:overview" "sponsored-ads-api:list_admin_ads"; do
+            function_name="${spec%%:*}"
+            action="${spec##*:}"
+            status=$(curl --silent --show-error -o /tmp/protected-response.json -w '%{http_code}' \
+              "$SUPABASE_URL/functions/v1/$function_name" \
+              -H "apikey: $SUPABASE_KEY" -H "Content-Type: application/json" \
+              -d "{\"action\":\"$action\"}")
+            if [ "$status" != "401" ]; then
+              echo "Expected 401 from $function_name.$action, received $status"
+              cat /tmp/protected-response.json
+              exit 1
+            fi
+          done
