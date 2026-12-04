@@ -602,3 +602,15 @@ Using existing QA fixture identities only, Postgres was set to the `authenticate
 - Browser, API-boundary, and Deno/type-check suites are green.
 - Positive authenticated manager/employee/admin API tests and the real Storage upload → signed preview → publish → public download → cleanup cycle remain open. Production migration/function parity and the narrowly scoped release package also remain open.
 - No production database, Auth configuration, Edge Function, Cloudflare Worker, or user data was changed.
+
+
+## 2026-12-04 follow-up: edit-scope unit tests and office-listing trigger verification
+
+- Extracted the edit authorization decision into `supabase/functions/manager-api/listing-edit-access.ts` and added **9 focused Deno tests** for personal owner, assigned employee, reassignment, cross-office denial, inactive membership, manager-route denial, and platform-admin pending-only moderation scope.
+- Deno run [47264673583](https://github.com/sniber699-create/aqarat-luqta/actions/runs/47264673583) completed successfully: **21 passed, 0 failed**; `deno check` passed for manager-api, admin-api, and sponsored-ads-api.
+- Deployed the consolidated manager-api to the QA project as **v31**, including both its local edit-scope helper and shared site-URL helper. Retrieved QA source matches all three branch files byte-for-byte.
+- A separate transaction-scoped SQL test ran as an existing authenticated QA employee and inserted a temporary office listing without supplying `office_id` or `assigned_to`. The BEFORE INSERT trigger correctly assigned the active office and employee; the AFTER INSERT private-contact trigger cleared `listings.whatsapp` and created the private-contact row. The authenticated role was denied SELECT on the private-contact table, as intended. The transaction was rolled back and a follow-up count confirmed **0** probe rows remained.
+- This also explains the earlier temporary-runner assertion: it checked `whatsapp IS NULL` on the INSERT RETURNING representation, before the AFTER INSERT trigger's follow-up update. The Playwright test was corrected to verify the persisted listing with a subsequent GET instead.
+- Browser smoke run [47264778937](https://github.com/sniber699-create/aqarat-luqta/actions/runs/47264778937) completed successfully: **84 passed, 11 skipped**. The skipped tests are the opt-in authenticated role/image suite and are not counted as passing.
+- The API boundary workflow [47264778952](https://github.com/sniber699-create/aqarat-luqta/actions/runs/47264778952) is being rerun after QA manager-api v31 deployment; record its final result before closing this verification pass.
+- No production resource or persistent QA fixture row was changed.
