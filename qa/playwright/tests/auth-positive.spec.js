@@ -359,8 +359,13 @@ test.describe('Authenticated QA role boundaries (isolated test project only)', (
   });
 
   test('employee draft image is privately uploaded, admin-previewed, published, and cleaned up', async ({ request }) => {
+    const managerToken = await signIn(request, qa.manager);
     const employeeToken = await signIn(request, qa.employee);
     const adminToken = await signIn(request, qa.admin);
+    const managerDashboardResponse = await invoke(request, 'manager-api', 'get_dashboard', managerToken);
+    expect(managerDashboardResponse.status()).toBe(200);
+    const managerDashboard = await managerDashboardResponse.json();
+    expect(managerDashboard.office?.id, 'QA manager must have an active office').toBeTruthy();
     const authHeaders = (token) => ({
       apikey: TEST_KEY,
       Authorization: `Bearer ${token}`,
@@ -411,8 +416,8 @@ test.describe('Authenticated QA role boundaries (isolated test project only)', (
           description: 'اختبار آلي لمسار صورة المسودة والنشر',
           images: [`draft:${imagePath}`],
           status: 'pending',
-          office_id: null,
-          assigned_to: null,
+          office_id: managerDashboard.office.id,
+          assigned_to: employee.id,
           floor: '1',
           ownership_type: 'طابو أخضر',
           salon_count: 1,
