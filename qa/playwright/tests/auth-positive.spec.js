@@ -897,9 +897,12 @@ test.describe('Auth email flow UI (email delivery is mocked; no messages are sen
     await page.route('**/rest/v1/offices**', route => route.fulfill({
       status: 200, contentType: 'application/json', body: '[]',
     }));
-    await page.route('**/auth/v1/user', async route => {
-      if (route.request().method() === 'PUT') {
-        passwordUpdate = route.request().postDataJSON();
+    await page.route('**/auth/v1/user**', async route => {
+      if (route.request().method() !== 'GET') {
+        passwordUpdate = {
+          method: route.request().method(),
+          body: route.request().postDataJSON(),
+        };
       }
       await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(user) });
     });
@@ -910,7 +913,7 @@ test.describe('Auth email flow UI (email delivery is mocked; no messages are sen
     await page.locator('#newPassword').fill('QA-New-Password-2026!');
     await page.locator('#recoveryPanel form button').click();
     await expect(page.locator('#authMessage')).toContainText('تم تغيير كلمة المرور بنجاح');
-    expect(passwordUpdate).toEqual({ password: 'QA-New-Password-2026!' });
+    expect(passwordUpdate?.body).toEqual({ password: 'QA-New-Password-2026!' });
   });
 });
 
