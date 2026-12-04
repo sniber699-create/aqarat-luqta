@@ -97,3 +97,42 @@ test('anonymous users cannot upload images to the private draft bucket', async (
   );
   expect([400, 401, 403], 'anonymous upload must be denied by the private bucket policy').toContain(response.status());
 });
+
+
+test('public office directory exposes only approved public fields', async ({ request }) => {
+  const response = await request.post(
+    new URL('/rest/v1/rpc/get_public_offices', process.env.SUPABASE_TEST_URL).toString(),
+    { headers: baseHeaders(), data: {}, timeout: 45000 },
+  );
+  expect(response.status()).toBe(200);
+  const offices = await response.json();
+  expect(Array.isArray(offices)).toBe(true);
+  for (const office of offices) {
+    expect(Object.keys(office).sort()).toEqual(
+      ['contact_phone', 'cover_url', 'id', 'logo_url', 'name', 'slug', 'whatsapp'].sort(),
+    );
+  }
+});
+
+test('public office profile RPC does not expose private listing ownership fields', async ({ request }) => {
+  const response = await request.post(
+    new URL('/rest/v1/rpc/get_public_office_by_slug', process.env.SUPABASE_TEST_URL).toString(),
+    { headers: baseHeaders(), data: { p_slug: 'office-d62e8bf4' }, timeout: 45000 },
+  );
+  expect(response.status()).toBe(200);
+  const result = await response.json();
+  expect(result.office?.slug).toBe('office-d62e8bf4');
+  expect(Array.isArray(result.listings)).toBe(true);
+  for (const listing of result.listings) {
+    expect(Object.hasOwn(listing, 'owner_id')).toBe(false);
+    expect(Object.hasOwn(listing, 'assigned_to')).toBe(false);
+  }
+});
+
+test('anonymous clients cannot read the private office contact table directly', async ({ request }) => {
+  const response = await request.get(
+    new URL('/rest/v1/office_listing_private_contacts?select=listing_id,owner_id,whatsapp', process.env.SUPABASE_TEST_URL).toString(),
+    { headers: baseHeaders(), timeout: 45000 },
+  );
+  expect([401, 403], 'private contact rows must not be readable through the public REST API').toContain(response.status());
+});
