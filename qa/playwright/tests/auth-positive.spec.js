@@ -151,6 +151,200 @@ test.describe('Authenticated QA role boundaries (isolated test project only)', (
     expect(response.status()).toBe(400);
   });
 
+  test('employee can edit only assigned office listings and request manager deletion', async ({ request }) => {
+    assertIsolatedTestConfig();
+    const managerToken = await signIn(request, qa.manager);
+    const employeeToken = await signIn(request, qa.employee);
+    const adminToken = await signIn(request, qa.admin);
+    const authHeaders = (token) => ({
+      apikey: TEST_KEY,
+      Authorization: `Bearer ${token}`,
+    });
+    const managerApi = (token, data) => request.post(`${TEST_URL}/functions/v1/manager-api`, {
+      headers: { ...authHeaders(token), 'Content-Type': 'application/json' },
+      data,
+    });
+    const adminApi = (data) => request.post(`${TEST_URL}/functions/v1/admin-api`, {
+      headers: { ...authHeaders(adminToken), 'Content-Type': 'application/json' },
+      data,
+    });
+
+    const employeeResponse = await request.get(`${TEST_URL}/auth/v1/user`, {
+      headers: authHeaders(employeeToken),
+    });
+    expect(employeeResponse.status()).toBe(200);
+    const employee = await employeeResponse.json();
+
+    const dashboardResponse = await managerApi(managerToken, { action: 'get_dashboard' });
+    expect(dashboardResponse.status()).toBe(200);
+    const dashboard = await dashboardResponse.json();
+    const otherEmployee = dashboard.members.find(
+      (member) => member.member_role === 'employee'
+        && member.status === 'active'
+        && member.user_id !== employee.id,
+    );
+    expect(otherEmployee, 'The QA office must contain a second active employee for reassignment checks').toBeTruthy();
+
+    let listingId = null;
+    let deleteRequestId = null;
+    try {
+      const insert = await request.post(`${TEST_URL}/rest/v1/listings`, {
+        headers: {
+          ...authHeaders(employeeToken),
+          'Content-Type': 'application/json',
+          Prefer: 'return=representation',
+        },
+        data: {
+          owner_id: employee.id,
+          title: `QA office employee edit ${Date.now()}`,
+          governorate: 'دمشق',
+          area: 'اختبار',
+          property_type: 'شقة',
+          deal_type: 'للبيع',
+          price: 2,
+          currency: 'ل.س',
+          area_m2: 90,
+          rooms: 2,
+          whatsapp: '0000000000',
+          description: 'QA-only employee edit and delete-request flow',
+          images: [],
+          status: 'pending',
+          floor: '1',
+          ownership_type: 'طابو أخضر',
+          salon_count: 1,
+          balcony: 'شرفة',
+        },
+      });
+      expect(insert.status(), 'An active office employee can create a pending office listing').toBe(201);
+      const inserted = await insert.json();
+      expect(inserted).toHaveLength(1);
+      listingId = inserted[0].id;
+      expect(inserted[0].office_id).toBe(dashboard.office.id);
+      expect(inserted[0].assigned_to).toBe(employee.id);
+      expect(inserted[0].whatsapp).toBeNull();
+
+      const reassignAway = await managerApi(managerToken, {
+        action: 'reassign_listing',
+        listing_id: listingId,
+        target_user_id: otherEmployee.user_id,
+      });
+      expect(reassignAway.status()).toBe(200);
+
+      const deniedEdit = await managerApi(employeeToken, {
+        action: 'update_my_listing',
+        listing_id: listingId,
+        listing: {
+          title: 'QA unauthorized reassignment edit',
+          governorate: 'دمشق',
+          deal_type: 'للبيع',
+          price: 2,
+          currency: 'ل.س',
+          images: [],
+        },
+      });
+      expect(deniedEdit.status(), 'An employee cannot edit a listing after it is reassigned away').toBe(403);
+
+      const reassignBack = await managerApi(managerToken, {
+        action: 'reassign_listing',
+        listing_id: listingId,
+        target_user_id: employee.id,
+      });
+      expect(reassignBack.status()).toBe(200);
+
+      const employeeEdit = await managerApi(employeeToken, {
+        action: 'update_my_listing',
+        listing_id: listingId,
+        listing: {
+          title: 'QA employee updated office listing',
+          governorate: 'دمشق',
+          area: 'المزة',
+          property_type: 'شقة',
+          deal_type: 'للبيع',
+          price: 3,
+          currency: 'ل.س',
+          area_m2: 95,
+          rooms: 3,
+          floor: '2',
+          ownership_type: 'طابو أخضر',
+          salon_count: 1,
+          balcony: 'شرفة',
+          whatsapp: '9999999999',
+          description: 'Updated by the assigned employee',
+          images: [],
+        },
+      });
+      expect(employeeEdit.status(), 'An employee can edit their own assigned office listing').toBe(200);
+      const employeeEditBody = await employeeEdit.json();
+      expect(employeeEditBody.cleanup_warning).toBe(false);
+
+      const afterEdit = await request.get(
+        `${TEST_URL}/rest/v1/listings?id=eq.${listingId}&select=id,title,status,office_id,assigned_to,whatsapp`,
+        { headers: authHeaders(employeeToken) },
+      );
+      expect(afterEdit.status()).toBe(200);
+      const updatedRows = await afterEdit.json();
+      expect(updatedRows).toHaveLength(1);
+      expect(updatedRows[0].title).toBe('QA employee updated office listing');
+      expect(updatedRows[0].status).toBe('pending');
+      expect(updatedRows[0].office_id).toBe(dashboard.office.id);
+      expect(updatedRows[0].assigned_to).toBe(employee.id);
+      // The office's private contact must not be replaced by an employee's edit form.
+      expect(updatedRows[0].whatsapp).toBeNull();
+
+      const employeeDelete = await managerApi(employeeToken, {
+        action: 'delete_my_listing',
+        listing_id: listingId,
+      });
+      expect(employeeDelete.status(), 'An employee cannot directly delete an office listing').toBe(403);
+
+      const managerEdit = await managerApi(managerToken, {
+        action: 'update_listing',
+        listing_id: listingId,
+        title: 'QA manager updated office listing',
+        governorate: 'دمشق',
+        deal_type: 'للبيع',
+        price: 4,
+        currency: 'ل.س',
+      });
+      expect(managerEdit.status(), 'The office manager can edit any office listing').toBe(200);
+
+      const deleteRequest = await managerApi(employeeToken, {
+        action: 'request_delete_listing',
+        listing_id: listingId,
+        reason: 'QA-only request',
+      });
+      expect(deleteRequest.status()).toBe(200);
+
+      const refreshedDashboardResponse = await managerApi(managerToken, { action: 'get_dashboard' });
+      expect(refreshedDashboardResponse.status()).toBe(200);
+      const refreshedDashboard = await refreshedDashboardResponse.json();
+      const pendingRequest = refreshedDashboard.delete_requests.find((item) => item.listing_id === listingId);
+      expect(pendingRequest, 'The manager must receive the employee delete request').toBeTruthy();
+      deleteRequestId = pendingRequest.id;
+
+      const approved = await managerApi(managerToken, {
+        action: 'review_delete_request',
+        request_id: deleteRequestId,
+        decision: 'approved',
+      });
+      expect(approved.status()).toBe(200);
+      listingId = null;
+      deleteRequestId = null;
+    } finally {
+      if (deleteRequestId) {
+        await managerApi(managerToken, {
+          action: 'review_delete_request',
+          request_id: deleteRequestId,
+          decision: 'approved',
+        }).catch(() => null);
+      }
+      if (listingId) {
+        const cleanup = await adminApi({ action: 'delete_listing', listing_id: listingId });
+        expect([200, 404], 'The QA office listing must be removed after the test').toContain(cleanup.status());
+      }
+    }
+  });
+
   test('employee draft image is privately uploaded, admin-previewed, published, and cleaned up', async ({ request }) => {
     const employeeToken = await signIn(request, qa.employee);
     const adminToken = await signIn(request, qa.admin);
