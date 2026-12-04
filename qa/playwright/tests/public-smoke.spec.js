@@ -147,6 +147,7 @@ test.describe('Limited UI release — property details and password recovery', (
     const modal = page.locator('#detailModal');
     await expect(modal).toBeVisible();
     await expect(page.locator('body')).toHaveClass(/detail-open/);
+    await expect.poll(() => page.locator('body').evaluate(element => getComputedStyle(element).overflow)).toBe('hidden');
     const dimensions = await modal.locator('.modalbox').evaluate(element => {
       const rect = element.getBoundingClientRect();
       return { width: rect.width, height: rect.height, viewportWidth: innerWidth, viewportHeight: innerHeight };
