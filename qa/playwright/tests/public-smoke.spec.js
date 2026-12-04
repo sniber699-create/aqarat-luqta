@@ -3,13 +3,20 @@ const { test, expect } = require('@playwright/test');
 const fs = require('node:fs');
 const path = require('node:path');
 
-test('UI-only release candidate preserves the production sponsored upload request shape', () => {
-  const candidatePath = path.resolve(__dirname, '../release-candidate/index.html');
-  const candidate = fs.readFileSync(candidatePath, 'utf8');
-  expect(candidate).toContain('sponsoredApi({action:"create_upload",request_id:requestId,file_name:file.name,content_type:file.type,file_size:file.size})');
-  expect(candidate).not.toContain('action:"create_upload",request_id:requestId,creative_type:type');
-  expect(candidate).toContain('body.detail-open{overflow:hidden}');
-  const authHandler = candidate.slice(candidate.indexOf('sb.auth.onAuthStateChange'), candidate.indexOf('await refreshUser'));
+test('integration UI matches the sponsored upload API contract', () => {
+  const integrationPath = path.resolve(__dirname, '../../../index.html');
+  const apiPath = path.resolve(__dirname, '../../../supabase/functions/sponsored-ads-api/index.ts');
+  const integration = fs.readFileSync(integrationPath, 'utf8');
+  const apiSource = fs.readFileSync(apiPath, 'utf8');
+  expect(integration).toContain('sponsoredApi({action:"create_upload",request_id:requestId,creative_type:type,file_name:file.name,content_type:file.type,file_size:file.size})');
+  expect(apiSource).toContain('const creativeType = String(body.creative_type || "");');
+  expect(apiSource).toContain('const fileName = String(body.file_name || "").split');
+  expect(apiSource).toContain('const contentType = String(body.content_type || "").toLowerCase();');
+  expect(apiSource).toContain('const fileSize = Number(body.file_size || 0);');
+  expect(integration).toContain('body.detail-open{overflow:hidden}');
+  expect(integration).toContain('update_my_listing');
+  expect(integration).toContain('property-images-draft');
+  const authHandler = integration.slice(integration.indexOf('sb.auth.onAuthStateChange'), integration.indexOf('await refreshUser'));
   expect(authHandler.split('if(event==="PASSWORD_RECOVERY")').length - 1).toBe(1);
   expect(authHandler.indexOf('if(event==="PASSWORD_RECOVERY")')).toBeLessThan(authHandler.indexOf('await loadProfile()'));
 });
