@@ -303,3 +303,75 @@ test.describe('Limited UI release — property details and password recovery', (
   });
 });
 
+
+
+test('sponsored video creative renders and plays in the browser', async ({ page }) => {
+  // A tiny valid VP8/WebM fixture generated for browser playback verification.
+  // The sponsored API and media are intercepted, so this test creates no QA rows
+  // and does not upload or mutate any Storage object.
+  const mediaBytes = Buffer.from(
+    'GkXfo59ChoEBQveBAULygQRC84EIQoKEd2VibUKHgQJChYECGFOAZwEAAAAAAALYEU2bdLpNu4tTq4QVSalmU6yBoU27i1OrhBZUrmtTrIHWTbuMU6uEElTDZ1OsggEjTbuMU6uEHFO7a1OsggLC7AEAAAAAAABZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAVSalmsCrXsYMPQkBNgIxMYXZmNjEuNy4xMDNXQYxMYXZmNjEuNy4xMDNEiYhAj0AAAAAAABZUrmvIrgEAAAAAAAA/14EBc8WIjo8Air8Rj7ecgQAitZyDdW5kiIEAhoVWX1ZQOIOBASPjg4QL68IA4JCwgUC6gUCagQJVsIRVuYEBElTDZ/tzc59jwIBnyJlFo4dFTkNPREVSRIeMTGF2ZjYxLjcuMTAzc3PWY8CLY8WIjo8Air8Rj7dnyKFFo4dFTkNPREVSRIeUTGF2YzYxLjE5LjEwMSBsaWJ2cHhnyKFFo4hEVVJBVElPTkSHkzAwOjAwOjAxLjAwMDAwMDAwMAAfQ7Z1QRnngQCjxIEAAICQAwCdASpAAEAAAEcIhYWImYSIAgICdaoD+AIG6EowFWRB7sxOAP7/TRL//Eqn8SqfxKp/8Sqf/Rh/DD+GH94Qo7KBAMgAMQIAARAQABgAGdf0DAAQoYArVAD+/00S//xKp/Eqn8SqfxKp/8Sqf/Rh/DD+GH94Qo7KBAyAAMQIAARAQABgAGdf0DAAQoYArVAD+/00S//xKp/Eqn8SqfxKp/8Sqf/Rh/DD+GH94EBxTu2uRu4+zgQC3iveBAfGCAaPwgQM=',
+    'base64'
+  );
+  const videoUrl = 'https://qa-video-fixture.invalid/video.webm';
+
+  await page.route('**/functions/v1/sponsored-ads-api**', async route => {
+    if (route.request().method() === 'OPTIONS') {
+      return route.fulfill({
+        status: 204,
+        headers: {
+          'access-control-allow-origin': '*',
+          'access-control-allow-methods': 'POST, OPTIONS',
+          'access-control-allow-headers': 'apikey, authorization, content-type, x-client-info',
+        },
+      });
+    }
+    const payload = route.request().postDataJSON();
+    if (payload?.action !== 'active_ads') return route.continue();
+    return route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      headers: { 'access-control-allow-origin': '*' },
+      body: JSON.stringify({
+        ads: [{
+          id: 'qa-browser-video-fixture',
+          title: 'اختبار تشغيل الفيديو',
+          creative_type: 'video',
+          media_url: videoUrl,
+          placement: 'home_top',
+          content_text: 'مادة فيديو تجريبية داخل المتصفح',
+        }],
+      }),
+    });
+  });
+  await page.route(videoUrl, route => route.fulfill({
+    status: 200,
+    contentType: 'video/webm',
+    headers: { 'access-control-allow-origin': '*', 'cache-control': 'no-store' },
+    body: mediaBytes,
+  }));
+
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+
+  const video = page.locator('#sponsoredTop video');
+  await expect(video).toBeVisible();
+  await expect(video).toHaveAttribute('controls', '');
+  await page.waitForFunction(() => {
+    const element = document.querySelector('#sponsoredTop video');
+    return element && element.readyState >= 1
+      && Number.isFinite(element.duration) && element.duration > 0;
+  }, null, { timeout: 10000 });
+
+  const playback = await video.evaluate(async element => {
+    element.muted = true;
+    await element.play();
+    return { paused: element.paused, duration: element.duration };
+  });
+  expect(playback.paused).toBe(false);
+  expect(playback.duration).toBeGreaterThan(0);
+  await expect.poll(() => video.evaluate(element => element.currentTime), { timeout: 5000 })
+    .toBeGreaterThan(0.1);
+  expect(pageErrors, 'Unexpected browser errors while playing sponsored video').toEqual([]);
+});
