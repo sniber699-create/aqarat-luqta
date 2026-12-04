@@ -747,8 +747,7 @@ test.describe('Authenticated QA role boundaries (isolated test project only)', (
         userPath = signedRequestBody.path;
         expect(userPath).toContain('/' + requestId + '/');
 
-        const userUploadUrl = TEST_URL + '/storage/v1/object/upload/sign/' +
-          userPath + '?token=' + encodeURIComponent(signedRequestBody.token);
+        const userUploadUrl = new URL(signedRequestBody.signed_url, TEST_URL + '/storage/v1/').toString();
         const userUpload = await request.put(userUploadUrl, {
           headers: {
             apikey: TEST_KEY, Authorization: 'Bearer ' + userToken,
@@ -786,8 +785,7 @@ test.describe('Authenticated QA role boundaries (isolated test project only)', (
         approvedPath = adminSignedBody.path;
         expect(approvedPath).toContain('approved/' + adId + '/');
 
-        const adminUploadUrl = TEST_URL + '/storage/v1/object/upload/sign/' +
-          approvedPath + '?token=' + encodeURIComponent(adminSignedBody.token);
+        const adminUploadUrl = new URL(adminSignedBody.signed_url, TEST_URL + '/storage/v1/').toString();
         const adminUpload = await request.put(adminUploadUrl, {
           headers: {
             apikey: TEST_KEY, Authorization: 'Bearer ' + adminToken,
