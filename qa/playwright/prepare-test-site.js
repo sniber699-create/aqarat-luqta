@@ -35,6 +35,13 @@ function copyTree(source, destination, isRoot = false) {
 }
 copyTree(repoRoot, outputRoot, true);
 
+// Always exercise the reviewed, main-based UI-only candidate in browser QA.
+const uiCandidate = path.join(__dirname, 'release-candidate', 'index.html');
+if (!fs.existsSync(uiCandidate)) {
+  throw new Error('The isolated UI release candidate is missing; refusing to test the integration page by accident.');
+}
+fs.copyFileSync(uiCandidate, path.join(outputRoot, 'index.html'));
+
 let urlReplacements = 0;
 let keyReplacements = 0;
 function rewriteTree(directory) {
