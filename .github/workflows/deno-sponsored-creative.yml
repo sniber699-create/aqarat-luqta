@@ -1,0 +1,31 @@
+name: Sponsored creative metadata unit tests
+
+on:
+  push:
+    branches:
+      - integration/consolidated-platform
+    paths:
+      - 'supabase/functions/sponsored-ads-api/**'
+      - 'supabase/functions/shared/site-url.ts'
+      - 'supabase/functions/manager-api/**'
+      - 'supabase/functions/admin-api/**'
+      - 'qa/deno/**'
+      - '.github/workflows/deno-sponsored-creative.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  metadata-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Run focused Deno unit tests
+        run: deno test --allow-read=. qa/deno/*.test.ts
+      - name: Type-check manager and admin Edge Functions
+        run: deno check supabase/functions/manager-api/index.ts supabase/functions/admin-api/index.ts supabase/functions/sponsored-ads-api/index.ts
