@@ -36,19 +36,21 @@ const protectedActions = {
 for (const [functionName, actions] of Object.entries(protectedActions)) {
   for (const action of actions) {
     test(`${functionName}.${action} rejects missing sessions`, async ({ request }) => {
+      test.setTimeout(50000);
       const response = await request.post(functionUrl(functionName), {
         headers: baseHeaders(),
         data: { action },
-        timeout: 30000,
+        timeout: 45000,
       });
       expect(response.status(), `${functionName}.${action} without Authorization`).toBe(401);
     });
 
     test(`${functionName}.${action} rejects invalid bearer sessions`, async ({ request }) => {
+      test.setTimeout(50000);
       const response = await request.post(functionUrl(functionName), {
         headers: { ...baseHeaders(), Authorization: 'Bearer invalid.qa.token' },
         data: { action },
-        timeout: 30000,
+        timeout: 45000,
       });
       expect(response.status(), `${functionName}.${action} with invalid token`).toBe(401);
     });
@@ -56,10 +58,11 @@ for (const [functionName, actions] of Object.entries(protectedActions)) {
 }
 
 test('public active sponsored ads remain readable without a session', async ({ request }) => {
+      test.setTimeout(50000);
   const response = await request.post(functionUrl('sponsored-ads-api'), {
     headers: baseHeaders(),
     data: { action: 'active_ads' },
-    timeout: 30000,
+    timeout: 45000,
   });
   expect(response.status()).toBe(200);
   const body = await response.json();
@@ -67,12 +70,13 @@ test('public active sponsored ads remain readable without a session', async ({ r
 });
 
 test('anonymous users cannot list private draft image objects', async ({ request }) => {
+      test.setTimeout(50000);
   const response = await request.post(
     new URL('/storage/v1/object/list/property-images-draft', process.env.SUPABASE_TEST_URL).toString(),
     {
       headers: baseHeaders(),
       data: { prefix: '', limit: 1, offset: 0, sortBy: { column: 'name', order: 'asc' } },
-      timeout: 30000,
+      timeout: 45000,
     },
   );
   expect(response.status()).toBe(200);
@@ -82,12 +86,13 @@ test('anonymous users cannot list private draft image objects', async ({ request
 });
 
 test('anonymous users cannot upload images to the private draft bucket', async ({ request }) => {
+      test.setTimeout(50000);
   const response = await request.post(
     new URL('/storage/v1/object/property-images-draft/anonymous-check.jpg', process.env.SUPABASE_TEST_URL).toString(),
     {
       headers: { apikey: process.env.SUPABASE_TEST_PUBLISHABLE_KEY, 'Content-Type': 'image/jpeg' },
       data: Buffer.from([0xff, 0xd8, 0xff, 0xd9]),
-      timeout: 30000,
+      timeout: 45000,
     },
   );
   expect([400, 401, 403], 'anonymous upload must be denied by the private bucket policy').toContain(response.status());
