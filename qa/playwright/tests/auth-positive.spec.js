@@ -442,7 +442,7 @@ test.describe('Authenticated QA role boundaries (isolated test project only)', (
       // Storage returns a path relative to the Storage API base (/storage/v1), not the project root.
       const signedUrl = /^https?:\/\//i.test(signedPath)
         ? signedPath
-        : new URL(signedPath.replace(/^\/+/, ''), \`\${TEST_URL}/storage/v1/\`).toString();
+        : new URL(signedPath.replace(/^\/+/, ''), TEST_URL + '/storage/v1/').toString();
       const preview = await request.get(signedUrl, {
         headers: { apikey: TEST_KEY },
       });
