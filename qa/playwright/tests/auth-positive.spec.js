@@ -572,4 +572,113 @@ test.describe('Authenticated QA role boundaries (isolated test project only)', (
     }
   });
 
+
+  test('manager can suspend and reactivate an unassigned QA employee safely', async ({ request }) => {
+    const managerToken = await signIn(request, qa.manager);
+    const employeeToken = await signIn(request, qa.employee);
+    const authHeaders = (token) => ({ apikey: TEST_KEY, Authorization: \`Bearer \${token}\` });
+    const managerApi = (data) => request.post(\`\${TEST_URL}/functions/v1/manager-api\`, {
+      headers: { ...authHeaders(managerToken), 'Content-Type': 'application/json' }, data,
+    });
+    const dashboardResponse = await managerApi({ action: 'get_dashboard' });
+    expect(dashboardResponse.status()).toBe(200);
+    const dashboard = await dashboardResponse.json();
+    const employee = dashboard.members.find(
+      (member) => String(member.email || '').toLowerCase() === qa.employee.email.trim().toLowerCase(),
+    );
+    expect(employee?.member_role).toBe('employee');
+    expect(employee?.status).toBe('active');
+    expect(dashboard.listings.filter((listing) => listing.assigned_to === employee.user_id)).toHaveLength(0);
+
+    let suspended = false;
+    try {
+      const suspend = await managerApi({ action: 'set_member_status', member_id: employee.id, status: 'suspended' });
+      expect(suspend.status()).toBe(200);
+      suspended = true;
+      const denied = await request.post(\`\${TEST_URL}/functions/v1/manager-api\`, {
+        headers: { ...authHeaders(employeeToken), 'Content-Type': 'application/json' },
+        data: { action: 'get_dashboard' },
+      });
+      expect(denied.status()).toBe(403);
+    } finally {
+      if (suspended) {
+        const reactivate = await managerApi({ action: 'set_member_status', member_id: employee.id, status: 'active' });
+        expect(reactivate.status(), 'Restore the pre-existing QA employee membership').toBe(200);
+      }
+    }
+
+    const restored = await request.post(\`\${TEST_URL}/functions/v1/manager-api\`, {
+      headers: { ...authHeaders(employeeToken), 'Content-Type': 'application/json' },
+      data: { action: 'get_dashboard' },
+    });
+    expect(restored.status()).toBe(403);
+    const finalDashboard = await managerApi({ action: 'get_dashboard' });
+    expect(finalDashboard.status()).toBe(200);
+    const finalMember = (await finalDashboard.json()).members.find((member) => member.id === employee.id);
+    expect(finalMember?.status).toBe('active');
+  });
+
+  test('employee invitation rejects invalid and already-member emails without sending mail', async ({ request }) => {
+    const managerToken = await signIn(request, qa.manager);
+    const managerApi = (data) => request.post(\`\${TEST_URL}/functions/v1/manager-api\`, {
+      headers: { apikey: TEST_KEY, Authorization: \`Bearer \${managerToken}\`, 'Content-Type': 'application/json' },
+      data,
+    });
+    const invalid = await managerApi({ action: 'invite_employee', email: 'not-an-email' });
+    expect(invalid.status()).toBe(400);
+    const duplicate = await managerApi({ action: 'invite_employee', email: qa.employee.email });
+    expect(duplicate.status()).toBe(409);
+    const dashboard = await managerApi({ action: 'get_dashboard' });
+    expect(dashboard.status()).toBe(200);
+    const employee = (await dashboard.json()).members.find(
+      (member) => String(member.email || '').toLowerCase() === qa.employee.email.trim().toLowerCase(),
+    );
+    expect(employee?.status).toBe('active');
+  });
+
+  test('sponsored text ad request follows admin approval, paid activation, pause, expiry and rejection', async ({ request }) => {
+    const employeeToken = await signIn(request, qa.employee);
+    const adminToken = await signIn(request, qa.admin);
+    const headers = (token) => ({ apikey: TEST_KEY, Authorization: \`Bearer \${token}\`, 'Content-Type': 'application/json' });
+    const userApi = (data) => request.post(\`\${TEST_URL}/functions/v1/sponsored-ads-api\`, { headers: headers(employeeToken), data });
+    const adminApi = (data) => request.post(\`\${TEST_URL}/functions/v1/sponsored-ads-api\`, { headers: headers(adminToken), data });
+    const requestId = crypto.randomUUID();
+    let adId = null;
+    try {
+      const submitted = await userApi({
+        action: 'submit_request', request_id: requestId,
+        advertiser_name: 'QA Test Advertiser', advertiser_email: qa.employee.email,
+        contact_phone: '0000000000', category: 'real_estate', creative_type: 'text',
+        title: 'QA sponsored lifecycle',
+        content_text: 'Temporary QA text creative for sponsored-ad lifecycle verification.',
+        requested_placement: 'home_top', requested_duration_days: 2,
+      });
+      const submittedText = await submitted.text();
+      expect(submitted.status(), \`QA sponsored request submission: \${submittedText}\`).toBe(200);
+      adId = JSON.parse(submittedText).id;
+      expect(adId).toMatch(/^[0-9a-f-]{36}$/i);
+
+      const adminList = await adminApi({ action: 'list_admin_ads' });
+      expect(adminList.status()).toBe(200);
+      expect((await adminList.json()).ads.some((ad) => ad.id === adId && ad.status === 'pending_review')).toBe(true);
+
+      const fields = { ad_id: adId, price: 100, currency: 'ل.س', duration_days: 2, placement: 'home_top' };
+      const unpaid = await adminApi({ action: 'update_admin_ad', ...fields, status: 'active', payment_status: 'unpaid' });
+      expect(unpaid.status()).toBe(409);
+      const approve = await adminApi({ action: 'update_admin_ad', ...fields, status: 'approved', payment_status: 'unpaid' });
+      expect(approve.status()).toBe(200);
+      const activate = await adminApi({ action: 'update_admin_ad', ...fields, status: 'active', payment_status: 'paid' });
+      const activateText = await activate.text();
+      expect(activate.status(), \`Paid activation response: \${activateText}\`).toBe(200);
+      const pause = await adminApi({ action: 'update_admin_ad', ...fields, status: 'paused', payment_status: 'paid' });
+      expect(pause.status()).toBe(200);
+      const expire = await adminApi({ action: 'update_admin_ad', ...fields, status: 'expired', payment_status: 'paid' });
+      expect(expire.status()).toBe(200);
+      const reject = await adminApi({ action: 'update_admin_ad', ...fields, status: 'rejected', payment_status: 'unpaid' });
+      expect(reject.status()).toBe(200);
+    } finally {
+      if (adId) console.log(\`QA_SPONSORED_AD_CLEANUP_ID=\${adId}\`);
+    }
+  });
+
 });
