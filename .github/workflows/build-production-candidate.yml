@@ -1,0 +1,35 @@
+name: Build scoped production candidate package
+
+on:
+  push:
+    branches:
+      - release/production-candidate-2026-12-04
+    paths:
+      - 'scripts/build-production-candidate.sh'
+      - '.github/workflows/build-production-candidate.yml'
+      - 'docs/QA-AND-PRODUCTION-RELEASE.md'
+      - 'qa/RELEASE-GATES-2026-12-04.md'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out scoped release branch
+        uses: actions/checkout@v4
+      - name: Build candidate archive
+        shell: bash
+        run: |
+          chmod +x scripts/build-production-candidate.sh
+          scripts/build-production-candidate.sh
+      - name: Upload candidate archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: aqarat-luqta-production-candidate
+          path: |
+            dist/aqarat-luqta-production-candidate.zip
+            dist/aqarat-luqta-production-candidate.zip.sha256
+          retention-days: 30
