@@ -151,4 +151,136 @@ test.describe('Authenticated QA role boundaries (isolated test project only)', (
     expect(response.status()).toBe(400);
   });
 
+  test('employee draft image is privately uploaded, admin-previewed, published, and cleaned up', async ({ request }) => {
+    const employeeToken = await signIn(request, qa.employee);
+    const adminToken = await signIn(request, qa.admin);
+    const authHeaders = (token) => ({
+      apikey: TEST_KEY,
+      Authorization: `Bearer ${token}`,
+    });
+
+    const userResponse = await request.get(`${TEST_URL}/auth/v1/user`, {
+      headers: authHeaders(employeeToken),
+    });
+    expect(userResponse.status()).toBe(200);
+    const employee = await userResponse.json();
+    const imagePath = `${employee.id}/qa-image-flow-${Date.now()}.png`;
+    const imageBytes = Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADUlEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC',
+      'base64',
+    );
+
+    let listingId = null;
+    let uploaded = false;
+    try {
+      const upload = await request.post(
+        `${TEST_URL}/storage/v1/object/property-images-draft/${imagePath}`,
+        {
+          headers: { ...authHeaders(employeeToken), 'Content-Type': 'image/png', 'x-upsert': 'false' },
+          data: imageBytes,
+        },
+      );
+      expect([200, 201]).toContain(upload.status());
+      uploaded = true;
+
+      const insert = await request.post(`${TEST_URL}/rest/v1/listings`, {
+        headers: {
+          ...authHeaders(employeeToken),
+          'Content-Type': 'application/json',
+          Prefer: 'return=representation',
+        },
+        data: {
+          owner_id: employee.id,
+          title: `QA image flow ${Date.now()}`,
+          governorate: 'دمشق',
+          area: 'اختبار آلي',
+          property_type: 'شقة',
+          deal_type: 'للبيع',
+          price: 1,
+          currency: 'ل.س',
+          area_m2: 1,
+          rooms: 1,
+          whatsapp: null,
+          description: 'اختبار آلي لمسار صورة المسودة والنشر',
+          images: [`draft:${imagePath}`],
+          status: 'pending',
+          office_id: null,
+          assigned_to: null,
+          floor: '1',
+          ownership_type: 'طابو أخضر',
+          salon_count: 1,
+          balcony: 'شرفة',
+        },
+      });
+      expect(insert.status()).toBe(201);
+      const rows = await insert.json();
+      expect(rows).toHaveLength(1);
+      listingId = rows[0].id;
+
+      const signed = await request.post(
+        `${TEST_URL}/storage/v1/object/sign/property-images-draft/${imagePath}`,
+        {
+          headers: { ...authHeaders(adminToken), 'Content-Type': 'application/json' },
+          data: { expiresIn: 300 },
+        },
+      );
+      expect(signed.status(), 'platform admin must be able to sign a private draft image for review').toBe(200);
+      const signedBody = await signed.json();
+      const signedPath = signedBody.signedURL || signedBody.signedUrl;
+      expect(signedPath).toBeTruthy();
+      const preview = await request.get(new URL(signedPath, TEST_URL).toString(), {
+        headers: { apikey: TEST_KEY },
+      });
+      expect(preview.status()).toBe(200);
+      expect(Buffer.from(await preview.body()).equals(imageBytes)).toBe(true);
+
+      const publish = await request.post(`${TEST_URL}/functions/v1/admin-api`, {
+        headers: { ...authHeaders(adminToken), 'Content-Type': 'application/json' },
+        data: { action: 'set_listing_status', listing_id: listingId, status: 'published' },
+      });
+      expect(publish.status()).toBe(200);
+      const publishBody = await publish.json();
+      expect(publishBody.listing?.status).toBe('published');
+      expect(publishBody.cleanup_warning).toBe(false);
+
+      const listingResponse = await request.get(
+        `${TEST_URL}/rest/v1/listings?id=eq.${listingId}&select=status,images`,
+        { headers: authHeaders(adminToken) },
+      );
+      expect(listingResponse.status()).toBe(200);
+      const publishedRows = await listingResponse.json();
+      expect(publishedRows).toHaveLength(1);
+      expect(publishedRows[0].status).toBe('published');
+      expect(publishedRows[0].images).toHaveLength(1);
+      expect(publishedRows[0].images[0]).toContain('/storage/v1/object/public/property-images/');
+
+      const publicImage = await request.get(publishedRows[0].images[0]);
+      expect(publicImage.status()).toBe(200);
+      expect(Buffer.from(await publicImage.body()).equals(imageBytes)).toBe(true);
+
+      const draftImage = await request.get(
+        `${TEST_URL}/storage/v1/object/property-images-draft/${imagePath}`,
+        { headers: authHeaders(adminToken) },
+      );
+      expect([400, 404]).toContain(draftImage.status());
+    } finally {
+      if (listingId) {
+        const cleanup = await request.post(`${TEST_URL}/functions/v1/admin-api`, {
+          headers: { ...authHeaders(adminToken), 'Content-Type': 'application/json' },
+          data: { action: 'delete_listing', listing_id: listingId },
+        });
+        expect(cleanup.status(), 'QA image-flow listing must be removed after the test').toBe(200);
+      } else if (uploaded) {
+        const cleanup = await request.delete(
+          `${TEST_URL}/storage/v1/object/property-images-draft`,
+          {
+            headers: { ...authHeaders(employeeToken), 'Content-Type': 'application/json' },
+            data: { prefixes: [imagePath] },
+          },
+        );
+        expect([200, 404]).toContain(cleanup.status());
+      }
+    }
+  });
+
 });
