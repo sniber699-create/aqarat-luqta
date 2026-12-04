@@ -257,3 +257,15 @@ A read-only source retrieval of the deployed Edge Functions found material funct
 6. Run the complete public, API, Deno, and authenticated positive lifecycle suites. The authenticated positive suite remains unexecuted because dedicated QA identities/secrets are not configured; do not claim full lifecycle coverage.
 
 No database, Auth, RLS, grants, Edge Function deployment, Cloudflare Worker, or production workflow was changed in this review. No paid resources or new projects were created.
+
+### Frontend-to-production API compatibility check
+
+A static cross-check of the current `main` public/admin UI action callers against the deployed production Edge Function action handlers found:
+
+- Every admin dashboard API action called by `admin/index.html` is handled by production `admin-api v4`.
+- Every manager action called by the public UI is handled by production `manager-api v1`.
+- Every sponsored-ad action called by the public UI is handled by production `sponsored-ads-api v2`.
+- No missing action handler was found in this static action-name comparison. This is a compatibility sanity check only; it does not prove runtime correctness, authorization behavior, or complete request/response shape compatibility.
+- The extra test-only admin actions identified above are not called by the current `main` admin UI. The sold/rented manager actions are also not called by the current `main` UI.
+
+This supports keeping the current production UI/API pairing stable while the newer candidate is reviewed. Do not promote test-only actions merely because they exist in the test deployments.
