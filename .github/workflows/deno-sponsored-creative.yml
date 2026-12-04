@@ -5,7 +5,7 @@ on:
     branches:
       - integration/consolidated-platform
     paths:
-      - 'supabase/functions/sponsored-ads-api/sponsored-creative.ts'
+      - 'supabase/functions/sponsored-ads-api/**'
       - 'supabase/functions/shared/site-url.ts'
       - 'supabase/functions/manager-api/**'
       - 'supabase/functions/admin-api/**'
@@ -28,4 +28,4 @@ jobs:
       - name: Run focused Deno unit tests
         run: deno test qa/deno/sponsored-creative.test.ts qa/deno/site-url.test.ts
       - name: Type-check manager and admin Edge Functions
-        run: deno check supabase/functions/manager-api/index.ts supabase/functions/admin-api/index.ts
+        run: deno check supabase/functions/manager-api/index.ts supabase/functions/admin-api/index.ts supabase/functions/sponsored-ads-api/index.ts
