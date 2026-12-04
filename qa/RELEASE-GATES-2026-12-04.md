@@ -147,3 +147,30 @@ The authenticated positive-role workflow remains prepared but unexecuted until i
 - Read-only project status check: both existing Supabase test and production projects reported `ACTIVE_HEALTHY`. No project, branch, paid add-on, database change, deployment, or billing-related action was created.
 - Supabase advisor snapshot (warning severity) returned several existing findings in both environments: three public office RPCs callable by anon as SECURITY DEFINER; eight SECURITY DEFINER functions callable by authenticated users (including role helpers and admin visitor stats); leaked-password protection disabled; and duplicate-index findings in test. Production additionally reports RLS init-plan and multiple permissive profile policy performance findings. These are advisor warnings requiring function-by-function intent review, not automatic proof of an exploitable issue; no grants, policies, indexes, Auth settings, or SQL were changed in response.
 - Cost policy reaffirmed: use only currently available free tooling and existing projects; do not create Supabase branches/projects or enable paid services. Existing free-tier quotas can still impose limits, so stop before any action that could create charges.
+
+## 2026-12-04 follow-up: advisor warning triage and test/production schema drift
+
+Read-only investigation was performed against both existing Supabase projects. No SQL, grants, policies, Auth settings, indexes, data, functions, or deployments were changed.
+
+### SECURITY DEFINER advisor warnings
+
+- The three anon-callable public-office RPCs (`get_public_office_by_slug`, `get_public_offices`, `is_public_office`) are deliberately public-facing lookups. Their inspected definitions use `SET search_path TO ''`, schema-qualified objects, and explicit public fields; office lookups require active/public offices, and listing results require published listings. These warnings are not automatically a vulnerability, but their output contract should remain limited to intended public fields.
+- The eight authenticated-callable SECURITY DEFINER functions use `SET search_path TO ''`. `current_active_office_id`, `is_admin`, `is_office_manager`, and `is_office_member` derive access from `auth.uid()`; `admin_visitor_stats` explicitly calls `public.is_admin()` and raises on non-admin use. The advisor detects elevated execution mode, not a demonstrated bypass. Preserve the internal role checks and keep these helpers scoped to authenticated use.
+- Leaked-password protection is disabled in both advisor snapshots. This is a worthwhile Auth hardening item, but it is a dashboard/Auth setting and was not changed during this read-only review.
+
+### Index and profile-policy warnings
+
+- Test has duplicate equivalent indexes on `office_listing_delete_requests(requested_by)`, `office_listing_delete_requests(reviewed_by)`, and `office_listing_private_contacts(owner_id)`. Production has one index for each equivalent key. These are test-only cleanup candidates; no index was dropped.
+- Production has two permissive SELECT policies on `profiles`; test has only `profile read own or admin`. The production policy expressions are not identical in scope: one permits own-profile reads, the other permits own profile or admin. They are logically redundant for the own-profile branch but admin access is additional. Do not remove a policy until the intended admin behavior is confirmed and policy interactions are fully reviewed.
+- Production also reports an RLS init-plan performance warning on the own-profile policy. This is an optimization, not an immediate correctness or security failure.
+
+### Test/production drift requiring controlled reconciliation
+
+- Test contains `listings.sold_at` and `listings.rented_at`; production does not contain either column (read-only information_schema check).
+- Test migration history includes `add_listing_sold_tracking`, `safe_delete_sold_listing_preserve_history`, and `add_rental_completion_tracking`; production migration history does not include these migrations.
+- The inspected `get_public_office_by_slug` definition also differs: test filters out sold/rented listings, while production can only filter by `status='published'` because the corresponding columns are absent.
+- These migration files were not found at their expected paths on `integration/consolidated-platform`, and the current application source does not reference `sold_at` or `rented_at`. Therefore this appears to be environment drift from test-only SQL/migrations rather than a feature currently represented in the consolidated source. Do not copy the test schema or apply guessed migrations to production. Reconcile only after the intended sold/rented feature and its complete source migration are recovered and reviewed.
+
+### Cost and safety
+
+- All checks above were read-only against existing test and production projects. No new project/branch, paid service, paid add-on, migration, or deployment was created. Continue with existing free tooling only; stop before any action that may incur charges.
