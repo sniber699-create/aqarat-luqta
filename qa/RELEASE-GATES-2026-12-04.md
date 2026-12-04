@@ -132,3 +132,10 @@ The authenticated positive-role workflow remains prepared but unexecuted until i
 - Database RPC review: `manager_set_member_status_safe` blocks removal while the employee still has assigned listings; `manager_reassign_listing_safe` only accepts an active employee in the same office or returns the listing to its original owner while restoring its private contact. Both RPCs are revoked from `PUBLIC`, `anon`, and `authenticated`, with `EXECUTE` granted only to `service_role`.
 - Sponsored ads source review: admin listing/update/upload actions require a valid authenticated user with `profiles.role = admin`; customer upload paths are namespaced by the authenticated user and request UUID; submitted stored media is checked against actual Storage metadata; activation checks payment, positive price, placement, dates, and final creative. The database activation constraint provides a second enforcement layer.
 - These are source-level findings, not a substitute for positive authenticated integration tests. No real upload, admin activation, employee delete request, reassignment, or removal workflow was executed in this follow-up.
+
+## 2026-12-04 follow-up: expanded free Deno type-check coverage
+
+- Extended the existing free GitHub Actions Deno workflow to run `deno check` against `sponsored-ads-api/index.ts` in addition to manager-api and admin-api.
+- Expanded its path filter to rerun when any file under `supabase/functions/sponsored-ads-api/**` changes, not only the creative validator.
+- Workflow change committed on `integration/consolidated-platform`: `28813e3afb100c5419a72ada8d75e614333c096d`.
+- No paid service, new project, database operation, deployment, or production change was involved. No workflow run was returned for this connector-created commit at the time of this report update, so the additional type-check is configured but **not yet verified by a new CI run**.
