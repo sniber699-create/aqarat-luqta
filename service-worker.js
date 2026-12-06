@@ -1,4 +1,4 @@
-const CACHE_NAME = "aqarat-luqta-shell-v4";
+const CACHE_NAME = "aqarat-luqta-shell-v5";
 const SHELL_FILES = ["/", "/index.html", "/manifest.json", "/icons/launchericon-192x192.png", "/icons/launchericon-512x512.png", "/icons/icon-512-maskable.png", "/icons/apple-touch-icon.png"];
 
 self.addEventListener("install", event => {
