@@ -459,18 +459,26 @@ async function confirmPasswordRecovery(){
 async function saveNewPassword(e){
  e.preventDefault();
  const password=$("newPassword").value;
- const {error}=await sb.auth.updateUser({password});
- if(error){$("authMessage").textContent="تعذر تغيير كلمة المرور: "+error.message;return}
- $("authMessage").textContent="تم تغيير كلمة المرور بنجاح. يمكنك الآن تسجيل الدخول.";
- window.history.replaceState({},document.title,window.location.pathname);
- $("recoveryPanel").classList.add("hidden");
- $("newPassword").value="";
- $("password").value="";
- $("authForm").classList.remove("hidden");
- $("forgotBtn").classList.remove("hidden");
- authMode="login";
- $("authTitle").textContent="الدخول إلى حسابك";
- $("authSubmit").textContent="تسجيل الدخول";
+ const submitButton=e.currentTarget.querySelector('button[type="submit"]');
+ if(submitButton)submitButton.disabled=true;
+ try{
+  const {error}=await sb.auth.updateUser({password});
+  if(error)throw error;
+  $("authMessage").textContent="تم تغيير كلمة المرور بنجاح. يمكنك الآن تسجيل الدخول.";
+  window.history.replaceState({},document.title,window.location.pathname);
+  $("recoveryPanel").classList.add("hidden");
+  $("newPassword").value="";
+  $("password").value="";
+  $("authForm").classList.remove("hidden");
+  $("forgotBtn").classList.remove("hidden");
+  authMode="login";
+  $("authTitle").textContent="الدخول إلى حسابك";
+  $("authSubmit").textContent="تسجيل الدخول";
+ }catch(error){
+  $("authMessage").textContent="تعذر تغيير كلمة المرور: "+(error?.message||"تعذر الاتصال بالخدمة. حاول مجدداً.");
+ }finally{
+  if(submitButton)submitButton.disabled=false;
+ }
 }
 function toggleAuthMode(){
  authMode=authMode==="login"?"signup":"login";
