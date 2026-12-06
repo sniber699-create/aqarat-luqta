@@ -205,10 +205,30 @@ async function init(){
   return;
  }
  sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
- if(await checkMaintenanceMode())return;
- trackVisit("page");
+ // Detect both Supabase recovery URL formats before normal app startup.
+ const recoveryParams=new URLSearchParams(window.location.search);
+ const recoveryHashParams=new URLSearchParams(window.location.hash.replace(/^#/, ""));
+ const hasTokenHashRecovery=recoveryParams.get("type")==="recovery" && !!recoveryParams.get("token_hash");
+ const hasImplicitRecovery=recoveryHashParams.get("type")==="recovery" && !!recoveryHashParams.get("access_token");
+ const hasPasswordRecoveryLink=hasTokenHashRecovery || hasImplicitRecovery;
+ if(hasTokenHashRecovery){
+  openAuth();
+  $("authForm").classList.add("hidden");
+  $("forgotBtn").classList.add("hidden");
+  $("recoveryPanel").classList.add("hidden");
+  $("recoveryVerifyPanel").classList.remove("hidden");
+  $("authTitle").textContent="تأكيد استعادة كلمة المرور";
+  $("authMessage").textContent="وصلنا رابط الاستعادة. اضغط متابعة لتأكيده بأمان.";
+ }else if(hasImplicitRecovery){
+  showPasswordRecovery();
+  $("authMessage").textContent="جارٍ تأكيد رابط الاستعادة…";
+ }
+ // Never let maintenance mode hide a valid recovery screen.
+ const maintenanceCheck=hasPasswordRecoveryLink?Promise.resolve(false):checkMaintenanceMode();
  sb.auth.onAuthStateChange((event,session)=>{
   setTimeout(async()=>{
+   if(event==="PASSWORD_RECOVERY") showPasswordRecovery();
+   if(await maintenanceCheck)return;
    const nextUserId=session?.user?.id||null;
    if(nextUserId!==observedAuthUserId){
     observedAuthUserId=nextUserId;
@@ -223,21 +243,11 @@ async function init(){
    await loadProfile();
    updateAuthUI();
    await loadPublic();
-   if(event==="PASSWORD_RECOVERY") showPasswordRecovery();
   },0);
  });
- await refreshUser();
- const recoveryParams=new URLSearchParams(window.location.search);
- if(recoveryParams.get("type")==="recovery" && recoveryParams.get("token_hash")){
-  openAuth();
-  $("authForm").classList.add("hidden");
-  $("forgotBtn").classList.add("hidden");
-  $("recoveryPanel").classList.add("hidden");
-  $("recoveryVerifyPanel").classList.remove("hidden");
-  $("authTitle").textContent="تأكيد استعادة كلمة المرور";
-  $("authMessage").textContent="وصلنا رابط الاستعادة. اضغط متابعة لتأكيده بأمان.";
- }
- await loadPublic();
+ if(await maintenanceCheck)return;
+ trackVisit("page");
+ await refreshUser(); await loadPublic();
 }
 async function refreshUser(){
  const {data}=await sb.auth.getSession();
@@ -428,18 +438,33 @@ async function confirmPasswordRecovery(){
 }
 async function saveNewPassword(e){
  e.preventDefault();
- let password=$("newPassword").value;
- let {error}=await sb.auth.updateUser({password});
- if(error){$("authMessage").textContent="تعذر تغيير كلمة المرور: "+error.message;return}
- $("authMessage").textContent="تم تغيير كلمة المرور بنجاح. يمكنك الآن تسجيل الدخول.";
- window.history.replaceState({},document.title,window.location.pathname);
- $("recoveryPanel").classList.add("hidden");
- $("authForm").classList.remove("hidden");
- $("forgotBtn").classList.remove("hidden");
- $("password").value=password;
- authMode="login";
- $("authTitle").textContent="الدخول إلى حسابك";
- $("authSubmit").textContent="تسجيل الدخول";
+ const password=$("newPassword").value;
+ const submitButton=e.currentTarget.querySelector('button[type="submit"]');
+ if(submitButton)submitButton.disabled=true;
+ try{
+  const {data:sessionData,error:sessionError}=await sb.auth.getSession();
+  if(sessionError)throw sessionError;
+  if(!sessionData?.session){
+   $("authMessage").textContent="رابط الاستعادة لم يكتمل تأكيده بعد. انتظر لحظات ثم اضغط حفظ مرة أخرى.";
+   return;
+  }
+  const {error}=await sb.auth.updateUser({password});
+  if(error)throw error;
+  $("authMessage").textContent="تم تغيير كلمة المرور بنجاح. يمكنك الآن تسجيل الدخول.";
+  window.history.replaceState({},document.title,window.location.pathname);
+  $("recoveryPanel").classList.add("hidden");
+  $("newPassword").value="";
+  $("password").value="";
+  $("authForm").classList.remove("hidden");
+  $("forgotBtn").classList.remove("hidden");
+  authMode="login";
+  $("authTitle").textContent="الدخول إلى حسابك";
+  $("authSubmit").textContent="تسجيل الدخول";
+ }catch(error){
+  $("authMessage").textContent="تعذر تغيير كلمة المرور: "+(error?.message||"تعذر الاتصال بالخدمة. حاول مجدداً.");
+ }finally{
+  if(submitButton)submitButton.disabled=false;
+ }
 }
 function toggleAuthMode(){
  authMode=authMode==="login"?"signup":"login";
