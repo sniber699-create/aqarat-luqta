@@ -231,8 +231,13 @@ async function init(){
  sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
  // Prepare recovery UI before any network-dependent initialization.
  const recoveryParams=new URLSearchParams(window.location.search);
- const hasPasswordRecoveryLink=recoveryParams.get("type")==="recovery" && !!recoveryParams.get("token_hash");
- if(hasPasswordRecoveryLink){
+ const recoveryHashParams=new URLSearchParams(window.location.hash.replace(/^#/, ""));
+ const hasTokenHashRecovery=recoveryParams.get("type")==="recovery" && !!recoveryParams.get("token_hash");
+ // Supabase's default ConfirmationURL verifies on auth/v1/verify, then redirects
+ // with access_token + type=recovery in the URL fragment (not token_hash in query).
+ const hasImplicitRecovery=recoveryHashParams.get("type")==="recovery" && !!recoveryHashParams.get("access_token");
+ const hasPasswordRecoveryLink=hasTokenHashRecovery || hasImplicitRecovery;
+ if(hasTokenHashRecovery){
   openAuth();
   $("authForm").classList.add("hidden");
   $("forgotBtn").classList.add("hidden");
@@ -240,8 +245,13 @@ async function init(){
   $("recoveryVerifyPanel").classList.remove("hidden");
   $("authTitle").textContent="تأكيد استعادة كلمة المرور";
   $("authMessage").textContent="وصلنا رابط الاستعادة. اضغط متابعة لتأكيده بأمان.";
+ }else if(hasImplicitRecovery){
+  // Render the password form immediately; supabase-js consumes the fragment
+  // and emits PASSWORD_RECOVERY while initializing the client.
+  showPasswordRecovery();
+  $("authMessage").textContent="جارٍ تأكيد رابط الاستعادة…";
  }
- // Keep password recovery reachable even while the public site is in maintenance mode.
+ // Recovery must bypass maintenance checks so its form is never hidden.
  const maintenanceCheck=hasPasswordRecoveryLink?Promise.resolve(false):checkMaintenanceMode();
  sb.auth.onAuthStateChange((event,session)=>{
   setTimeout(async()=>{
@@ -462,6 +472,12 @@ async function saveNewPassword(e){
  const submitButton=e.currentTarget.querySelector('button[type="submit"]');
  if(submitButton)submitButton.disabled=true;
  try{
+  const {data:sessionData,error:sessionError}=await sb.auth.getSession();
+  if(sessionError)throw sessionError;
+  if(!sessionData?.session){
+   $("authMessage").textContent="رابط الاستعادة لم يكتمل تأكيده بعد. انتظر لحظات ثم اضغط حفظ مرة أخرى.";
+   return;
+  }
   const {error}=await sb.auth.updateUser({password});
   if(error)throw error;
   $("authMessage").textContent="تم تغيير كلمة المرور بنجاح. يمكنك الآن تسجيل الدخول.";
