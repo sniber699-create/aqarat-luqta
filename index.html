@@ -184,6 +184,17 @@ function showPasswordRecovery(){
  $("authTitle").textContent="تعيين كلمة مرور جديدة";
  $("authMessage").textContent="أدخل كلمة المرور الجديدة لحسابك.";
 }
+function syncAuthViewport(){
+ const height=window.visualViewport?.height||window.innerHeight;
+ document.documentElement.style.setProperty("--auth-viewport-height",Math.max(240,height)+"px");
+}
+syncAuthViewport();
+window.addEventListener("resize",syncAuthViewport,{passive:true});
+if(window.visualViewport){
+ window.visualViewport.addEventListener("resize",syncAuthViewport,{passive:true});
+ window.visualViewport.addEventListener("scroll",syncAuthViewport,{passive:true});
+}
+
 async function checkMaintenanceMode(){
  try{
   const {data,error}=await sb.from("site_settings").select("maintenance_enabled,maintenance_message").eq("id",true).maybeSingle();
