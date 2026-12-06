@@ -703,31 +703,23 @@ function showDetail(id){
 function closeDetail(){$("detailModal").classList.add("hidden")}
 
 
-let appUpdateRegistration=null,appUpdateReloading=false,appUpdateApproved=false;
-function showAppUpdateNotice(registration){
- if(document.getElementById("appUpdateBanner"))return;
- const banner=document.createElement("div");banner.id="appUpdateBanner";banner.className="app-update-banner";
- const label=document.createElement("span");label.textContent="يتوفر تحديث جديد لمنصة عقارات لقطة.";
- const button=document.createElement("button");button.type="button";button.textContent="تحديث الآن";
- button.addEventListener("click",()=>{const waiting=registration.waiting;if(waiting){appUpdateApproved=true;waiting.postMessage({type:"SKIP_WAITING"});button.disabled=true;button.textContent="جارٍ التحديث…";}});
- banner.append(label,button);document.body.appendChild(banner);
-}
+let appUpdateReloading=false,appUpdateActivationRequested=false;
 if("serviceWorker" in navigator){
+ navigator.serviceWorker.addEventListener("controllerchange",()=>{
+  if(!appUpdateActivationRequested||appUpdateReloading)return;
+  appUpdateReloading=true;
+  window.location.reload();
+ });
  window.addEventListener("load",()=>{
   navigator.serviceWorker.register("/service-worker.js",{scope:"/",updateViaCache:"none"}).then(registration=>{
-   appUpdateRegistration=registration;
-   if(registration.waiting&&navigator.serviceWorker.controller)showAppUpdateNotice(registration);
-   registration.addEventListener("updatefound",()=>{
-    const installing=registration.installing;if(!installing)return;
-    installing.addEventListener("statechange",()=>{
-     if(installing.state==="installed"&&navigator.serviceWorker.controller)showAppUpdateNotice(registration);
-    });
-   });
+   // Activate an already downloaded update on the next app opening.
+   if(registration.waiting&&navigator.serviceWorker.controller){
+    appUpdateActivationRequested=true;
+    registration.waiting.postMessage({type:"SKIP_WAITING"});
+   }
+   // Updates discovered during this visit install silently and wait for the next opening.
    registration.update().catch(error=>console.warn("PWA update check:",error));
   }).catch(error=>console.warn("PWA registration:",error));
- });
- navigator.serviceWorker.addEventListener("controllerchange",()=>{
-  if(!appUpdateApproved||appUpdateReloading)return;appUpdateReloading=true;window.location.reload();
  });
 }
 
