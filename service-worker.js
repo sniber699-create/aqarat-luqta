@@ -4,7 +4,14 @@ const SHELL_FILES = ["/", "/index.html", "/manifest.json", "/icons/launchericon-
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
-    try { await cache.addAll(SHELL_FILES); } catch (_) {}
+    try {
+      // Install only when every required shell asset is cached successfully.
+      await cache.addAll(SHELL_FILES);
+    } catch (error) {
+      // Discard a partial new cache and keep the previous active worker untouched.
+      await caches.delete(CACHE_NAME);
+      throw error;
+    }
   })());
 });
 
