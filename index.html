@@ -229,13 +229,25 @@ async function init(){
   return;
  }
  sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
- // Register Auth recovery handling before awaiting maintenance checks.
- let maintenanceCheck;
+ // Prepare recovery UI before any network-dependent initialization.
+ const recoveryParams=new URLSearchParams(window.location.search);
+ const hasPasswordRecoveryLink=recoveryParams.get("type")==="recovery" && !!recoveryParams.get("token_hash");
+ if(hasPasswordRecoveryLink){
+  openAuth();
+  $("authForm").classList.add("hidden");
+  $("forgotBtn").classList.add("hidden");
+  $("recoveryPanel").classList.add("hidden");
+  $("recoveryVerifyPanel").classList.remove("hidden");
+  $("authTitle").textContent="تأكيد استعادة كلمة المرور";
+  $("authMessage").textContent="وصلنا رابط الاستعادة. اضغط متابعة لتأكيده بأمان.";
+ }
+ // Keep password recovery reachable even while the public site is in maintenance mode.
+ const maintenanceCheck=hasPasswordRecoveryLink?Promise.resolve(false):checkMaintenanceMode();
  sb.auth.onAuthStateChange((event,session)=>{
   setTimeout(async()=>{
-   if(await maintenanceCheck)return;
-   // Reveal the new-password form immediately; profile/listing reads must not delay it.
+   // Show the recovery form before any awaited work in this callback.
    if(event==="PASSWORD_RECOVERY") showPasswordRecovery();
+   if(await maintenanceCheck)return;
    const nextUserId=session?.user?.id||null;
    if(nextUserId!==observedAuthUserId){
     observedAuthUserId=nextUserId;
@@ -252,20 +264,9 @@ async function init(){
    await loadPublic();
   },0);
  });
- maintenanceCheck=checkMaintenanceMode();
  if(await maintenanceCheck)return;
  trackVisit("page");
  await refreshUser();
- const recoveryParams=new URLSearchParams(window.location.search);
- if(recoveryParams.get("type")==="recovery" && recoveryParams.get("token_hash")){
-  openAuth();
-  $("authForm").classList.add("hidden");
-  $("forgotBtn").classList.add("hidden");
-  $("recoveryPanel").classList.add("hidden");
-  $("recoveryVerifyPanel").classList.remove("hidden");
-  $("authTitle").textContent="تأكيد استعادة كلمة المرور";
-  $("authMessage").textContent="وصلنا رابط الاستعادة. اضغط متابعة لتأكيده بأمان.";
- }
  await loadPublic();
 }
 async function refreshUser(){
