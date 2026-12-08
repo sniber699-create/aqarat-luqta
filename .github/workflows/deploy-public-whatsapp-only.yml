@@ -1,0 +1,68 @@
+name: Deploy public website only (WhatsApp deep link)
+
+on:
+  push:
+    branches:
+      - deploy/whatsapp-public-only
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aqarat-luqta-cloudflare-production-assets
+  cancel-in-progress: false
+
+jobs:
+  deploy-public:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the approved public-site revision
+        uses: actions/checkout@v4
+
+      - name: Prepare and validate public assets only
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf .deploy
+          mkdir -p .deploy/public/icons
+
+          cp index.html office.html office-manager.html manifest.json service-worker.js .deploy/public/
+          cp -R icons/. .deploy/public/icons/
+
+          test -s .deploy/public/index.html
+          test -s .deploy/public/office.html
+          test -s .deploy/public/office-manager.html
+          test -s .deploy/public/manifest.json
+          test -s .deploy/public/service-worker.js
+          test -s .deploy/public/icons/launchericon-192x192.png
+          test -s .deploy/public/icons/apple-touch-icon.png
+
+          grep -q 'رابط الإعلان:' .deploy/public/index.html
+          grep -q 'رقم الإعلان:' .deploy/public/index.html
+          grep -q 'function listingShareUrl' .deploy/public/index.html
+          grep -q 'function openListingFromUrl' .deploy/public/index.html
+
+      - name: Deploy public website Worker assets
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: "325ae4c8695eeb76211a19ee4f385bd1"
+          wranglerVersion: "4"
+          command: deploy --config wrangler.public.jsonc
+
+      - name: Verify public website and direct listing URL handling
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --location --fail --silent --show-error --retry 5 --retry-delay 3 https://aqarat-luqta.sniber699.workers.dev/ -o /tmp/public-home.html
+          curl --location --fail --silent --show-error --retry 5 --retry-delay 3 'https://aqarat-luqta.sniber699.workers.dev/?listing=deployment-check' -o /tmp/public-deeplink.html
+          curl --location --fail --silent --show-error --retry 5 --retry-delay 3 https://aqarat-luqta.sniber699.workers.dev/office.html -o /tmp/office.html
+          curl --location --fail --silent --show-error --retry 5 --retry-delay 3 https://aqarat-luqta.sniber699.workers.dev/office-manager.html -o /tmp/office-manager.html
+
+          grep -q 'عقارات لقطة' /tmp/public-home.html
+          grep -q 'عقارات لقطة' /tmp/public-deeplink.html
+          grep -q 'عقارات لقطة' /tmp/office.html
+          grep -q 'عقارات لقطة' /tmp/office-manager.html
+          grep -q 'رابط الإعلان:' /tmp/public-home.html
+          grep -q 'function openListingFromUrl' /tmp/public-home.html
