@@ -757,31 +757,35 @@ function showDetail(id){
  $("dContent").innerHTML=`<div class="muted">📍 ${esc(x.gov)}${x.area?" – "+esc(x.area):""}</div><div class="price" style="margin:8px 0">${money(x)}</div><div class="meta">${esc(x.deal)} · ${esc(x.type)} ${x.size?"· "+esc(x.size)+" م²":""} ${x.rooms?"· "+esc(x.rooms)+" غرف":""} ${x.floor?"· الطابق: "+esc(x.floor):""} ${x.ownership?"· الملكية: "+esc(x.ownership):""} ${x.salons!==""?"· الصالونات: "+esc(x.salons):""} ${x.balcony?"· "+esc(x.balcony):""}</div>${officeLine}${imgs?`<div class="gallery">${imgs}</div>`:""}<p style="white-space:pre-wrap">${esc(x.desc||"لا يوجد وصف إضافي.")}</p>${whatsapp?`<a class="btn" target="_blank" rel="noopener" href="https://wa.me/${esc(whatsapp)}?text=${encodeURIComponent("مرحباً، أنا مهتم بإعلان: "+x.title+"\nرابط الإعلان: "+listingShareUrl(x.id)+"\nرقم الإعلان: "+x.id)}">تواصل عبر واتساب</a>`:""}${callPhone?`<a class="btn light" href="tel:${esc(callPhone.replace(/\D/g,""))}">اتصال بالمكتب</a>`:""}`;
  $("detailModal").classList.remove("hidden");
 }
-let deepLinkHandled=false;
+let deepLinkHandled=false,deepLinkInFlight=false;
 function listingShareUrl(id){
- const u=new URL(window.location.href);
+ const u=new URL("/",window.location.origin);
  u.searchParams.set("listing",id);
- u.hash="";
  return u.toString();
 }
 async function openListingFromUrl(){
- if(deepLinkHandled)return;
+ if(deepLinkHandled||deepLinkInFlight)return;
  const id=new URLSearchParams(window.location.search).get("listing");
- if(!id)return;
- let x=items.find(a=>a.id===id);
- if(!x){
-  const {data,error}=await sb.from("listings").select("id,title,governorate,area,property_type,deal_type,price,currency,area_m2,rooms,whatsapp,description,images,status,created_at,office_id,floor,ownership_type,salon_count,balcony").eq("id",id).eq("status","published").maybeSingle();
-  if(error||!data)return;
-  let office=null;
-  if(data.office_id){
-   const {data:offices}=await sb.rpc("get_public_offices");
-   if(Array.isArray(offices))office=offices.find(o=>o.id===data.office_id)||null;
+ if(!id||!sb)return;
+ deepLinkInFlight=true;
+ try{
+  let x=items.find(a=>a.id===id);
+  if(!x){
+   const {data,error}=await sb.from("listings").select("id,title,governorate,area,property_type,deal_type,price,currency,area_m2,rooms,whatsapp,description,images,status,created_at,office_id,floor,ownership_type,salon_count,balcony").eq("id",id).eq("status","published").maybeSingle();
+   if(error||!data)return;
+   let office=null;
+   if(data.office_id){
+    const {data:offices}=await sb.rpc("get_public_offices");
+    if(Array.isArray(offices))office=offices.find(o=>o.id===data.office_id)||null;
+   }
+   x={...fmt(data),office};
+   items.unshift(x);
   }
-  x={...fmt(data),office};
-  items.unshift(x);
+  deepLinkHandled=true;
+  showDetail(id);
+ }finally{
+  deepLinkInFlight=false;
  }
- deepLinkHandled=true;
- showDetail(id);
 }
 function closeDetail(){$("detailModal").classList.add("hidden")}
 
