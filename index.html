@@ -105,10 +105,10 @@ footer{margin-top:40px;background:#073e34;color:#d8e8e1;padding:27px 0}.foot{dis
 <div class="field"><label>عنوان الإعلان *</label><input id="fTitle" required maxlength="110" placeholder="شقة للبيع في المزة"></div>
 <div class="field"><label>المحافظة *</label><select id="fGov" required></select></div>
 <div class="field"><label>المدينة / المنطقة / الحي</label><input id="fArea" placeholder="دمشق - المزة"></div>
-<div class="field"><label>نوع العقار *</label><select id="fType"><option>شقة</option><option>بيت</option><option>فيلا</option><option>أرض</option><option>محل تجاري</option><option>مكتب</option><option>مستودع</option><option>مزرعة</option></select></div>
-<div class="field"><label>نوع العرض *</label><select id="fDeal"><option>للبيع</option><option>للإيجار</option></select></div>
+<div class="field"><label>نوع العقار *</label><select id="fType" required><option value="">اختر نوع العقار</option><option>شقة</option><option>بيت</option><option>فيلا</option><option>أرض</option><option>محل تجاري</option><option>مكتب</option><option>مستودع</option><option>مزرعة</option></select></div>
+<div class="field"><label>نوع العرض *</label><select id="fDeal" required><option value="">اختر نوع العرض</option><option>للبيع</option><option>للإيجار</option></select></div>
 <div class="field"><label>السعر *</label><input id="fPrice" type="number" min="0" required></div>
-<div class="field"><label>العملة</label><select id="fCur"><option>ل.س</option><option>$</option><option>€</option></select></div>
+<div class="field"><label>العملة *</label><select id="fCur" required><option value="">اختر العملة</option><option>ل.س</option><option>$</option><option>€</option></select></div>
 <div class="field"><label>المساحة (م²)</label><input id="fSize" type="number" min="0"></div>
 <div class="field"><label>عدد الغرف</label><input id="fRooms" type="number" min="0"></div>
 <div class="field"><label>الطابق في البناء</label><input id="fFloor" maxlength="40" placeholder="مثلاً: أرضي، أول، ثالث"></div>
@@ -679,7 +679,7 @@ function importAssistantListing(){
    if(!Object.prototype.hasOwnProperty.call(fields,key))return;
    const el=$(id);if(!el)return;
    const value=fields[key];
-   if(value===null||value===""){el.value="";return;}
+   if(value===null||value===""){el.value="";if(["property_type","deal_type","currency"].includes(key))skipped.push(key+" (غير محدد)");return;}
    const mapped=convert(value);
    if(mapped===null||mapped===undefined||mapped===""){el.value="";skipped.push(key);return;}
    if(el.tagName==="SELECT"&&!Array.from(el.options).some(o=>o.value===String(mapped)||o.textContent.trim()===String(mapped))){
