@@ -659,7 +659,7 @@ function importAssistantListing(){
   else if(packet?.schema==="aqarat-luqta-review-handoff-v1")fields=packet.analysis?.fields;
   else throw new Error("صيغة الملف غير معروفة. استخدم ملف مراجعة الصبي أو ملف تصحيح ChatGPT.");
   if(!fields||typeof fields!=="object"||Array.isArray(fields))throw new Error("لم أجد حقول العقار داخل الملف.");
-  const skipped=[];
+  const skipped=[],filledKeys=[];
   const normalizeDigits=v=>String(v).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d));
   const numberValue=v=>{
    if(typeof v==="number")return Number.isFinite(v)?v:null;
@@ -685,7 +685,7 @@ function importAssistantListing(){
    if(el.tagName==="SELECT"&&!Array.from(el.options).some(o=>o.value===String(mapped)||o.textContent.trim()===String(mapped))){
     el.value="";skipped.push(key);return;
    }
-   el.value=String(mapped);
+   el.value=String(mapped);filledKeys.push(key);
   };
   setField("fTitle","title",v=>String(v).slice(0,110));
   setField("fGov","governorate");
@@ -707,12 +707,13 @@ function importAssistantListing(){
    if(t.includes("برندا"))return "برندا";
    if(t.includes("شرفة مغلقة"))return "شرفة مغلقة";
    if(t.includes("شرفة"))return "شرفة";
+   if(t==="نعم"||t.includes("يوجد"))return "شرفة";
    if(t==="لا"||t.includes("بدون")||t.includes("لا يوجد"))return "لا يوجد";
    return t;
   });
   setField("fPhone","whatsapp",v=>String(v));
   setField("fDesc","description",v=>String(v));
-  const filled=["title","governorate","area_location","property_type","deal_type","price","currency","area","rooms","floor","ownership","living_room_count","balcony","whatsapp","description"].filter(k=>Object.prototype.hasOwnProperty.call(fields,k)&&fields[k]!==null&&fields[k]!=="").length;
+  const filled=filledKeys.length;
   const note=skipped.length?" لم تُعبّأ بعض القيم غير المطابقة لخيارات النموذج: "+skipped.join("، ")+". راجعها يدوياً.":"";
   toast("تمت تعبئة "+filled+" حقلاً من ملف الصبي. راجع الإعلان والصور قبل الإرسال."+note);
   $("listingForm").scrollIntoView({behavior:"smooth",block:"start"});
