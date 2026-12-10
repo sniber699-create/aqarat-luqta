@@ -88,7 +88,20 @@ footer{margin-top:40px;background:#073e34;color:#d8e8e1;padding:27px 0}.foot{dis
 <section id="dashboard" class="panel hidden"><div class="heading"><div><h2>لوحة حسابي</h2><p>إدارة إعلاناتك المنشورة أو التي تنتظر الموافقة</p></div><button class="btn outline sm" onclick="closeDashboard()">إغلاق</button></div>
 <div id="adminNotice" class="notice hidden">صلاحية مدير المنصة مفعّلة لهذا الحساب. يمكنك مراجعة الإعلانات المعلّقة.</div>
 <div id="officeInviteNotice" class="notice hidden">لديك دعوة للانضمام إلى مكتب عقاري. <button type="button" class="btn sm" onclick="acceptOfficeInvite()">قبول الدعوة</button></div>
-<form id="listingForm" onsubmit="saveListing(event)"><input type="hidden" id="editId"><h3 id="formTitle">إضافة إعلان عقاري</h3><div class="formgrid">
+<form id="listingForm" onsubmit="saveListing(event)"><input type="hidden" id="editId"><h3 id="formTitle">إضافة إعلان عقاري</h3>
+<div id="assistantImportPanel" style="background:#eef7f2;border:1px solid #cbded3;border-radius:14px;padding:14px;margin:12px 0">
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+  <strong style="color:#0b5c4b">🤖 استيراد بيانات الصبي الذكي</strong>
+  <a class="btn light" href="https://aqarat-luqta-assistant-preview-lab.sniber699.workers.dev/ad-builder" target="_blank" rel="noopener">فتح الصبي الذكي</a>
+ </div>
+ <p class="help">بعد مراجعة الإعلان وتصحيحه في ChatGPT، الصق ملف JSON هنا لتعبئة خانات الإعلان تلقائياً. يمكنك أيضاً لصق ملف المراجعة الأصلي للصبي.</p>
+ <textarea id="assistantImportJson" rows="7" style="width:100%;min-height:130px;direction:ltr;text-align:left;border:1px solid #cbd8d3;border-radius:10px;padding:10px;font:13px/1.6 monospace" placeholder="الصق ملف JSON من ChatGPT أو من الصبي الذكي هنا"></textarea>
+ <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:9px">
+  <button type="button" class="btn light" onclick="importAssistantListing()">تعبئة حقول الإعلان</button>
+  <span class="help">لن يتم الإرسال تلقائياً؛ راجع الحقول ثم اضغط «إرسال الإعلان للمراجعة».</span>
+ </div>
+</div>
+<div class="formgrid">
 <div class="field"><label>عنوان الإعلان *</label><input id="fTitle" required maxlength="110" placeholder="شقة للبيع في المزة"></div>
 <div class="field"><label>المحافظة *</label><select id="fGov" required></select></div>
 <div class="field"><label>المدينة / المنطقة / الحي</label><input id="fArea" placeholder="دمشق - المزة"></div>
@@ -638,6 +651,74 @@ async function uploadImages(files){
   throw uploadError;
  }
 }
+function importAssistantListing(){
+ try{
+  const packet=JSON.parse($("assistantImportJson").value.trim());
+  let fields=null;
+  if(packet?.schema==="aqarat-luqta-review-correction-v1")fields=packet.corrected_fields||packet.fields;
+  else if(packet?.schema==="aqarat-luqta-review-handoff-v1")fields=packet.analysis?.fields;
+  else throw new Error("صيغة الملف غير معروفة. استخدم ملف مراجعة الصبي أو ملف تصحيح ChatGPT.");
+  if(!fields||typeof fields!=="object"||Array.isArray(fields))throw new Error("لم أجد حقول العقار داخل الملف.");
+  const skipped=[];
+  const normalizeDigits=v=>String(v).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d));
+  const numberValue=v=>{
+   if(typeof v==="number")return Number.isFinite(v)?v:null;
+   const t=normalizeDigits(v).replace(/[٬،,]/g,"");
+   const m=t.match(/\d+(?:\.\d+)?/);
+   if(!m)return null;
+   const n=Number(m[0]);return Number.isFinite(n)?n:null;
+  };
+  const areaValue=v=>{
+   if(typeof v==="number")return Number.isFinite(v)?v:null;
+   const t=normalizeDigits(v);
+   if(/دونم|دونم|قصبة|هكتار/.test(t))return null;
+   if(!/متر|م²|م2|^\s*[\d.,]+\s*$/.test(t))return null;
+   return numberValue(t);
+  };
+  const setField=(id,key,convert=v=>v)=>{
+   if(!Object.prototype.hasOwnProperty.call(fields,key))return;
+   const el=$(id);if(!el)return;
+   const value=fields[key];
+   if(value===null||value===""){el.value="";return;}
+   const mapped=convert(value);
+   if(mapped===null||mapped===undefined||mapped===""){el.value="";skipped.push(key);return;}
+   if(el.tagName==="SELECT"&&!Array.from(el.options).some(o=>o.value===String(mapped)||o.textContent.trim()===String(mapped))){
+    el.value="";skipped.push(key);return;
+   }
+   el.value=String(mapped);
+  };
+  setField("fTitle","title",v=>String(v).slice(0,110));
+  setField("fGov","governorate");
+  setField("fArea","area_location");
+  setField("fType","property_type");
+  setField("fDeal","deal_type",v=>v==="بيع"?"للبيع":v==="إيجار"?"للإيجار":v);
+  setField("fPrice","price",numberValue);
+  setField("fCur","currency",v=>["$","دولار","USD"].includes(String(v))?"$":["€","يورو","EUR"].includes(String(v))?"€":["ل.س","ليرة سورية","ليرة","SYP"].includes(String(v))?"ل.س":null);
+  setField("fSize","area",areaValue);
+  setField("fRooms","rooms",numberValue);
+  setField("fFloor","floor");
+  setField("fOwnership","ownership",v=>["طابو أخضر","حكم محكمة","كاتب عدل","غير ذلك"].includes(String(v))?String(v):null);
+  setField("fSalons","living_room_count",numberValue);
+  setField("fBalcony","balcony",v=>{
+   if(v===true)return "شرفة";
+   if(v===false)return "لا يوجد";
+   const t=String(v);
+   if(t.includes("شرفة وبرندا"))return "شرفة وبرندا";
+   if(t.includes("برندا"))return "برندا";
+   if(t.includes("شرفة مغلقة"))return "شرفة مغلقة";
+   if(t.includes("شرفة"))return "شرفة";
+   if(t==="لا"||t.includes("بدون")||t.includes("لا يوجد"))return "لا يوجد";
+   return t;
+  });
+  setField("fPhone","whatsapp",v=>String(v));
+  setField("fDesc","description",v=>String(v));
+  const filled=["title","governorate","area_location","property_type","deal_type","price","currency","area","rooms","floor","ownership","living_room_count","balcony","whatsapp","description"].filter(k=>Object.prototype.hasOwnProperty.call(fields,k)&&fields[k]!==null&&fields[k]!=="").length;
+  const note=skipped.length?" لم تُعبّأ بعض القيم غير المطابقة لخيارات النموذج: "+skipped.join("، ")+". راجعها يدوياً.":"";
+  toast("تمت تعبئة "+filled+" حقلاً من ملف الصبي. راجع الإعلان والصور قبل الإرسال."+note);
+  $("listingForm").scrollIntoView({behavior:"smooth",block:"start"});
+ }catch(error){toast("تعذر استيراد الملف: "+(error.message||"خطأ غير معروف"))}
+}
+
 async function saveListing(e){
  e.preventDefault();
  if(!user)return;
