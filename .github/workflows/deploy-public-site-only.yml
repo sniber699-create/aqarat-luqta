@@ -1,6 +1,12 @@
 name: Deploy public site only
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - install.html
+      - .github/workflows/deploy-public-site-only.yml
   workflow_dispatch:
     inputs:
       confirmation:
@@ -20,6 +26,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Validate deployment confirmation
+        if: ${{ github.event_name == 'workflow_dispatch' }}
         shell: bash
         env:
           CONFIRMATION: ${{ inputs.confirmation }}
