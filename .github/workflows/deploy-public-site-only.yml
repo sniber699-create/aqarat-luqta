@@ -39,9 +39,10 @@ jobs:
           set -euo pipefail
           rm -rf .deploy
           mkdir -p .deploy/public/icons
-          cp index.html office.html office-manager.html manifest.json service-worker.js .deploy/public/
+          cp index.html install.html office.html office-manager.html manifest.json service-worker.js .deploy/public/
           cp -R icons/. .deploy/public/icons/
           test -s .deploy/public/index.html
+          test -s .deploy/public/install.html
           test -s .deploy/public/office.html
           test -s .deploy/public/office-manager.html
           test -s .deploy/public/manifest.json
@@ -57,9 +58,11 @@ jobs:
           wranglerVersion: "4"
           command: deploy --config wrangler.public.jsonc
 
-      - name: Verify public website
+      - name: Verify public website and install page
         shell: bash
         run: |
           set -euo pipefail
           curl --location --fail --silent --show-error --retry 5 --retry-delay 3 https://aqarat-luqta.sniber699.workers.dev/ -o /tmp/public-home.html
+          curl --location --fail --silent --show-error --retry 5 --retry-delay 3 https://aqarat-luqta.sniber699.workers.dev/install.html -o /tmp/install.html
           grep -q "عقارات لقطة" /tmp/public-home.html
+          grep -q "تثبيت عقارات لقطة" /tmp/install.html
