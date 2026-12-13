@@ -89,13 +89,13 @@ footer{margin-top:40px;background:#073e34;color:#d8e8e1;padding:27px 0}.foot{dis
 <div id="adminNotice" class="notice hidden">صلاحية مدير المنصة مفعّلة لهذا الحساب. يمكنك مراجعة الإعلانات المعلّقة.</div>
 <div id="officeInviteNotice" class="notice hidden">لديك دعوة للانضمام إلى مكتب عقاري. <button type="button" class="btn sm" onclick="acceptOfficeInvite()">قبول الدعوة</button></div>
 <form id="listingForm" onsubmit="saveListing(event)"><input type="hidden" id="editId"><h3 id="formTitle">إضافة إعلان عقاري</h3>
-<div id="assistantImportPanel" style="background:#eef7f2;border:1px solid #cbded3;border-radius:14px;padding:14px;margin:12px 0">
+<div id="assistantImportPanel" hidden style="background:#eef7f2;border:1px solid #cbded3;border-radius:14px;padding:14px;margin:12px 0">
  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-  <strong style="color:#0b5c4b">🤖 استيراد بيانات الصبي الذكي</strong>
-  <a class="btn light" href="https://aqarat-luqta-assistant-preview-lab.sniber699.workers.dev/ad-builder" target="_blank" rel="noopener">فتح الصبي الذكي</a>
+  <strong style="color:#0b5c4b">🤖 المساعد الذكي لإضافة العقارات</strong>
+  <a class="btn light" href="https://aqarat-luqta-assistant-preview-lab.sniber699.workers.dev/ad-builder" target="_blank" rel="noopener">فتح المساعد الذكي</a>
  </div>
- <p class="help">بعد مراجعة الإعلان وتصحيحه في ChatGPT، الصق ملف JSON هنا لتعبئة خانات الإعلان تلقائياً. يمكنك أيضاً لصق ملف المراجعة الأصلي للصبي.</p>
- <textarea id="assistantImportJson" rows="7" style="width:100%;min-height:130px;direction:ltr;text-align:left;border:1px solid #cbd8d3;border-radius:10px;padding:10px;font:13px/1.6 monospace" placeholder="الصق ملف JSON من ChatGPT أو من الصبي الذكي هنا"></textarea>
+ <p class="help">يفهم وصفك العقاري، يستخرج معلوماته، ويجهّز بيانات الإعلان ضمن خانات المنصة لتراجعها قبل النشر.</p>
+ <textarea id="assistantImportJson" rows="7" style="width:100%;min-height:130px;direction:ltr;text-align:left;border:1px solid #cbd8d3;border-radius:10px;padding:10px;font:13px/1.6 monospace" placeholder="الصق بيانات الإعلان أو ملف المراجعة هنا"></textarea>
  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:9px">
   <button type="button" class="btn light" onclick="importAssistantListing()">تعبئة حقول الإعلان</button>
   <span class="help">لن يتم الإرسال تلقائياً؛ راجع الحقول ثم اضغط «إرسال الإعلان للمراجعة».</span>
@@ -350,6 +350,8 @@ function updateAuthUI(){
  $("logoutBtn").classList.toggle("hidden",!user);
  $("officeManagerLink").classList.toggle("hidden",!(user&&officeMembership&&officeMembership.member_role==="manager"&&officeMembership.status==="active"));
  $("userLabel").textContent=user?(user.email||"حسابي"):"";
+ const privateAssistantPanel = $("assistantImportPanel");
+ if (privateAssistantPanel) privateAssistantPanel.hidden = String(user?.email || "").trim().toLowerCase() !== "sniber699@gmail.com";
 }
 async function loadPublic(){
  if(!sb)return;
@@ -657,7 +659,7 @@ function importAssistantListing(){
   let fields=null;
   if(packet?.schema==="aqarat-luqta-review-correction-v1")fields=packet.corrected_fields||packet.fields;
   else if(packet?.schema==="aqarat-luqta-review-handoff-v1")fields=packet.analysis?.fields;
-  else throw new Error("صيغة الملف غير معروفة. استخدم ملف مراجعة الصبي أو ملف تصحيح ChatGPT.");
+  else throw new Error("صيغة الملف غير معروفة. استخدم ملف مراجعة الصبي أو ملف المراجعة.");
   if(!fields||typeof fields!=="object"||Array.isArray(fields))throw new Error("لم أجد حقول العقار داخل الملف.");
   const skipped=[],filledKeys=[];
   const normalizeDigits=v=>String(v).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d));
