@@ -174,3 +174,19 @@ The user messaging page is packaged at the public root as `/messages.html`; the 
 - Review the full migration against production policies/grants and the deployed Edge Function one last time.
 - In-platform `/admin/` and backup Worker root use relative manifest, inbox, icon, and service-worker paths; both deployment workflows package the matching files.
 - Keep production migration, Edge Function deployment, and both Worker deployments separate and ordered; do not run any until the final release confirmation.
+
+
+## Office-role isolation hardening
+- The release migration now includes database triggers preventing an `ad_moderator` from receiving or accepting an office membership/invitation, and preventing a current office member from being promoted to `ad_moderator`.
+- The production admin API also rejects assigning an ad moderator as an office manager before creating the office.
+- This leaves all existing office manager/employee workflows unchanged for ordinary member accounts while enforcing the separation of platform moderation and office roles.
+
+## Latest static validation
+The latest release-branch CI run completed successfully:
+- Deno TypeScript check for `admin-api`.
+- PostgreSQL SQL parser check for the migration draft.
+- JavaScript syntax checks for the shipped HTML pages.
+- Deployment workflow YAML/shell validation.
+- Admin PWA manifest and asset packaging checks.
+
+These checks are static/structural only. They do not prove live database policy behavior or upload authorization, and they do not represent a production deployment.
