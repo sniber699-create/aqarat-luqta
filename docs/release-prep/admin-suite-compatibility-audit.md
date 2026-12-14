@@ -283,3 +283,8 @@ This confirms policy parity and static path compatibility, but it is not a live 
 ## Deployment workflow safety
 
 Both production deployment workflows are `workflow_dispatch` only; neither deploys automatically on push. The admin-only workflow requires the exact input `DEPLOY-ADMIN`; the public-site workflow requires `DEPLOY`. They deploy separate Worker configs and run URL/content checks after deployment. The validation workflow runs on pushes to this release branch only. No workflow has been dispatched for production.
+
+
+## Phone search limitation
+
+The production `profiles` table has no `phone` column, and the existing production signup flow has not been changed in this release. The admin API therefore searches/displays a phone number only when it already exists in Auth user metadata or the Auth phone field. This release does not add phone verification, SMS, or a new phone collection flow. The UI label is a search capability where such data exists, not a promise that every legacy account has a phone number.
