@@ -299,3 +299,13 @@ The release branch now includes in-app unread-message indicators for both sides:
 - This is an in-app badge only. It is not browser push, SMS, email, or an alert while the site/app is fully closed.
 - The code uses the existing private-message RLS and does not add a new table, policy, trigger, or production setting.
 - Changes are on the release branch only; no Pages preview or production Worker deployment was triggered by this commit.
+
+
+## Final source compatibility pass — 2026-12-15
+
+- Compared the release `admin-api` action switch against production `main`: all 13 existing production actions remain present (`get_maintenance`, `set_maintenance`, `overview`, `list_users`, `resend_confirmation`, `confirm_user`, `delete_listing`, `set_listing_status`, `list_listings`, `list_offices`, `create_office`, `update_office`, `set_office_status`). The release adds eight actions for role lookup, owner completion, suspension/restoration, moderator assignment, guarded user deletion, admin conversation status, and completion history. This is a source-level compatibility comparison, not a live API test.
+- Confirmed the manual deployment workflows package both `messages.html` and `admin/messages.html`, along with the updated home/admin pages. The public-site workflow deploys the public Worker bundle; the admin-only workflow deploys only the separate `aqarat-luqta-admin` Worker bundle.
+- Both workflows require explicit manual dispatch and an exact confirmation string (`DEPLOY` for the public site, `DEPLOY-ADMIN` for the independent admin Worker). No workflow was dispatched.
+- The independent admin service worker remains network-only and intentionally does not cache authenticated admin data.
+- The validation workflow's successful run #43 checked the release code commit containing the unread badges: Deno type-check, SQL parser syntax, inline JavaScript syntax, workflow YAML/shell syntax, PWA manifest JSON, and required packaging assets. Later documentation-only commits do not change the checked code.
+- Remaining release blockers: the migration has not been applied to the production database; the production Edge Function and either Worker have not been deployed; storage uploads/read paths have not been end-to-end tested against production; no live end-to-end verification of the full new management bundle has been performed. Keep the PR draft and do not merge/deploy until these blockers and the exact final diff are reviewed with the owner.
