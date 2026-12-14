@@ -414,7 +414,10 @@ Deno.serve(async (req) => {
         }
       }
       case "list_listings":{
-        const {data,error}=await admin.from("listings").select("id,title,governorate,area,property_type,deal_type,price,currency,area_m2,rooms,description,images,status,created_at,office_id,floor,ownership_type,salon_count,balcony,sold_at,rented_at").order("created_at",{ascending:false}).limit(500);
+        const fields=isPlatformAdmin
+          ?"id,title,governorate,area,property_type,deal_type,price,currency,area_m2,rooms,description,images,status,created_at,office_id,owner_id,floor,ownership_type,salon_count,balcony,sold_at,rented_at"
+          :"id,title,governorate,area,property_type,deal_type,price,currency,area_m2,rooms,description,images,status,created_at,office_id,floor,ownership_type,salon_count,balcony";
+        const {data,error}=await admin.from("listings").select(fields).order("created_at",{ascending:false}).limit(500);
         if(error)throw error;return respond({listings:data||[]});
       }
       case "list_offices":{
