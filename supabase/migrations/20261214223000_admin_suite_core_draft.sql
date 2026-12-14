@@ -5,6 +5,8 @@
 begin;
 
 -- Role support. Existing admin/member values remain unchanged.
+-- Nullable contact phone; no SMS/Phone Auth is enabled by this column.
+alter table public.profiles add column if not exists phone text;
 alter table public.profiles drop constraint if exists profiles_role_check;
 alter table public.profiles
   add constraint profiles_role_check
