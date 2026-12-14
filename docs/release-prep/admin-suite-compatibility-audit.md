@@ -288,3 +288,14 @@ Both production deployment workflows are `workflow_dispatch` only; neither deplo
 ## Phone search limitation
 
 The production `profiles` table has no `phone` column, and the existing production signup flow has not been changed in this release. The admin API therefore searches/displays a phone number only when it already exists in Auth user metadata or the Auth phone field. This release does not add phone verification, SMS, or a new phone collection flow. The UI label is a search capability where such data exists, not a promise that every legacy account has a phone number.
+
+
+## Unread-message badges — 2026-12-15
+
+The release branch now includes in-app unread-message indicators for both sides:
+- Signed-in members see a red unread count beside “تواصل مع الإدارة” in the public navigation.
+- The primary admin sees a red unread count beside “مراسلات المستخدمين” in the admin dashboard. Ad moderators do not receive this badge or access to the private inbox.
+- Counts are calculated from messages with `read_at IS NULL` whose `sender_id` is not the current account, and refresh every 30 seconds while the relevant page is visible. Existing per-conversation unread counts and read receipts remain in the inboxes.
+- This is an in-app badge only. It is not browser push, SMS, email, or an alert while the site/app is fully closed.
+- The code uses the existing private-message RLS and does not add a new table, policy, trigger, or production setting.
+- Changes are on the release branch only; no Pages preview or production Worker deployment was triggered by this commit.
