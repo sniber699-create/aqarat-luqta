@@ -104,3 +104,50 @@ It was reconstructed from the test catalog for:
 - private 20 MB attachment bucket and authenticated read/upload policies.
 
 This file is a release-branch draft only. It has NOT been applied to either database. Before any production application, review it against production object names, existing triggers/policies, migration history, and the final Edge Function implementation. In particular, keep the production role for the existing primary admin unchanged and preserve all current office/listing guards.
+
+
+## Integration progress — release branch only
+The following integration work is now prepared on `release/admin-suite-prep-2026-12-14`:
+
+### Admin API draft
+- Replaced the release-branch `supabase/functions/admin-api/index.ts` with the test-proven function source, retaining all production action names and adding the new actions.
+- Kept the primary `admin` role as the only role allowed to use user management, offices, sponsored ads, maintenance, private admin messages, and completion history.
+- `ad_moderator` is allowed only `get_my_role`, `list_listings`, and `set_listing_status`; the status allowlist is pending/published/rejected/paused only.
+- Owner sale/rent completion is a separate action, authorized by personal listing ownership or active office-manager membership. Employee accounts are not authorized.
+- Admin user-role assignment cannot create another `admin`; office members cannot be assigned ad-moderator.
+- User deletion is guarded by linked-record checks; referenced users must be suspended rather than deleted.
+- Added production-only `supabase/functions/shared/site-url.ts` so confirmation redirects resolve only to the production site URL.
+
+### Main admin UI draft
+- Selectively merged role-aware user management, search by name/email/phone, suspension/restoration, guarded deletion, and sales/rentals history into the existing production admin UI.
+- Preserved production maintenance settings, office management, sponsored-ad management, visitor statistics, and existing layout.
+- Added ad moderation pause/restore controls. Completed sale/rent records are shown as completed and are not given admin-side sale/rent confirmation buttons.
+- Added a link to the private admin inbox.
+- JavaScript syntax parsed successfully; referenced DOM IDs were checked with no missing IDs.
+
+### Private administration messages
+- Added `messages.html` for signed-in users to start free-form private conversations with the administration, reply, and attach supported images/videos.
+- Added `admin/messages.html` for the primary admin to start conversations, reply, manage open/closed state, and review attachments.
+- Both pages use the production Supabase URL and the exact production publishable key; no test project URL/key remains in these pages.
+- Both page scripts passed JavaScript syntax parsing.
+- The admin inbox uses route-relative navigation so it works at both `/admin/messages.html` on the platform and `/messages.html` on the independent admin Worker.
+
+### Backup admin PWA
+- The independent Worker workflow already copies `admin/index.html`, `admin/messages.html`, the manifest, service worker, and icons into its own root.
+- Admin inbox and service-worker links were made route-relative so the same UI works under the platform `/admin/` route and the independent Worker root.
+- Updated the manual backup-worker workflow's verification check to match the relative service-worker registration.
+- The backup Worker deployment workflow remains manual and still requires the explicit `DEPLOY-ADMIN` confirmation. It has not been run.
+
+### Production schema facts checked read-only
+- Current production profile roles are only `admin` and `member`; the primary admin remains `admin`.
+- Current production listing statuses are `published`; existing status check constraint permits pending/published/rejected only.
+- The draft migration now extends the status constraint to include `paused`, `sold`, and `rented`, adds the nullable `profiles.phone` column, and adds the new audit/messaging tables and private bucket policies.
+- No production SQL, Edge Function, Worker, Auth setting, or data was changed.
+
+## Remaining release gates
+1. Final SQL review against all production RLS policies, grants, triggers, and foreign keys; do not apply the draft migration as-is without this review.
+2. Validate the private attachment read/upload policies in a production-like isolated environment, especially the admin upload path.
+3. Re-check the admin API action authorization matrix against primary admin, moderator, office manager, employee, and ordinary member.
+4. Review the final Git diff and deployment ordering across database, Edge Function, public site, and independent admin Worker.
+5. The production signup/Auth confirmation behavior is not changed by this release draft.
+6. No merge to `main`, production migration, Edge Function deployment, or Worker deployment is authorized until the owner gives the final go-ahead.
