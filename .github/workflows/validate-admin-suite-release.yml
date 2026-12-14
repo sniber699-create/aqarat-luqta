@@ -64,5 +64,5 @@ jobs:
           test -s admin/manifest.webmanifest
           test -s admin/admin-sw.js
           grep -q 'href="messages.html"' admin/index.html
-          grep -q 'id="adminPanelLink"' index.html
+          grep -q 'id="messagesLink"' index.html
           grep -q 'register("admin-sw.js")' admin/index.html
