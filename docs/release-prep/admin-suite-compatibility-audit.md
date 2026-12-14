@@ -90,3 +90,17 @@ The live test database schema is ahead of the checked-in test migration file. Re
 4. Prepare the separate backup PWA from the existing admin Worker assets; do not make it the primary platform panel.
 5. Run syntax checks and non-destructive integration checks in a preview/test project.
 6. Only after owner sign-off, apply production migrations and deploy the production functions/Workers in a controlled sequence.
+
+
+## Migration draft status
+A draft SQL migration has been added at:
+`supabase/migrations/20261214223000_admin_suite_core_draft.sql`
+
+It was reconstructed from the test catalog for:
+- `ad_moderator` role support and helper function.
+- sold/rented listing fields, status constraint, guard trigger, and completion history table.
+- user moderation state.
+- private admin conversations/messages, column-scoped authenticated grants, and RLS.
+- private 20 MB attachment bucket and authenticated read/upload policies.
+
+This file is a release-branch draft only. It has NOT been applied to either database. Before any production application, review it against production object names, existing triggers/policies, migration history, and the final Edge Function implementation. In particular, keep the production role for the existing primary admin unchanged and preserve all current office/listing guards.
