@@ -63,7 +63,7 @@ table{width:100%;border-collapse:collapse;min-width:680px}th,td{padding:12px 9px
 @media(max-width:760px){.office-grid{grid-template-columns:minmax(0,1fr)}.office-brand{max-width:100%}}
 </style></head>
 <body>
-<header><div><h1>🏡 عقارات لقطة — لوحة الإدارة المستقلة</h1><small>إدارة المنصة والمكاتب العقارية · لوحة خاصة بمدير المنصة</small></div><div id="who" class="hidden"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="installApp" class="light hidden" type="button">تثبيت لوحة الإدارة</button><button id="logout" class="light hidden">تسجيل الخروج</button></div></header>
+<header><div><h1 id="adminTitle">🏡 عقارات لقطة — لوحة الإدارة</h1><small>إدارة المنصة والمكاتب العقارية · لوحة خاصة بمدير المنصة</small></div><div id="who" class="hidden"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="installApp" class="light hidden" type="button">تثبيت لوحة الإدارة</button><button id="logout" class="light hidden">تسجيل الخروج</button></div></header>
 <main class="wrap">
 <section id="login" class="panel login"><h2>دخول المدير</h2><p class="note">هذه اللوحة مخصصة لحساب المدير المصرّح فقط.</p>
 <label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="username">
@@ -157,6 +157,7 @@ const API_URL=SUPABASE_URL+"/functions/v1/admin-api";
 const SPONSORED_API_URL=SUPABASE_URL+"/functions/v1/sponsored-ads-api";
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 const $=id=>document.getElementById(id);
+const adminTitle=$("adminTitle");if(adminTitle)adminTitle.textContent=location.pathname.startsWith("/admin/")?"🏡 عقارات لقطة — لوحة الإدارة داخل المنصة":"🏡 عقارات لقطة — لوحة الإدارة المستقلة الاحتياطية";
 let officeCache=[],adminRole="admin";
 function msg(id,text,error=false){$(id).textContent=text;$(id).classList.remove("hidden","error");if(error)$(id).classList.add("error")}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
