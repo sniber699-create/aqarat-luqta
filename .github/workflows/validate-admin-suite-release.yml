@@ -39,7 +39,7 @@ jobs:
           ]
           for page in pages:
               source = page.read_text(encoding="utf-8")
-              scripts = re.findall(r"<script\\b[^>]*>([\\s\\S]*?)</script>", source, re.I)
+              scripts = re.findall(r"<script\b[^>]*>([\s\S]*?)</script>", source, re.I)
               inline = [s for s in scripts if s.strip()]
               if not inline:
                   raise SystemExit(f"No inline JavaScript found in {page}")
