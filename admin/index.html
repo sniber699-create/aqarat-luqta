@@ -280,7 +280,7 @@ async function setListingStatus(id,status){
  try{
   await api("set_listing_status",{listing_id:id,status});
   msg("listingsMsg",status==="paused"?"تم إيقاف الإعلان مؤقتاً.":status==="published"?"تم نشر الإعلان.":"تم تحديث حالة الإعلان.");
-  await loadListings();await refreshOverview();
+  await loadListings();if(adminRole==="admin")await refreshOverview();
  }catch(e){msg("listingsMsg",e.message,true)}
 }
 function officeAssetUrl(value,officeId){
