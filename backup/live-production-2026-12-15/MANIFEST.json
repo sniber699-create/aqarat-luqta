@@ -1,0 +1,60 @@
+{
+  "backup_type": "read-only snapshot of live Supabase Edge Functions",
+  "captured_at": "2026-12-15",
+  "project_ref": "lslcprusixcatigmaoza",
+  "functions": [
+    {
+      "slug": "admin-api",
+      "version": 6,
+      "sha256": "b4351225f06407252fad3f7422665103df0300e920c5280b1e247b93fe7c6351",
+      "updated_at": 1796411695234,
+      "files": [
+        {
+          "name": "user_fn_lslcprusixcatigmaoza_ed652d35-91f9-4555-91fd-83edd5b1a39c_6/source/index.ts",
+          "bytes": 26604
+        },
+        {
+          "name": "user_fn_lslcprusixcatigmaoza_ed652d35-91f9-4555-91fd-83edd5b1a39c_6/shared/site-url.ts",
+          "bytes": 730
+        }
+      ]
+    },
+    {
+      "slug": "manager-api",
+      "version": 3,
+      "sha256": "cd5463f6dd01298b9ccef009709290af6e06884810d08157bf1f457ecadee8d7",
+      "updated_at": 1796411700475,
+      "files": [
+        {
+          "name": "user_fn_lslcprusixcatigmaoza_8e202ccd-8964-410d-9956-af28d85361a1_3/source/index.ts",
+          "bytes": 33334
+        },
+        {
+          "name": "user_fn_lslcprusixcatigmaoza_8e202ccd-8964-410d-9956-af28d85361a1_3/shared/site-url.ts",
+          "bytes": 730
+        },
+        {
+          "name": "user_fn_lslcprusixcatigmaoza_8e202ccd-8964-410d-9956-af28d85361a1_3/source/listing-edit-access.ts",
+          "bytes": 937
+        }
+      ]
+    },
+    {
+      "slug": "sponsored-ads-api",
+      "version": 3,
+      "sha256": "ba16df4174ad0964a9d240d58f4d2fdde65e3a779922ebac1e964ca20eab4c7b",
+      "updated_at": 1796411653247,
+      "files": [
+        {
+          "name": "index.ts",
+          "bytes": 22600
+        },
+        {
+          "name": "sponsored-creative.ts",
+          "bytes": 1334
+        }
+      ]
+    }
+  ],
+  "note": "Function source files captured from the live Supabase project. This is not a full database or storage backup. No secrets or environment variable values are included."
+}
