@@ -246,3 +246,24 @@ The production admin interface has been selectively updated while retaining its 
 - Attachment-only messages are stored with the UI placeholder `📎 مرفق`, satisfying the current non-empty body constraint while preserving the uploaded image/video attachment.
 
 The release branch contains these UI changes only; none are published. Static checks and end-to-end verification against production remain pending.
+
+
+## Rollback and deployment targets — draft plan
+
+**Production targets (not executed):**
+1. Supabase project `lslcprusixcatigmaoza`: apply the reviewed admin-suite migration.
+2. Supabase Edge Function `admin-api`: deploy the prepared merged function with its shared URL resolver; keep the existing `verify_jwt=false` setting because the function validates the bearer session itself.
+3. Cloudflare Worker `aqarat-luqta`: publish the public home page and user messaging page.
+4. Cloudflare Worker `aqarat-luqta-admin`: publish the admin dashboard and private admin inbox as the independent backup route.
+5. Do not change `sponsored-ads-api`, Auth email-confirmation settings, Phone Auth, or secrets as part of this release.
+
+**Order:** migration first, then Edge Function, then the two Workers. This prevents a new UI/API from querying tables or columns before they exist. The same super-admin identity remains unchanged; no user role is altered by the migration.
+
+**Rollback policy:**
+- If the migration fails, its transaction should leave the schema unchanged; stop before deploying code.
+- If the Edge Function or either Worker fails after migration, redeploy the previous recorded function/Worker versions and restore the previous UI assets.
+- Keep additive schema objects and completion/message records during a code rollback. Do not drop tables, delete message attachments, or reverse sold/rented history as an automatic rollback, because those may already contain real user data.
+- If a schema rollback is ever required, prepare a separate data-preserving migration only after checking whether any real rows or newly assigned moderator roles exist.
+- The release branch and previous deployed versions remain the recovery points. No merge to `main` or deployment is included in this preparation.
+
+This rollback plan is provisional until the migration and function pass static validation and the final release diff is reviewed.
