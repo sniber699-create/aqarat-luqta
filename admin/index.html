@@ -25,7 +25,7 @@ button:disabled{opacity:.5;cursor:wait}.top{display:flex;align-items:center;just
 .tabs{display:flex;gap:8px;margin:18px 0;flex-wrap:wrap}.tabs button.active{background:var(--gold);color:#17283c}
 table{width:100%;border-collapse:collapse;min-width:680px}th,td{padding:12px 9px;text-align:right;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);background:#f8fafc}
 .tablewrap{overflow:auto}.pill{display:inline-block;padding:5px 9px;border-radius:20px;background:#eef2f6;font-size:12px}.ok{background:#e4f5eb;color:#17683a}.warn{background:#fff2d9;color:#875b00}.bad{background:#fbe7e7;color:#982e2e}
-.msg{margin:12px 0;padding:11px;border-radius:9px;background:#eef3f8;font-size:13px;white-space:pre-wrap}.error{background:#ffeded;color:#8b2424}.note{font-size:12px;color:var(--muted);line-height:1.8}
+.msg{margin:12px 0;padding:11px;border-radius:9px;background:#eef3f8;font-size:13px;white-space:pre-wrap}.error{background:#ffeded;color:#8b2424}.note{font-size:12px;color:var(--muted);line-height:1.8}.unread-badge{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:20px;background:#b42318;color:#fff;font-size:11px;font-weight:800;line-height:1}.unread-badge.hidden{display:none!important}
 @media(max-width:760px){
  body{font-size:14px}
  header{align-items:flex-start;flex-direction:column;padding:16px}
@@ -73,7 +73,7 @@ table{width:100%;border-collapse:collapse;min-width:680px}th,td{padding:12px 9px
 <div class="top"><div><h2 style="margin:0">نظرة عامة</h2><p class="note">بيانات مباشرة من قاعدة بيانات عقارات لقطة.</p></div><button id="refresh" class="light">تحديث البيانات</button></div>
 <div id="stats" class="stats"></div><div id="overviewMsg" class="msg hidden" role="status" aria-live="polite"></div>
 <section class="panel" style="margin-bottom:16px"><div class="top"><h3>إحصائيات الزوار</h3><span class="note">تبدأ من وقت تفعيل الإحصائيات</span></div><div id="visitorStats" class="stats"></div><h4>أكثر العقارات مشاهدة خلال آخر 30 يوماً</h4><div id="topViewed" class="note">جارٍ تحميل الإحصائيات…</div></section>
-<div class="tabs"><button data-tab="users" data-admin-only="true" class="active">المستخدمون</button><button data-tab="listings">الإعلانات</button><button data-tab="completions" data-admin-only="true">المبيعات والتأجير</button><button data-tab="offices" data-admin-only="true">إدارة المكاتب</button><button data-tab="sponsored" data-admin-only="true">مركز الإعلانات الممولة</button><button data-tab="maintenance" data-admin-only="true">إعدادات المنصة</button><a data-admin-only="true" href="messages.html" style="display:inline-block;padding:10px 14px;background:#e8eef5;color:#142b46;border-radius:9px;text-decoration:none;font-weight:bold">مراسلات المستخدمين</a></div>
+<div class="tabs"><button data-tab="users" data-admin-only="true" class="active">المستخدمون</button><button data-tab="listings">الإعلانات</button><button data-tab="completions" data-admin-only="true">المبيعات والتأجير</button><button data-tab="offices" data-admin-only="true">إدارة المكاتب</button><button data-tab="sponsored" data-admin-only="true">مركز الإعلانات الممولة</button><button data-tab="maintenance" data-admin-only="true">إعدادات المنصة</button><a data-admin-only="true" href="messages.html" style="display:inline-flex;align-items:center;gap:7px;padding:10px 14px;background:#e8eef5;color:#142b46;border-radius:9px;text-decoration:none;font-weight:bold">مراسلات المستخدمين <span id="adminUnreadBadge" class="unread-badge hidden" aria-live="polite" aria-label="رسائل غير مقروءة">0</span></a></div>
 </div>
 <section id="usersPanel" class="panel"><div class="top"><h3>حسابات المستخدمين</h3><button id="reloadUsers" class="gold">تحديث الحسابات</button></div>
 <p class="note">يمكن إعادة إرسال رسالة التأكيد. تفعيل حساب غير مؤكد متاح فقط بعد التحقق يدوياً من هوية صاحبه خارج المنصة.</p>
@@ -158,10 +158,30 @@ const SPONSORED_API_URL=SUPABASE_URL+"/functions/v1/sponsored-ads-api";
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 const $=id=>document.getElementById(id);
 const adminTitle=$("adminTitle");if(adminTitle)adminTitle.textContent=location.pathname.startsWith("/admin/")?"🏡 عقارات لقطة — لوحة الإدارة داخل المنصة":"🏡 عقارات لقطة — لوحة الإدارة المستقلة الاحتياطية";
-let officeCache=[],adminRole="admin";
+let officeCache=[],adminRole="admin",adminUserId=null,adminUnreadTimer=null,adminUnreadBusy=false;
 function msg(id,text,error=false){$(id).textContent=text;$(id).classList.remove("hidden","error");if(error)$(id).classList.add("error")}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 async function api(action,extra={}){const {data:{session}}=await sb.auth.getSession();if(!session)throw Error("انتهت جلسة الدخول. سجّل الدخول مجدداً.");const r=await fetch(API_URL,{method:"POST",cache:"no-store",headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token},body:JSON.stringify({action,...extra})});const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||"تعذر تنفيذ الطلب");return j}
+async function refreshAdminUnreadBadge(){
+ const badge=$("adminUnreadBadge");if(!badge)return;
+ if(adminRole!=="admin"||!adminUserId){badge.classList.add("hidden");badge.textContent="0";return}
+ if(adminUnreadBusy)return;adminUnreadBusy=true;
+ try{
+  const {count,error}=await sb.from("admin_messages").select("id",{count:"exact",head:true}).is("read_at",null).neq("sender_id",adminUserId);
+  if(error)throw error;
+  const n=Number(count||0);badge.textContent=n>99?"99+":String(n);badge.classList.toggle("hidden",n===0);badge.setAttribute("aria-label",n+" رسائل غير مقروءة");
+ }catch(error){badge.classList.add("hidden");console.warn("Unread user messages badge:",error.message)}
+ finally{adminUnreadBusy=false}
+}
+function syncAdminUnreadPolling(){
+ if(adminRole==="admin"&&adminUserId){
+  refreshAdminUnreadBadge();
+  if(!adminUnreadTimer)adminUnreadTimer=setInterval(()=>{if(document.visibilityState==="visible")refreshAdminUnreadBadge()},30000);
+ }else{
+  if(adminUnreadTimer){clearInterval(adminUnreadTimer);adminUnreadTimer=null}
+  const badge=$("adminUnreadBadge");if(badge){badge.classList.add("hidden");badge.textContent="0"}
+ }
+}
 async function loadMaintenanceSettings(){
  try{
   const result=await api("get_maintenance"),settings=result.settings||{};
@@ -185,7 +205,7 @@ async function saveMaintenanceSettings(){
 }
 async function sponsoredAdminApi(action,extra={}){const {data:{session}}=await sb.auth.getSession();if(!session)throw Error("انتهت جلسة الدخول. سجّل الدخول مجدداً.");const r=await fetch(SPONSORED_API_URL,{method:"POST",cache:"no-store",headers:{"Content-Type":"application/json","apikey":SUPABASE_ANON_KEY,"Authorization":"Bearer "+session.access_token},body:JSON.stringify({action,...extra})});const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||"تعذر تنفيذ طلب الإعلان الممول");return j}
 async function showApp(){const {data:{session}}=await sb.auth.getSession();if(!session){$("login").classList.remove("hidden");$("app").classList.add("hidden");$("logout").classList.add("hidden");$("who").classList.add("hidden");return}
-try{const identity=await api("get_my_role");adminRole=identity.role||"member";$("refresh").classList.toggle("hidden",adminRole==="ad_moderator");$("login").classList.add("hidden");$("app").classList.remove("hidden");$("logout").classList.remove("hidden");$("who").textContent=(session.user.email||session.user.phone||"حسابي")+(adminRole==="ad_moderator"?" · مشرف إعلانات":"");$("who").classList.remove("hidden");if(adminRole==="ad_moderator"){document.querySelectorAll("[data-admin-only]").forEach(el=>el.classList.add("hidden"));$("stats").classList.add("hidden");$("visitorStats").closest(".panel").classList.add("hidden");$("usersPanel").classList.add("hidden");$("officesPanel").classList.add("hidden");$("sponsoredPanel").classList.add("hidden");$("completionsPanel").classList.add("hidden");$("maintenancePanel").classList.add("hidden");$("listingsPanel").classList.remove("hidden");document.querySelectorAll("[data-tab]").forEach(el=>el.classList.toggle("active",el.dataset.tab==="listings"));await loadListings()}else{document.querySelectorAll("[data-admin-only]").forEach(el=>el.classList.remove("hidden"));$("stats").classList.remove("hidden");$("visitorStats").closest(".panel").classList.remove("hidden");await api("overview");await refreshAll()}}catch(e){$("app").classList.add("hidden");$("logout").classList.add("hidden");$("who").classList.add("hidden");$("login").classList.remove("hidden");msg("loginMsg",e.message,true)}}
+try{adminUserId=session.user.id;const identity=await api("get_my_role");adminRole=identity.role||"member";syncAdminUnreadPolling();$("refresh").classList.toggle("hidden",adminRole==="ad_moderator");$("login").classList.add("hidden");$("app").classList.remove("hidden");$("logout").classList.remove("hidden");$("who").textContent=(session.user.email||session.user.phone||"حسابي")+(adminRole==="ad_moderator"?" · مشرف إعلانات":"");$("who").classList.remove("hidden");if(adminRole==="ad_moderator"){document.querySelectorAll("[data-admin-only]").forEach(el=>el.classList.add("hidden"));$("stats").classList.add("hidden");$("visitorStats").closest(".panel").classList.add("hidden");$("usersPanel").classList.add("hidden");$("officesPanel").classList.add("hidden");$("sponsoredPanel").classList.add("hidden");$("completionsPanel").classList.add("hidden");$("maintenancePanel").classList.add("hidden");$("listingsPanel").classList.remove("hidden");document.querySelectorAll("[data-tab]").forEach(el=>el.classList.toggle("active",el.dataset.tab==="listings"));await loadListings()}else{document.querySelectorAll("[data-admin-only]").forEach(el=>el.classList.remove("hidden"));$("stats").classList.remove("hidden");$("visitorStats").closest(".panel").classList.remove("hidden");await api("overview");await refreshAll()}}catch(e){$("app").classList.add("hidden");$("logout").classList.add("hidden");$("who").classList.add("hidden");$("login").classList.remove("hidden");msg("loginMsg",e.message,true)}}
 async function refreshOverview(){
  const d=await api("overview");
  const values=[["المستخدمون",d.users],["الإعلانات",d.listings],["بانتظار المراجعة",d.pending],["المنشورة",d.published],["المكاتب",d.offices]];
@@ -444,7 +464,7 @@ sb.auth.onAuthStateChange((event,nextSession)=>{
  setTimeout(async()=>{
   const nextUserId=nextSession?.user?.id||null;
   if(!nextUserId){
-   observedAdminUserId=null;
+   observedAdminUserId=null;adminUserId=null;syncAdminUnreadPolling();
    $("app").classList.add("hidden");$("login").classList.remove("hidden");
    $("logout").classList.add("hidden");$("who").classList.add("hidden");
    $("stats").innerHTML="";$("usersRows").innerHTML="";$("listingRows").innerHTML="";$("officeRows").innerHTML="";
