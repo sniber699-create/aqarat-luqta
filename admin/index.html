@@ -6,8 +6,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="إدارة عقارات لقطة">
-<link rel="manifest" href="/manifest.webmanifest">
-<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>إدارة عقارات لقطة</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -482,7 +482,7 @@ $("installApp").onclick=async()=>{
   :"لتثبيت اللوحة: افتح قائمة المتصفح (⋮) واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية». إذا لم يظهر الخيار، حدّث الصفحة ثم جرّب مرة أخرى.");
 };
 if("serviceWorker" in navigator){
- window.addEventListener("load",()=>navigator.serviceWorker.register("/admin-sw.js").catch(error=>console.warn("Admin service worker registration failed",error)));
+ window.addEventListener("load",()=>navigator.serviceWorker.register("admin-sw.js").catch(error=>console.warn("Admin service worker registration failed",error)));
 }
 showApp();
 </script></body></html>
