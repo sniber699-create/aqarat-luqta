@@ -314,3 +314,8 @@ The release branch now includes in-app unread-message indicators for both sides:
 ## Unread-count RLS spot check — 2026-12-15
 
 A transaction-only RLS simulation against the existing test project inserted temporary unread messages for the purpose of checking the badge predicate, impersonated the authenticated recipient, and rolled back each transaction. The conversation owner saw the temporary incoming admin message (count 1); the primary admin saw the temporary incoming member reply (count 1); an unrelated member saw zero. A follow-up query confirmed both temporary message IDs left zero rows. This validates the row-visibility logic for both directions without leaving test data, but it does not prove the badge renders in a live browser. Production still has none of the admin messaging tables, so the badge cannot become live there until the approved migration and code deployment are performed.
+
+
+## Migration execution rehearsal — test project only — 2026-12-15
+
+The complete draft migration was executed as one transaction against the existing test project `aapduimdllxsqgohmnad`, with its final COMMIT replaced by ROLLBACK. PostgreSQL accepted the DDL, functions, triggers, policies, grants, indexes, and private-bucket upsert without an execution error. The transaction was rolled back intentionally; this was a semantic execution rehearsal on the already-migrated test schema, not a production migration. No production query with DDL or DML was run. This confirms compatibility with the current test schema, but is not a substitute for a production backup, final schema snapshot, or approved migration window.
