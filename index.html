@@ -610,7 +610,7 @@ async function loadMine(){
    const reject=!completed&&x.status!=="rejected"?`<button class="btn outline sm" onclick="moderate('${x.id}','rejected')">رفض</button>`:"";
    const pause=x.status==="published"?`<button class="btn outline sm" onclick="moderate('${x.id}','paused')">إيقاف مؤقت</button>`:x.status==="paused"?`<button class="btn sm" onclick="moderate('${x.id}','published')">إعادة النشر</button>`:"";
    const edit=role==="admin"&&x.status==="pending"?`<button class="btn outline sm" onclick="editItem('${x.id}')">تعديل</button>`:"";
-   const del=role==="admin"?`<button class="btn red sm" onclick="deleteItem('${x.id}',true)">حذف</button>`:"";
+   const del=role==="admin"&&!completed?'<button class="btn red sm" onclick="deleteItem(\\''+x.id+'\\',true)">حذف</button>':"";
    return `<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:9px 0"><div><b>${esc(x.title)}</b><div class="help">${esc(x.gov)} · ${statusLabel[x.status]||esc(x.status)}</div></div><div class="row">${preview}${edit}${publish}${reject}${pause}${del}</div></div>`;
   }).join(""):"لا توجد إعلانات.";
  }
