@@ -1,4 +1,4 @@
--- DRAFT ONLY — reviewed against test project aapduimdllxsqgohmnad.
+-- DRAFT ONLY — prepared for review against test project aapduimdllxsqgohmnad.
 -- DO NOT APPLY TO PRODUCTION until Edge Function/UI integration and final release review.
 -- This migration intentionally does not touch Auth settings, existing user roles, or user/listing data.
 
@@ -37,7 +37,7 @@ alter table public.listings
 alter table public.listings drop constraint if exists listings_status_check;
 alter table public.listings
   add constraint listings_status_check
-  check (status = any (array['pending'::text, 'published'::text, 'rejected'::text, 'sold'::text, 'rented'::text]));
+  check (status = any (array['pending'::text, 'published'::text, 'rejected'::text, 'paused'::text, 'sold'::text, 'rented'::text]));
 
 create table if not exists public.listing_completions (
   id uuid primary key default gen_random_uuid(),
@@ -66,7 +66,7 @@ create policy "admins read listing completions"
   on public.listing_completions for select to authenticated
   using (public.is_admin());
 grant select on public.listing_completions to authenticated;
--- Inserts/updates are reserved for the trusted Edge Function service role.
+-- Inserts/updates are reserved for the trusted Edge Function service role. Sale/rent status is recorded only by owner_complete_listing.
 
 create or replace function public.guard_listing_completion_fields()
 returns trigger
