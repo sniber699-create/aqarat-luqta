@@ -309,3 +309,8 @@ The release branch now includes in-app unread-message indicators for both sides:
 - The independent admin service worker remains network-only and intentionally does not cache authenticated admin data.
 - The validation workflow's successful run #43 checked the release code commit containing the unread badges: Deno type-check, SQL parser syntax, inline JavaScript syntax, workflow YAML/shell syntax, PWA manifest JSON, and required packaging assets. Later documentation-only commits do not change the checked code.
 - Remaining release blockers: the migration has not been applied to the production database; the production Edge Function and either Worker have not been deployed; storage uploads/read paths have not been end-to-end tested against production; no live end-to-end verification of the full new management bundle has been performed. Keep the PR draft and do not merge/deploy until these blockers and the exact final diff are reviewed with the owner.
+
+
+## Unread-count RLS spot check — 2026-12-15
+
+A read-only transaction against the existing test project simulated the authenticated admin and two test-member identities, then ran the same unread-count predicate used by the badge. The admin could see one currently unread incoming message; the two member identities saw zero rows outside their own allowed conversation scope. This is a point-in-time RLS visibility check only; it does not prove a new incoming message will render in a live browser, and it does not test a positive unread count for a member. No rows or settings were changed. Production still has none of the admin messaging tables, so the badge cannot become live there until the approved migration and code deployment are performed.
