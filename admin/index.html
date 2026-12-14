@@ -256,8 +256,32 @@ async function restoreUser(id,email){
 }
 function saveUserRoleFromButton(button){const id=button.dataset.userId,select=document.querySelector('[data-role-user="'+id+'"]');if(!select)return;const role=select.value,label=role==="ad_moderator"?"مشرف إعلانات":"عضو";if(!confirm("تأكيد تعيين دور "+label+" لهذا الحساب؟"))return;api("set_user_role",{user_id:id,role}).then(()=>{msg("usersMsg","تم تحديث دور المستخدم.");loadUsers()}).catch(e=>msg("usersMsg",e.message,true))}
 function deleteUserFromButton(button){const id=button.dataset.userId,email=button.dataset.email||"هذا الحساب";const typed=prompt("الحذف النهائي لا يتاح إذا كان الحساب مرتبطاً بإعلانات أو مكتب أو طلبات أو محادثات. اكتب النص التالي للتأكيد: "+email);if(typed===null)return;if(typed.trim()!==email.trim()){msg("usersMsg","لم يتطابق نص التأكيد؛ لم يُحذف الحساب.",true);return}if(!confirm("تأكيد الحذف النهائي للحساب؟ لا يمكن التراجع عن هذا الإجراء."))return;api("delete_user",{user_id:id}).then(()=>{msg("usersMsg","تم حذف الحساب.");loadUsers()}).catch(e=>msg("usersMsg",e.message,true))}
-async function loadListings(){try{const d=await api("list_listings");const labels={pending:"بانتظار المراجعة",published:"منشور",rejected:"مرفوض",paused:"موقوف مؤقتاً",sold:"تم البيع",rented:"تم التأجير"};$("listingRows").innerHTML=(d.listings||[]).map(x=>{const completed=x.status==="sold"||x.status==="rented";const action=completed?"":x.status==="pending"?`<button class="gold" data-listing-id="${esc(x.id)}" data-listing-status="published">نشر</button><button class="danger" data-listing-id="${esc(x.id)}" data-listing-status="rejected">رفض</button>`:x.status==="published"?`<button class="light" data-listing-id="${esc(x.id)}" data-listing-status="paused">إيقاف مؤقت</button>`:x.status==="paused"?`<button class="gold" data-listing-id="${esc(x.id)}" data-listing-status="published">إعادة النشر</button><button class="danger" data-listing-id="${esc(x.id)}" data-listing-status="rejected">رفض</button>`:x.status==="rejected"?`<button class="gold" data-listing-id="${esc(x.id)}" data-listing-status="published">نشر</button>`:"";return `<tr><td>${esc(x.title)}</td><td>${esc(x.governorate||"—")}</td><td><span class="pill">${esc(labels[x.status]||x.status)}</span></td><td>${esc(x.owner_id||"—").slice(0,8)}…</td><td>${x.created_at?new Date(x.created_at).toLocaleDateString("ar-SY"):"—"}</td><td><div class="actions">${action}</div></td></tr>`}).join("")||'<tr><td colspan="6">لا توجد إعلانات.</td></tr>'}catch(e){msg("listingsMsg",e.message,true)}}
-async function setListingStatus(id,status){const label=status==="published"?"نشر الإعلان":status==="rejected"?"رفض الإعلان":status==="paused"?"إيقاف الإعلان مؤقتاً":"إعادة الإعلان للمراجعة";if(!confirm("هل تريد "+label+"؟"))return;try{await api("set_listing_status",{listing_id:id,status});msg("listingsMsg","تم تحديث حالة الإعلان.");await loadListings();await refreshOverview()}catch(e){msg("listingsMsg",e.message,true)}}
+async function loadListings(){
+ try{
+  const d=await api("list_listings");
+  const rows=d.listings||[];
+  $("listingRows").innerHTML=rows.map(x=>{
+   let action="";
+   if(x.status==="pending")action=`<button class="gold" data-listing-id="${esc(x.id)}" data-listing-status="published">نشر</button><button class="danger" data-listing-id="${esc(x.id)}" data-listing-status="rejected">رفض</button>`;
+   else if(x.status==="published")action=`<button class="light" data-listing-id="${esc(x.id)}" data-listing-status="paused">إيقاف مؤقت</button><button class="light" data-listing-id="${esc(x.id)}" data-listing-status="pending">إرجاع للمراجعة</button>`;
+   else if(x.status==="paused")action=`<button class="gold" data-listing-id="${esc(x.id)}" data-listing-status="published">إعادة النشر</button>`;
+   else if(x.status==="rejected")action=`<button class="light" data-listing-id="${esc(x.id)}" data-listing-status="pending">إعادة للمراجعة</button>`;
+   else action="مكتمل — محفوظ في السجل";
+   const labels={pending:"بانتظار المراجعة",published:"منشور",rejected:"مرفوض",paused:"موقوف مؤقتاً",sold:"تم البيع بواسطة صاحب الإعلان",rented:"تم التأجير بواسطة صاحب الإعلان"};
+   return `<tr><td>${esc(x.title)}</td><td>${esc(x.governorate||"—")}</td><td><span class="pill">${esc(labels[x.status]||x.status)}</span></td><td>${esc(x.owner_id||"—").slice(0,8)}…</td><td>${x.created_at?new Date(x.created_at).toLocaleDateString("ar-SY"):"—"}</td><td><div class="actions">${action}</div></td></tr>`;
+  }).join("")||'<tr><td colspan="6">لا توجد إعلانات.</td></tr>';
+ }catch(e){msg("listingsMsg",e.message,true)}
+}
+async function setListingStatus(id,status){
+ const labels={published:"نشر الإعلان أو إعادة نشره",rejected:"رفض الإعلان",pending:"إرجاع الإعلان للمراجعة",paused:"إيقاف الإعلان مؤقتاً"};
+ const label=labels[status]||"تحديث حالة الإعلان";
+ if(!confirm("هل تريد "+label+"؟"))return;
+ try{
+  await api("set_listing_status",{listing_id:id,status});
+  msg("listingsMsg",status==="paused"?"تم إيقاف الإعلان مؤقتاً.":status==="published"?"تم نشر الإعلان.":"تم تحديث حالة الإعلان.");
+  await loadListings();await refreshOverview();
+ }catch(e){msg("listingsMsg",e.message,true)}
+}
 function officeAssetUrl(value,officeId){
  if(!value)return "";
  try{
