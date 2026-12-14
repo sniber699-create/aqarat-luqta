@@ -269,7 +269,8 @@ async function loadListings(){
    else if(x.status==="rejected")action=`<button class="light" data-listing-id="${esc(x.id)}" data-listing-status="pending">إعادة للمراجعة</button>`;
    else action="مكتمل — محفوظ في السجل";
    const labels={pending:"بانتظار المراجعة",published:"منشور",rejected:"مرفوض",paused:"موقوف مؤقتاً",sold:"تم البيع بواسطة صاحب الإعلان",rented:"تم التأجير بواسطة صاحب الإعلان"};
-   return `<tr><td>${esc(x.title)}</td><td>${esc(x.governorate||"—")}</td><td><span class="pill">${esc(labels[x.status]||x.status)}</span></td><td>${esc(x.owner_id||"—").slice(0,8)}…</td><td>${x.created_at?new Date(x.created_at).toLocaleDateString("ar-SY"):"—"}</td><td><div class="actions">${action}</div></td></tr>`;
+   const ownerLabel=adminRole==="admin"?(esc(x.owner_id||"—").slice(0,8)+"…"):(x.office_id?"مكتب":"معلن");
+   return `<tr><td>${esc(x.title)}</td><td>${esc(x.governorate||"—")}</td><td><span class="pill">${esc(labels[x.status]||x.status)}</span></td><td>${ownerLabel}</td><td>${x.created_at?new Date(x.created_at).toLocaleDateString("ar-SY"):"—"}</td><td><div class="actions">${action}</div></td></tr>`;
   }).join("")||'<tr><td colspan="6">لا توجد إعلانات.</td></tr>';
  }catch(e){msg("listingsMsg",e.message,true)}
 }
