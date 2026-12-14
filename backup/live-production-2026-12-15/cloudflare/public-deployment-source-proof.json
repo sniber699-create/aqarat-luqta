@@ -65,5 +65,57 @@
     "This proves the GitHub source snapshot is the source used by the successful public Worker deployment for this release.",
     "It does not prove that the Cloudflare dashboard admin Worker source or all runtime secrets are backed up.",
     "No production resource was changed during this capture."
-  ]
+  ],
+  "independent_admin_deployment": {
+    "worker": "aqarat-luqta-admin",
+    "worker_url": "https://aqarat-luqta-admin.sniber699.workers.dev",
+    "cloudflare_version_id": "200356df-0a9b-47cd-a8c1-4297dc281694",
+    "deployed_at_utc": "2026-12-06T20:36:07Z",
+    "source_commit": "c80c201e9700edc7a6545680b3448cdaa29fae4d",
+    "workflow_run_id": 47698597956,
+    "workflow_name": "Deploy Cloudflare production static assets",
+    "workflow_status": "completed",
+    "workflow_conclusion": "success",
+    "job_id": 146237192127,
+    "job_name": "deploy",
+    "log_facts": {
+      "wrangler_command": "wrangler deploy --config wrangler.admin.jsonc",
+      "assets_directory": ".deploy/admin",
+      "assets_read": 1,
+      "updated_asset_files": "none",
+      "uploaded_worker": "aqarat-luqta-admin",
+      "reported_version_id": "200356df-0a9b-47cd-a8c1-4297dc281694"
+    },
+    "post_deploy_checks": [
+      "Fetched admin Worker URL successfully",
+      "Served admin page contained عقارات لقطة brand marker"
+    ],
+    "verified_backup_source_files": [
+      {
+        "path": "admin/index.html",
+        "git_blob_sha": "c6ede2dad7cc068f00600cc29c276e72d5667715",
+        "matched_backup_branch": true,
+        "base64_length": 62281
+      },
+      {
+        "path": "admin/admin-sw.js",
+        "git_blob_sha": "6e303f64fe5219014b886910522b5688d754e006",
+        "matched_backup_branch": true,
+        "base64_length": 432
+      },
+      {
+        "path": "admin/manifest.webmanifest",
+        "git_blob_sha": "6c34b2391dee3f7241950c85a004140e8a38fc95",
+        "matched_backup_branch": true,
+        "base64_length": 1334
+      },
+      {
+        "path": "wrangler.admin.jsonc",
+        "git_blob_sha": "629c2df35a54c335734fe36cdc7ace85f47b85b0",
+        "matched_backup_branch": true,
+        "base64_length": 476
+      }
+    ],
+    "qualification": "The successful workflow deployed this Worker version from this commit and the listed repository files are preserved unchanged in the backup branch. The workflow reported no updated static assets for the admin bundle, so this is deployment provenance and source preservation, not proof that the admin HTML was uploaded anew in this run."
+  }
 }
