@@ -20,11 +20,11 @@ Deno.serve(async (req) => {
     const admin=createClient(url,service,{auth:{persistSession:false,autoRefreshToken:false}});
     const safeSiteUrl=():string|null=>resolveSiteUrlForSupabaseProject(url);
     const {data:profile,error:profileError}=await admin.from("profiles").select("role").eq("id",authData.user.id).maybeSingle();
-    if(profileError) throw profileError;
-    const body=await req.json().catch(()=>({})), action=String(body.action||"");
+    if(profileError) return respond({error:"تعذر التحقق من صلاحيات الحساب."},500);
     const callerRole=profile?.role||"member";
     const isPlatformAdmin=callerRole==="admin";
     const isAdModerator=callerRole==="ad_moderator";
+    const body=await req.json().catch(()=>({})), action=String(body.action||"");
     const moderatorActions=new Set(["get_my_role","list_listings","set_listing_status"]);
     if(action!=="owner_complete_listing" && !isPlatformAdmin && !(isAdModerator && moderatorActions.has(action)))
       return respond({error:"غير مصرح: هذه الصلاحية غير متاحة لهذا الحساب."},403);
@@ -115,6 +115,9 @@ Deno.serve(async (req) => {
       return ok;
     };
     switch(action){
+      case "get_my_role":{
+        return respond({role:callerRole});
+      }
       case "owner_complete_listing":{
         const listingId=String(body.listing_id||"").trim(),status=String(body.status||"");
         if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(listingId))return respond({error:"معرّف الإعلان غير صالح."},400);
@@ -159,61 +162,6 @@ Deno.serve(async (req) => {
           if(moved.copied.length){const {error:rollbackError}=await admin.storage.from("property-images-draft").remove(moved.copied);if(rollbackError)console.error("Owner completion image rollback failed:",rollbackError.message);}
           throw error;
         }
-      }
-      case "get_my_role":{
-        return respond({role:callerRole});
-      }
-      case "get_maintenance":{
-        const {data,error}=await admin.from("site_settings").select("maintenance_enabled,maintenance_message,updated_at").eq("id",true).single();
-        if(error)throw error;
-        return respond({settings:data});
-      }
-      case "set_maintenance":{
-        if(typeof body.enabled!=="boolean")return respond({error:"حدد ما إذا كانت المنصة متوقفة أو تعمل."},400);
-        const message=String(body.message||"").trim();
-        if(message.length<3||message.length>1000)return respond({error:"اكتب رسالة بين 3 و1000 حرف."},400);
-        const {data,error}=await admin.from("site_settings").update({maintenance_enabled:body.enabled,maintenance_message:message,updated_at:new Date().toISOString(),updated_by:authData.user.id}).eq("id",true).select("maintenance_enabled,maintenance_message,updated_at").single();
-        if(error)throw error;
-        return respond({ok:true,settings:data,message:body.enabled?"تم إيقاف المنصة العامة مؤقتاً.":"تمت إعادة تشغيل المنصة العامة."});
-      }
-      case "overview":{
-        const [users,listings,pending,published,offices]=await Promise.all([
-          admin.auth.admin.listUsers({page:1,perPage:1000}),
-          admin.from("listings").select("id"),
-          admin.from("listings").select("id").eq("status","pending"),
-          admin.from("listings").select("id").eq("status","published"),
-          admin.from("offices").select("id")]);
-        if(users.error||listings.error||pending.error||published.error||offices.error)throw new Error("تعذر قراءة إحصائيات المنصة.");
-        return respond({
-          users:users.data.users.length,
-          listings:(listings.data||[]).length,
-          pending:(pending.data||[]).length,
-          published:(published.data||[]).length,
-          offices:(offices.data||[]).length
-        });
-      }
-      case "list_users":{
-        const {data,error}=await admin.auth.admin.listUsers({page:1,perPage:1000});if(error)throw error;
-        const ids=data.users.map(u=>u.id);
-        const [{data:profiles,error:pErr},{data:memberships,error:mErr},{data:moderations,error:modErr}]=await Promise.all([
-          admin.from("profiles").select("id,role,display_name,phone").in("id",ids),
-          admin.from("office_members").select("user_id,member_role,status,office_id,offices(name)").in("user_id",ids).in("status",["invited","active","suspended"]),
-          admin.from("user_moderation").select("user_id,status,reason,changed_at").in("user_id",ids)]);
-        if(pErr)throw pErr;if(mErr)throw mErr;if(modErr)throw modErr;
-        const profileMap=new Map((profiles||[]).map(p=>[p.id,p])), memberMap=new Map((memberships||[]).map(m=>[m.user_id,m])), moderationMap=new Map((moderations||[]).map(m=>[m.user_id,m]));
-        return respond({users:data.users.map(u=>{const m:any=memberMap.get(u.id),p:any=profileMap.get(u.id),mod:any=moderationMap.get(u.id);return {id:u.id,email:u.email||null,phone:p?.phone||u.phone||null,display_name:p?.display_name||"",created_at:u.created_at,confirmed:!!u.email_confirmed_at,role:p?.role||"member",office_role:m?.member_role||null,office_status:m?.status||null,office_name:m?.offices?.name||null,suspended:!!u.banned_until||mod?.status==="suspended",moderation:mod||null};})});
-      }
-      case "resend_confirmation":{
-        const email=String(body.email||"").trim().toLowerCase();if(!email)return respond({error:"البريد الإلكتروني مطلوب."},400);
-        const redirectTo=safeSiteUrl();if(!redirectTo)return respond({error:"تعذر تحديد رابط التأكيد الآمن لهذه البيئة؛ تم إيقاف إرسال التأكيد."},503);
-        const {error}=await admin.auth.resend({type:"signup",email,options:{emailRedirectTo:redirectTo}});if(error)throw error;return respond({ok:true});
-      }
-      case "confirm_user":{
-        const userId=String(body.user_id||"");if(!userId)return respond({error:"معرّف المستخدم مطلوب."},400);
-        const {data:target,error:getErr}=await admin.auth.admin.getUserById(userId);
-        if(getErr||!target.user)return respond({error:"لم يتم العثور على الحساب."},404);
-        if(target.user.email_confirmed_at)return respond({ok:true,already_confirmed:true});
-        const {error}=await admin.auth.admin.updateUserById(userId,{email_confirm:true});if(error)throw error;return respond({ok:true});
       }
       case "suspend_user":{
         const userId=String(body.user_id||"").trim(),reason=String(body.reason||"").trim();
@@ -264,34 +212,99 @@ Deno.serve(async (req) => {
         if(userId===authData.user.id)return respond({error:"لا يمكنك حذف حسابك الإداري الحالي."},409);
         const {data:target,error:targetError}=await admin.from("profiles").select("role").eq("id",userId).maybeSingle();
         if(targetError)throw targetError;if(!target)return respond({error:"الحساب غير موجود."},404);
-        if(target.role==="admin")return respond({error:"حذف حساب مدير منصة محمي."},409);
+        if(target.role==="admin")return respond({error:"حذف حساب مدير المنصة محمي."},409);
         const checks=await Promise.all([
-          admin.from("listings").select("id",{count:"exact",head:true}).eq("owner_id",userId),
+          admin.from("listings").select("id",{count:"exact",head:true}).or("owner_id.eq."+userId+",assigned_to.eq."+userId+",sold_by.eq."+userId+",rented_by.eq."+userId),
           admin.from("offices").select("id",{count:"exact",head:true}).eq("created_by",userId),
-          admin.from("office_members").select("id",{count:"exact",head:true}).eq("user_id",userId),
+          admin.from("office_members").select("id",{count:"exact",head:true}).or("user_id.eq."+userId+",invited_by.eq."+userId),
           admin.from("office_listing_private_contacts").select("listing_id",{count:"exact",head:true}).eq("owner_id",userId),
-          admin.from("office_listing_delete_requests").select("id",{count:"exact",head:true}).eq("requested_by",userId),
+          admin.from("office_listing_delete_requests").select("id",{count:"exact",head:true}).or("requested_by.eq."+userId+",reviewed_by.eq."+userId),
           admin.from("site_settings").select("id",{count:"exact",head:true}).eq("updated_by",userId),
-          admin.from("property_requests").select("id",{count:"exact",head:true}).eq("created_by",userId),
-          admin.from("property_request_threads").select("id",{count:"exact",head:true}).or("requester_id.eq."+userId+",responder_id.eq."+userId),
-          admin.from("property_request_messages").select("id",{count:"exact",head:true}).eq("sender_id",userId),
-          admin.from("property_request_reports").select("id",{count:"exact",head:true}).eq("reported_by",userId),
-          admin.from("property_chat_blocked_terms").select("id",{count:"exact",head:true}).eq("created_by",userId),
-          admin.from("admin_conversations").select("id",{count:"exact",head:true}).or("user_id.eq."+userId+",created_by.eq."+userId),
-          admin.from("admin_messages").select("id",{count:"exact",head:true}).eq("sender_id",userId),
-          admin.from("listings").select("id",{count:"exact",head:true}).or("assigned_to.eq."+userId+",sold_by.eq."+userId+",rented_by.eq."+userId),
-          admin.from("user_moderation").select("user_id",{count:"exact",head:true}).eq("changed_by",userId),
-          admin.from("office_members").select("id",{count:"exact",head:true}).eq("invited_by",userId),
-          admin.from("property_request_messages").select("id",{count:"exact",head:true}).eq("moderated_by",userId),
           admin.from("sponsored_ads").select("id",{count:"exact",head:true}).or("requested_by.eq."+userId+",reviewed_by.eq."+userId),
-          admin.from("office_listing_delete_requests").select("id",{count:"exact",head:true}).eq("reviewed_by",userId),
-          admin.from("property_request_reports").select("id",{count:"exact",head:true}).eq("reviewed_by",userId)
+          admin.from("listing_completions").select("id",{count:"exact",head:true}).or("completed_by.eq."+userId+",owner_id.eq."+userId),
+          admin.from("user_moderation").select("user_id",{count:"exact",head:true}).or("user_id.eq."+userId+",changed_by.eq."+userId),
+          admin.from("admin_conversations").select("id",{count:"exact",head:true}).or("user_id.eq."+userId+",created_by.eq."+userId),
+          admin.from("admin_messages").select("id",{count:"exact",head:true}).eq("sender_id",userId)
         ]);
         const blocked=checks.some(x=>x.error||Number(x.count||0)>0);
-        if(blocked)return respond({error:"لا يمكن حذف هذا الحساب نهائياً لأنه مرتبط بإعلانات أو مكتب أو طلبات أو محادثات أو سجلات. أوقف الحساب بدلاً من حذف بياناته حتى لا نفقد السجلات."},409);
+        if(blocked)return respond({error:"لا يمكن حذف هذا الحساب نهائياً لأنه مرتبط بإعلانات أو مكتب أو إعلان ممول أو سجل إداري أو محادثة. أوقف الحساب بدلاً من حذف بياناته حتى لا نفقد السجلات."},409);
         const {error:deleteError}=await admin.auth.admin.deleteUser(userId);
         if(deleteError)throw deleteError;
         return respond({ok:true});
+      }
+      case "set_admin_conversation_status":{
+        const conversationId=String(body.conversation_id||"").trim(),status=String(body.status||"");
+        if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(conversationId))return respond({error:"معرّف المحادثة غير صالح."},400);
+        if(!["open","closed"].includes(status))return respond({error:"حالة المحادثة غير صحيحة."},400);
+        const {data,error}=await admin.from("admin_conversations").update({status,updated_at:new Date().toISOString()}).eq("id",conversationId).select("id,status").maybeSingle();
+        if(error)throw error;if(!data)return respond({error:"المحادثة غير موجودة."},404);
+        return respond({ok:true,conversation:data});
+      }
+      case "list_completions":{
+        const type=String(body.type||"");
+        if(type && !["sold","rented"].includes(type))return respond({error:"نوع القائمة غير صالح."},400);
+        const [{data,error},{count:soldCount,error:soldError},{count:rentedCount,error:rentedError}]=await Promise.all([
+          (type?admin.from("listing_completions").select("*").eq("completion_type",type):admin.from("listing_completions").select("*")).order("completed_at",{ascending:false}).limit(500),
+          admin.from("listing_completions").select("id",{count:"exact",head:true}).eq("completion_type","sold"),
+          admin.from("listing_completions").select("id",{count:"exact",head:true}).eq("completion_type","rented")
+        ]);
+        if(error)throw error;if(soldError)throw soldError;if(rentedError)throw rentedError;
+        const rows=data||[],actorIds=[...new Set(rows.map((x:any)=>x.completed_by).filter(Boolean))];
+        let actorMap=new Map<string,string>();
+        if(actorIds.length){const {data:profiles,error:profileError}=await admin.from("profiles").select("id,display_name").in("id",actorIds);if(profileError)throw profileError;actorMap=new Map((profiles||[]).map((p:any)=>[p.id,p.display_name||p.id]));}
+        return respond({completions:rows.map((x:any)=>({...x,completed_by_name:x.completed_by?actorMap.get(x.completed_by)||"حساب غير متاح":"غير محدد"})),sold_count:soldCount||0,rented_count:rentedCount||0,shown_count:rows.length});
+      }
+      case "get_maintenance":{
+        const {data,error}=await admin.from("site_settings").select("maintenance_enabled,maintenance_message,updated_at").eq("id",true).single();
+        if(error)throw error;
+        return respond({settings:data});
+      }
+      case "set_maintenance":{
+        if(typeof body.enabled!=="boolean")return respond({error:"حدد ما إذا كانت المنصة متوقفة أو تعمل."},400);
+        const message=String(body.message||"").trim();
+        if(message.length<3||message.length>1000)return respond({error:"اكتب رسالة بين 3 و1000 حرف."},400);
+        const {data,error}=await admin.from("site_settings").update({maintenance_enabled:body.enabled,maintenance_message:message,updated_at:new Date().toISOString(),updated_by:authData.user.id}).eq("id",true).select("maintenance_enabled,maintenance_message,updated_at").single();
+        if(error)throw error;
+        return respond({ok:true,settings:data,message:body.enabled?"تم إيقاف المنصة العامة مؤقتاً.":"تمت إعادة تشغيل المنصة العامة."});
+      }
+      case "overview":{
+        const [users,listings,pending,published,offices]=await Promise.all([
+          admin.auth.admin.listUsers({page:1,perPage:1000}),
+          admin.from("listings").select("id"),
+          admin.from("listings").select("id").eq("status","pending"),
+          admin.from("listings").select("id").eq("status","published"),
+          admin.from("offices").select("id")]);
+        if(users.error||listings.error||pending.error||published.error||offices.error)throw new Error("تعذر قراءة إحصائيات المنصة.");
+        return respond({
+          users:users.data.users.length,
+          listings:(listings.data||[]).length,
+          pending:(pending.data||[]).length,
+          published:(published.data||[]).length,
+          offices:(offices.data||[]).length
+        });
+      }
+      case "list_users":{
+        const {data,error}=await admin.auth.admin.listUsers({page:1,perPage:1000});if(error)throw error;
+        const ids=data.users.map(u=>u.id);
+        const [{data:profiles,error:pErr},{data:memberships,error:mErr},{data:moderations,error:modErr}]=await Promise.all([
+          admin.from("profiles").select("id,role,display_name").in("id",ids),
+          admin.from("office_members").select("user_id,member_role,status,office_id,offices(name)").in("user_id",ids).in("status",["invited","active","suspended"]),
+          admin.from("user_moderation").select("user_id,status,reason,changed_at").in("user_id",ids)]);
+        if(pErr)throw pErr;if(mErr)throw mErr;if(modErr)throw modErr;
+        const profileMap=new Map((profiles||[]).map(p=>[p.id,p])),memberMap=new Map((memberships||[]).map(m=>[m.user_id,m])),moderationMap=new Map((moderations||[]).map(m=>[m.user_id,m]));
+        return respond({users:data.users.map(u=>{const m:any=memberMap.get(u.id),p:any=profileMap.get(u.id),mod:any=moderationMap.get(u.id);return {id:u.id,email:u.email||null,display_name:p?.display_name||"",created_at:u.created_at,confirmed:!!u.email_confirmed_at,role:p?.role||"member",office_role:m?.member_role||null,office_status:m?.status||null,office_name:m?.offices?.name||null,suspended:!!u.banned_until||mod?.status==="suspended",moderation:mod||null};})});
+      }
+      case "resend_confirmation":{
+        const email=String(body.email||"").trim().toLowerCase();if(!email)return respond({error:"البريد الإلكتروني مطلوب."},400);
+        const redirectTo=safeSiteUrl();if(!redirectTo)return respond({error:"تعذر تحديد رابط التأكيد الآمن لهذه البيئة؛ تم إيقاف إرسال التأكيد."},503);
+        const {error}=await admin.auth.resend({type:"signup",email,options:{emailRedirectTo:redirectTo}});if(error)throw error;return respond({ok:true});
+      }
+      case "confirm_user":{
+        const userId=String(body.user_id||"");if(!userId)return respond({error:"معرّف المستخدم مطلوب."},400);
+        const {data:target,error:getErr}=await admin.auth.admin.getUserById(userId);
+        if(getErr||!target.user)return respond({error:"لم يتم العثور على الحساب."},404);
+        if(target.user.email_confirmed_at)return respond({ok:true,already_confirmed:true});
+        const {error}=await admin.auth.admin.updateUserById(userId,{email_confirm:true});if(error)throw error;return respond({ok:true});
       }
       case "delete_listing":{
         const listingId=String(body.listing_id||"").trim();
@@ -308,8 +321,8 @@ Deno.serve(async (req) => {
         const listingId=String(body.listing_id||"").trim();
         const status=String(body.status||"");
         if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(listingId))return respond({error:"معرّف الإعلان غير صالح."},400);
-        if(!["pending","published","rejected"].includes(status))return respond({error:"حالة الإعلان غير صحيحة. البيع والتأجير يسجلهما صاحب الإعلان فقط."},400);
-        if(isAdModerator && !["pending","published","rejected"].includes(status))return respond({error:"مشرف الإعلانات لا يملك صلاحية تسجيل البيع أو التأجير."},403);
+        if(!["pending","published","rejected","paused","sold","rented"].includes(status))return respond({error:"حالة الإعلان غير صحيحة."},400);
+        if(isAdModerator && !["pending","published","rejected","paused"].includes(status))return respond({error:"مشرف الإعلانات لا يملك صلاحية تسجيل البيع أو التأجير."},403);
         const {data:existing,error:lookupError}=await admin.from("listings").select("id,status,images,title,governorate,area,deal_type,price,currency,owner_id,office_id").eq("id",listingId).maybeSingle();
         if(lookupError)throw lookupError;
         if(!existing)return respond({error:"الإعلان غير موجود."},404);
@@ -403,28 +416,6 @@ Deno.serve(async (req) => {
       case "list_listings":{
         const {data,error}=await admin.from("listings").select("id,title,governorate,status,owner_id,office_id,assigned_to,deal_type,sold_at,rented_at,created_at").order("created_at",{ascending:false}).limit(500);
         if(error)throw error;return respond({listings:data||[]});
-      }
-      case "set_admin_conversation_status":{
-        const conversationId=String(body.conversation_id||"").trim(),status=String(body.status||"");
-        if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(conversationId))return respond({error:"معرّف المحادثة غير صالح."},400);
-        if(!["open","closed"].includes(status))return respond({error:"حالة المحادثة غير صحيحة."},400);
-        const {data,error}=await admin.from("admin_conversations").update({status,updated_at:new Date().toISOString()}).eq("id",conversationId).select("id,status").maybeSingle();
-        if(error)throw error;if(!data)return respond({error:"المحادثة غير موجودة."},404);
-        return respond({ok:true,conversation:data});
-      }
-      case "list_completions":{
-        const type=String(body.type||"");
-        if(type && !["sold","rented"].includes(type))return respond({error:"نوع القائمة غير صالح."},400);
-        const [{data,error},{count:soldCount,error:soldError},{count:rentedCount,error:rentedError}]=await Promise.all([
-          (type?admin.from("listing_completions").select("*").eq("completion_type",type):admin.from("listing_completions").select("*")).order("completed_at",{ascending:false}).limit(500),
-          admin.from("listing_completions").select("id",{count:"exact",head:true}).eq("completion_type","sold"),
-          admin.from("listing_completions").select("id",{count:"exact",head:true}).eq("completion_type","rented")
-        ]);
-        if(error)throw error;if(soldError)throw soldError;if(rentedError)throw rentedError;
-        const rows=data||[],actorIds=[...new Set(rows.map((x:any)=>x.completed_by).filter(Boolean))];
-        let actorMap=new Map<string,string>();
-        if(actorIds.length){const {data:profiles,error:profileError}=await admin.from("profiles").select("id,display_name").in("id",actorIds);if(profileError)throw profileError;actorMap=new Map((profiles||[]).map((p:any)=>[p.id,p.display_name||p.id]));}
-        return respond({completions:rows.map((x:any)=>({...x,completed_by_name:x.completed_by?actorMap.get(x.completed_by)||"حساب غير متاح":"غير محدد"})),sold_count:soldCount||0,rented_count:rentedCount||0,shown_count:rows.length});
       }
       case "list_offices":{
         const {data:offices,error}=await admin.from("offices").select("*").order("created_at",{ascending:false}).limit(500);if(error)throw error;
