@@ -321,7 +321,7 @@ Deno.serve(async (req) => {
         const listingId=String(body.listing_id||"").trim();
         const status=String(body.status||"");
         if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(listingId))return respond({error:"معرّف الإعلان غير صالح."},400);
-        if(!["pending","published","rejected","paused","sold","rented"].includes(status))return respond({error:"حالة الإعلان غير صحيحة."},400);
+        if(!["pending","published","rejected","paused"].includes(status))return respond({error:"يمكن تغيير الإعلان إلى قيد المراجعة أو منشور أو مرفوض أو موقوف فقط. البيع والتأجير يسجلهما صاحب الإعلان."},400);
         if(isAdModerator && !["pending","published","rejected","paused"].includes(status))return respond({error:"مشرف الإعلانات لا يملك صلاحية تسجيل البيع أو التأجير."},403);
         const {data:existing,error:lookupError}=await admin.from("listings").select("id,status,images,title,governorate,area,deal_type,price,currency,owner_id,office_id").eq("id",listingId).maybeSingle();
         if(lookupError)throw lookupError;
@@ -414,7 +414,7 @@ Deno.serve(async (req) => {
         }
       }
       case "list_listings":{
-        const {data,error}=await admin.from("listings").select("id,title,governorate,status,owner_id,office_id,assigned_to,deal_type,sold_at,rented_at,created_at").order("created_at",{ascending:false}).limit(500);
+        const {data,error}=await admin.from("listings").select("id,title,governorate,area,property_type,deal_type,price,currency,area_m2,rooms,description,images,status,created_at,office_id,floor,ownership_type,salon_count,balcony,sold_at,rented_at").order("created_at",{ascending:false}).limit(500);
         if(error)throw error;return respond({listings:data||[]});
       }
       case "list_offices":{
