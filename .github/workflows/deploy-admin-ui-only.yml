@@ -72,6 +72,6 @@ jobs:
 
           grep -q "لوحة الإدارة المستقلة" /tmp/admin.html
           grep -q "مراسلات إدارة عقارات لقطة" /tmp/admin-messages.html
-          grep -q '"/admin-sw.js"' /tmp/admin.html
+          grep -q 'register("admin-sw.js")' /tmp/admin.html
           grep -q '"display": "standalone"' /tmp/admin-manifest.json
           grep -q "Intentionally does not cache" /tmp/admin-sw.js
