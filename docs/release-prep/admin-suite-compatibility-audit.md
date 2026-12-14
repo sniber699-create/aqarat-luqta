@@ -170,7 +170,7 @@ The user messaging page is packaged at the public root as `/messages.html`; the 
 - Public and independent admin deployment workflows package the required pages but remain manual-confirmation workflows. Neither has been triggered.
 
 ## Remaining blockers before release
-- Run the non-deploying validation workflow successfully after its regex correction.
+- Non-deploying validation workflow passed on commit `36e352dca9669c81c299ed85a180859ff10324cf`: Deno TypeScript check, inline JavaScript syntax for all four pages, deployment workflow YAML/shell syntax, manifest JSON, and required asset/link checks.
 - Review the full migration against production policies/grants and the deployed Edge Function one last time.
-- Confirm the independent admin link/manifest/service-worker path assumptions from the deployment workflow package.
+- In-platform `/admin/` and backup Worker root use relative manifest, inbox, icon, and service-worker paths; both deployment workflows package the matching files.
 - Keep production migration, Edge Function deployment, and both Worker deployments separate and ordered; do not run any until the final release confirmation.
