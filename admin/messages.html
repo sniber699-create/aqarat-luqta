@@ -12,7 +12,7 @@
 window.addEventListener("error",e=>{const el=document.getElementById("status");if(el){el.textContent="تعذر تشغيل صفحة المراسلات: "+(e.message||"خطأ JavaScript");el.style.background="#ffe9e9";}});
 window.addEventListener("unhandledrejection",e=>{const el=document.getElementById("status");if(el){el.textContent="تعذر إكمال طلب المراسلات: "+(e.reason?.message||String(e.reason||"خطأ غير معروف"));el.style.background="#ffe9e9";}});
 const $=id=>document.getElementById(id),BUCKET="admin-private-messages",MAX_TOTAL=20*1024*1024,MAX_FILES=3;
-const SUPABASE_URL="https://lslcprusixcatigmaoza.supabase.co",SUPABASE_KEY="sb_publishable_K854-N0CQ_JGe8x8b9bXv8kP7Q";
+const SUPABASE_URL="https://lslcprusixcatigmaoza.supabase.co",SUPABASE_KEY="sb_publishable_K854-N0CQ_JGe8xdnxhxMw_lSn-9gyI";
 if(!window.supabase?.createClient){$("status").textContent="تعذر تحميل مكتبة الاتصال.";throw new Error("Supabase client library unavailable")}
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY),API=SUPABASE_URL+"/functions/v1/admin-api";
 let me=null,users=[],conversations=[],active=null,refreshTimer=null;
