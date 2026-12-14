@@ -1,0 +1,92 @@
+# Admin suite compatibility audit
+Date: 2026-12-14
+Branch: release/admin-suite-prep-2026-12-14
+
+## Confirmed existing backup panel
+The production repository already contains a separate installable admin PWA under `admin/`:
+- `admin/index.html`
+- `admin/manifest.webmanifest`
+- `admin/admin-sw.js`
+- `wrangler.admin.jsonc` deploys the separate `aqarat-luqta-admin` Worker from `.deploy/admin`.
+The admin service worker deliberately does not cache authenticated data. Preserve this separation and behavior. The backup panel should remain a separate route/app for the same top-level admin identity, not a second user account.
+
+## Exact production/test UI delta
+Production `admin/index.html` currently has tabs:
+- users
+- listings
+- offices
+- sponsored
+- maintenance
+
+Test integration `admin/index.html` adds:
+- completions tab and sales/rentals history view.
+- role-aware admin/moderator display.
+- user search by name/email/phone.
+- user status display and suspend/restore controls.
+- role selector and guarded user deletion controls.
+- links to customer request management and private admin messages.
+The test UI is configured to the TEST Supabase URL/key. It must not be copied wholesale into production.
+
+Production admin HTML is about 41.5 KB and test HTML about 43.7 KB at this audit. Preserve production-only maintenance settings, sponsored-ad UI, office management and current styles while selectively porting the new controls and their event handlers.
+
+## Exact production/test Edge Function delta
+Production `admin-api` currently exposes:
+- confirm_user
+- create_office
+- delete_listing
+- get_maintenance
+- list_listings
+- list_offices
+- list_users
+- overview
+- resend_confirmation
+- set_listing_status
+- set_maintenance
+- set_office_status
+- update_office
+
+Test `admin-api` additionally exposes:
+- delete_user
+- get_my_role
+- list_completions
+- owner_complete_listing
+- restore_user
+- set_admin_conversation_status
+- set_user_role
+- suspend_user
+
+The test Edge Function is materially larger (about 43.4 KB vs 26.6 KB). Do not replace production function wholesale. Merge actions into the production function only after reviewing their exact dependencies and preserving the existing production actions.
+
+## Authorization boundary required
+- Existing primary admin email `sniber699@gmail.com` is confirmed to have profile role `admin` in production.
+- Never demote or replace that account.
+- Only primary admin can assign/revoke `ad_moderator`, suspend/restore/delete users, manage offices/settings/sponsored ads, read admin-to-user messages, and view full sales/rentals history.
+- Ad moderator may only list and moderate ads. The server must enforce this independently of hidden UI controls.
+- Office manager/employee permissions must remain unchanged.
+- Sale/rent completion is owner-declared in the owner UI; office listing completion is restricted to the office manager. The platform admin views the audit history and does not approve each sale/rental.
+- A moderator must not be able to publish/reject by calling an admin-only action directly unless the backend explicitly authorizes that limited operation.
+
+## Required migration reconstruction
+The live test database schema is ahead of the checked-in test migration file. Reconstruct from actual catalog definitions, not by copying one migration file. Include and independently review:
+- role constraint change to include `ad_moderator`.
+- listing sold/rented audit columns and `listing_completions`.
+- `user_moderation`.
+- `admin_conversations` and `admin_messages`.
+- exact RLS policies, grants, indexes, foreign keys, triggers, and private storage bucket/policies for message attachments.
+- required helper functions and exact Edge Function dependencies.
+- customer request/chat/reporting tables are a separate feature set and must be included only if the release explicitly includes them.
+
+## Release blockers
+1. Production Edge Function and frontend are not yet integrated.
+2. Production database lacks the new administrative tables and role support.
+3. Test-only private message storage policies have not all been proven by a successful end-to-end admin-upload test.
+4. Production signup/auth settings are intentionally out of scope.
+5. The production admin UI and test UI differ; a wholesale replacement risks losing maintenance, sponsored ads, and office functions.
+
+## Safe next steps
+1. Build a reviewed migration from live test catalog definitions.
+2. Port the admin UI features selectively into this release branch, keeping production Supabase constants and existing features.
+3. Merge Edge Function actions and add explicit authorization tests for admin, moderator, office manager, employee, and unrelated member.
+4. Prepare the separate backup PWA from the existing admin Worker assets; do not make it the primary platform panel.
+5. Run syntax checks and non-destructive integration checks in a preview/test project.
+6. Only after owner sign-off, apply production migrations and deploy the production functions/Workers in a controlled sequence.
