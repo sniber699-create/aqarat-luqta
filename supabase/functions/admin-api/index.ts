@@ -298,7 +298,7 @@ Deno.serve(async (req) => {
           admin.from("user_moderation").select("user_id,status,reason,changed_at").in("user_id",ids)]);
         if(pErr)throw pErr;if(mErr)throw mErr;if(modErr)throw modErr;
         const profileMap=new Map((profiles||[]).map(p=>[p.id,p])),memberMap=new Map((memberships||[]).map(m=>[m.user_id,m])),moderationMap=new Map((moderations||[]).map(m=>[m.user_id,m]));
-        return respond({users:allUsers.map(u=>{const m:any=memberMap.get(u.id),p:any=profileMap.get(u.id),mod:any=moderationMap.get(u.id);return {id:u.id,email:u.email||null,phone:u.user_metadata?.phone||u.phone||null,display_name:p?.display_name||"",created_at:u.created_at,confirmed:!!u.email_confirmed_at,role:p?.role||"member",office_role:m?.member_role||null,office_status:m?.status||null,office_name:m?.offices?.name||null,suspended:!!u.banned_until||mod?.status==="suspended",moderation:mod||null};})});
+        return respond({users:allUsers.map(u=>{const m:any=memberMap.get(u.id),p:any=profileMap.get(u.id),mod:any=moderationMap.get(u.id);return {id:u.id,email:u.email||null,phone:u.user_metadata?.phone||u.phone||null,display_name:p?.display_name||u.user_metadata?.display_name||u.user_metadata?.full_name||"",created_at:u.created_at,confirmed:!!u.email_confirmed_at,role:p?.role||"member",office_role:m?.member_role||null,office_status:m?.status||null,office_name:m?.offices?.name||null,suspended:!!u.banned_until||mod?.status==="suspended",moderation:mod||null};})});
       }
       case "resend_confirmation":{
         const email=String(body.email||"").trim().toLowerCase();if(!email)return respond({error:"البريد الإلكتروني مطلوب."},400);
