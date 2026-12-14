@@ -34,7 +34,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $guard$
 begin
   if new.role = 'ad_moderator' and exists (
     select 1
@@ -46,14 +46,14 @@ begin
   end if;
   return new;
 end;
-$;
+$guard$;
 
 create or replace function public.guard_ad_moderator_office_member()
 returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $guard$
 begin
   if new.status in ('invited','active','suspended') and exists (
     select 1
@@ -65,7 +65,7 @@ begin
   end if;
   return new;
 end;
-$;
+$guard$;
 
 drop trigger if exists guard_ad_moderator_profile_role_trigger on public.profiles;
 create trigger guard_ad_moderator_profile_role_trigger
