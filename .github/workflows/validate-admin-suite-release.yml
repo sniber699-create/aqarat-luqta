@@ -51,6 +51,30 @@ jobs:
               print(f"JavaScript syntax OK: {page} ({len(inline)} inline script blocks)")
           PY
 
+      - name: Validate deployment workflow YAML and shell scripts
+        shell: bash
+        run: |
+          set -euo pipefail
+          ruby - <<'RUBY'
+          require "yaml"
+          require "tempfile"
+          ARGV.each do |path|
+            doc = YAML.load_file(path, aliases: true)
+            raise "Missing jobs in #{path}" unless doc.is_a?(Hash) && doc["jobs"].is_a?(Hash)
+            doc["jobs"].each_value do |job|
+              (job["steps"] || []).each do |step|
+                next unless step["run"]
+                Tempfile.create(["workflow-step", ".sh"]) do |file|
+                  file.write(step["run"])
+                  file.flush
+                  abort "Invalid shell in #{path}: #{step["name"]}" unless system("bash", "-n", file.path)
+                end
+              end
+            end
+            puts "Workflow YAML and shell syntax OK: #{path}"
+          end
+          RUBY
+
       - name: Validate admin PWA manifest
         run: python3 -m json.tool admin/manifest.webmanifest >/dev/null
 
