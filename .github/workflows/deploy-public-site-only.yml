@@ -47,7 +47,7 @@ jobs:
           test -s .deploy/public/install.html
           test -s .deploy/public/office.html
           test -s .deploy/public/office-manager.html
-test -s .deploy/public/messages.html
+          test -s .deploy/public/messages.html
           test -s .deploy/public/admin/index.html
           test -s .deploy/public/admin/messages.html
           test -s .deploy/public/admin/manifest.webmanifest
