@@ -267,3 +267,19 @@ The release branch contains these UI changes only; none are published. Static ch
 - The release branch and previous deployed versions remain the recovery points. No merge to `main` or deployment is included in this preparation.
 
 This rollback plan is provisional until the migration and function pass static validation and the final release diff is reviewed.
+
+
+## Private attachment policy review — 2026-12-15
+
+The production project was checked read-only and currently has no `admin-private-messages` bucket or matching storage policies. The test project has the two expected policies, and their predicates match the release migration:
+- SELECT is limited to the owner of the related conversation or a platform admin.
+- INSERT is limited to the authenticated conversation owner under `<user_id>/<conversation_id>/...`, or a platform admin under `admin/<conversation_id>/...`; both require the conversation to be open.
+- The bucket is private, with a 20 MiB file limit and an explicit allowlist of image/video MIME types.
+- No UPDATE or DELETE storage policy is created. Uploads use `upsert:false`, and the UI uses short-lived signed URLs after the storage SELECT policy check.
+- The user and admin clients both write the `attachments` metadata and use the non-empty placeholder `📎 مرفق` for attachment-only messages, matching the database body constraint.
+
+This confirms policy parity and static path compatibility, but it is not a live end-to-end proof of both admin and member uploads in production. The production bucket and policies are intentionally absent until the migration is approved and applied. Do not describe attachment upload/read as production-tested.
+
+## Deployment workflow safety
+
+Both production deployment workflows are `workflow_dispatch` only; neither deploys automatically on push. The admin-only workflow requires the exact input `DEPLOY-ADMIN`; the public-site workflow requires `DEPLOY`. They deploy separate Worker configs and run URL/content checks after deployment. The validation workflow runs on pushes to this release branch only. No workflow has been dispatched for production.
