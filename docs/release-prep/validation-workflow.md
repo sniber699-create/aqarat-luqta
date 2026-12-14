@@ -9,3 +9,4 @@ It checks:
 - Required files and cross-path links for both the in-platform dashboard and independent backup Worker.
 
 This workflow does not deploy, modify Supabase, or touch Cloudflare resources.
+- SQL parser check for the draft migration using PostgreSQL grammar, without applying it to any database.
