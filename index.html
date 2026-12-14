@@ -337,7 +337,7 @@ async function loadProfile(){
    return;
   }
   const raw=String(data?.role||"").trim().toLowerCase();
-  role=["admin","مسؤول","مدير","مدير المنصة","administrator"].includes(raw)?"admin":"member";
+  role=["admin","مسؤول","مدير","مدير المنصة","administrator"].includes(raw)?"admin":raw==="ad_moderator"?"ad_moderator":"member";
  }catch(err){
   profileReadError+=(profileReadError?" | ":"")+(err?.message||"خطأ غير معروف");
   console.error("Profile check error:",err);
@@ -347,7 +347,7 @@ async function loadProfile(){
 function updateAuthUI(){
  $("authBtn").classList.toggle("hidden",!!user);
  $("myBtn").classList.toggle("hidden",!user);
- $("myBtn").textContent=role==="admin"?"لوحة الإدارة":"حسابي";
+ $("myBtn").textContent=role==="admin"?"لوحة الإدارة":role==="ad_moderator"?"لوحة إشراف الإعلانات":"حسابي";
  $("logoutBtn").classList.toggle("hidden",!user);
  $("officeManagerLink").classList.toggle("hidden",!(user&&officeMembership&&officeMembership.member_role==="manager"&&officeMembership.status==="active"));
  $("userLabel").textContent=user?(user.email||"حسابي"):"";
@@ -557,8 +557,9 @@ async function openDashboard(){
  updateAuthUI();
  $("officeInviteNotice").classList.toggle("hidden",!(officeMembership&&officeMembership.status==="invited"));
  $("dashboard").classList.remove("hidden");
- $("adminNotice").classList.toggle("hidden",role!=="admin");
- $("moderation").classList.toggle("hidden",role!=="admin");
+ $("adminNotice").classList.toggle("hidden",role!=="admin"&&role!=="ad_moderator");
+ $("adminNotice").textContent=role==="admin"?"صلاحية مدير المنصة الكاملة مفعّلة لهذا الحساب. يمكنك إدارة الإعلانات من هنا، وتبقى لوحة الإدارة المستقلة مساراً احتياطياً.":"صلاحية مشرف الإعلانات مفعّلة: يمكنك مراجعة الإعلانات ونشرها أو رفضها أو إيقافها فقط.";
+ $("moderation").classList.toggle("hidden",role!=="admin"&&role!=="ad_moderator");
  await loadMine();
  $("dashboard").scrollIntoView({behavior:"smooth"});
 }
@@ -572,26 +573,65 @@ async function acceptOfficeInvite(){
  }catch(e){toast(e.message||"تعذر قبول الدعوة.")}
 }
 function closeDashboard(){$("dashboard").classList.add("hidden")}
+let moderatorListingsCache=[];
 async function loadMine(){
- // اعرض الإعلانات الشخصية التي يملكها المستخدم، وإعلانات المكتب المسندة إليه فقط. لا تستخدم owner_id وحده لإعلانات المكتب لأن الإعلان قد يكون أُعيد إسناده لموظف آخر.
  let {data,error}=await sb.from("listings").select("*").or(`and(office_id.is.null,owner_id.eq.${user.id}),assigned_to.eq.${user.id}`).order("created_at",{ascending:false});
  if(error){$("myListings").textContent="تعذر تحميل إعلاناتك";return}
  let a=(data||[]).map(fmt);
- $("myListings").innerHTML=a.length?a.map(x=>`<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:9px 0"><div><b>${esc(x.title)}</b><div class="help">${esc(x.gov)} · ${money(x)} · الحالة: ${x.status==="published"?"منشور":x.status==="rejected"?"مرفوض":"بانتظار المراجعة"}</div></div><div class="row"><button class="btn outline sm" onclick="editItem('${x.id}')">تعديل</button>${x.office_id?(officeMembership?.member_role==="employee"?`<button class="btn light sm" onclick="requestOfficeDelete('${x.id}')">طلب حذف</button>`:""):`<button class="btn red sm" onclick="deleteItem('${x.id}')">حذف</button>`}</div></div>`).join(""):"لم تضف أي إعلان بعد.";
- if(role==="admin"){
-  let {data:all,error:allError}=await sb.from("listings").select("*").order("created_at",{ascending:false}).limit(200);
-  if(allError){
-   $("allListings").textContent="تعذر تحميل قائمة الإعلانات للمراجعة: "+allError.message;
-   console.error("Admin listings error:",allError);
-   return;
+ const statusLabel={published:"منشور",pending:"بانتظار المراجعة",rejected:"مرفوض",paused:"موقوف مؤقتاً",sold:"أعلن صاحب الإعلان: تم البيع",rented:"أعلن صاحب الإعلان: تم التأجير"};
+ $("myListings").innerHTML=a.length?a.map(x=>{
+  const completed=x.status==="sold"||x.status==="rented";
+  const canOwnerComplete=x.status==="published"&&(!x.office_id||(officeMembership?.office_id===x.office_id&&officeMembership?.member_role==="manager"));
+  const completionButton=canOwnerComplete?(x.deal==="للبيع"?`<button class="btn light sm" onclick="ownerCompleteListing('${x.id}','sold')">تم البيع</button>`:x.deal==="للإيجار"?`<button class="btn light sm" onclick="ownerCompleteListing('${x.id}','rented')">تم التأجير</button>`:""):"";
+  const deleteButton=x.office_id?(officeMembership?.office_id===x.office_id&&officeMembership?.member_role==="employee"?`<button class="btn light sm" onclick="requestOfficeDelete('${x.id}')">طلب حذف</button>`:""):(completed?"":`<button class="btn red sm" onclick="deleteItem('${x.id}')">حذف</button>`);
+  return `<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:9px 0"><div><b>${esc(x.title)}</b><div class="help">${esc(x.gov)} · ${money(x)} · الحالة: ${statusLabel[x.status]||"غير محددة"}</div></div><div class="row">${completed?"":`<button class="btn outline sm" onclick="editItem('${x.id}')">تعديل</button>`}${completionButton}${deleteButton}</div></div>`;
+ }).join(""):"لم تضف أي إعلان بعد.";
+ if(role==="admin"||role==="ad_moderator"){
+  let b=[];
+  if(role==="admin"){
+   const {data:all,error:allError}=await sb.from("listings").select("*").order("created_at",{ascending:false}).limit(200);
+   if(allError){$("allListings").textContent="تعذر تحميل قائمة الإعلانات للمراجعة: "+allError.message;console.error("Admin listings error:",allError);return;}
+   b=(all||[]).map(fmt);
+  }else{
+   const {data:{session}}=await sb.auth.getSession();
+   if(!session)throw Error("انتهت جلسة الدخول.");
+   const response=await fetch(ADMIN_API_URL,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token},body:JSON.stringify({action:"list_listings"})});
+   const result=await response.json().catch(()=>({}));
+   if(!response.ok)throw Error(result.error||"تعذر تحميل الإعلانات للمراجعة.");
+   moderatorListingsCache=result.listings||[];
+   b=moderatorListingsCache.map(fmt);
   }
-  let b=(all||[]).map(fmt);
-  $("allListings").innerHTML=b.length?b.map(x=>`<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:9px 0"><div><b>${esc(x.title)}</b><div class="help">${esc(x.gov)} · ${esc(x.status)}</div></div><div class="row"><button class="btn light sm" onclick="previewAdminListing('${x.id}')">معاينة</button>${x.status==="pending"?`<button class="btn outline sm" onclick="editItem('${x.id}')">تعديل</button>`:""}${x.status!=="published"?`<button class="btn sm" onclick="moderate('${x.id}','published')">نشر</button>`:""}<button class="btn outline sm" onclick="moderate('${x.id}','rejected')">رفض</button><button class="btn red sm" onclick="deleteItem('${x.id}',true)">حذف</button></div></div>`).join(""):"لا توجد إعلانات.";
+  $("allListings").innerHTML=b.length?b.map(x=>{
+   const completed=x.status==="sold"||x.status==="rented";
+   const preview=`<button class="btn light sm" onclick="previewAdminListing('${x.id}')">معاينة</button>`;
+   const publish=x.status!=="published"&&!completed?`<button class="btn sm" onclick="moderate('${x.id}','published')">نشر</button>`:"";
+   const reject=!completed&&x.status!=="rejected"?`<button class="btn outline sm" onclick="moderate('${x.id}','rejected')">رفض</button>`:"";
+   const pause=x.status==="published"?`<button class="btn outline sm" onclick="moderate('${x.id}','paused')">إيقاف مؤقت</button>`:x.status==="paused"?`<button class="btn sm" onclick="moderate('${x.id}','published')">إعادة النشر</button>`:"";
+   const edit=role==="admin"&&x.status==="pending"?`<button class="btn outline sm" onclick="editItem('${x.id}')">تعديل</button>`:"";
+   const del=role==="admin"?`<button class="btn red sm" onclick="deleteItem('${x.id}',true)">حذف</button>`:"";
+   return `<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:9px 0"><div><b>${esc(x.title)}</b><div class="help">${esc(x.gov)} · ${statusLabel[x.status]||esc(x.status)}</div></div><div class="row">${preview}${edit}${publish}${reject}${pause}${del}</div></div>`;
+  }).join(""):"لا توجد إعلانات.";
  }
 }
+async function ownerCompleteListing(id,status){
+ const label=status==="sold"?"تم البيع":"تم التأجير";
+ if(!confirm("هل تؤكد أنك صاحب الإعلان وتعلن أن العقار "+label+"؟ سيختفي الإعلان من القوائم النشطة وسيُحفظ اسم حسابك وتاريخ العملية في سجل المنصة."))return;
+ try{
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session)throw Error("انتهت جلسة الدخول. سجّل الدخول مجدداً.");
+  const response=await fetch(ADMIN_API_URL,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token},body:JSON.stringify({action:"owner_complete_listing",listing_id:id,status})});
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok)throw Error(result.error||"تعذر تسجيل حالة الإعلان.");
+  toast(result.cleanup_warning?"تم تسجيل الحالة، مع تنبيه بخصوص تنظيف بعض نسخ الصور.":(result.message||"تم حفظ تصريحك."));
+  await loadMine();await loadPublic();
+ }catch(error){toast("تعذر تسجيل الحالة: "+(error.message||"خطأ غير معروف"))}
+}
 async function previewAdminListing(id){
- if(role!=="admin"){toast("هذه المعاينة متاحة لمدير المنصة فقط");return}
- const {data,error}=await sb.from("listings").select("*").eq("id",id).single();
+ if(role!=="admin"&&role!=="ad_moderator"){toast("هذه المعاينة متاحة للمخولين بمراجعة الإعلانات فقط");return}
+ let data=null,error=null;
+ if(role==="admin"){
+  const result=await sb.from("listings").select("*").eq("id",id).single();data=result.data;error=result.error;
+ }else data=moderatorListingsCache.find(x=>x.id===id)||null;
  if(error||!data){
   toast("تعذر فتح معاينة الإعلان: "+(error?.message||"الإعلان غير متاح"));
   return;
