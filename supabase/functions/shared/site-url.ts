@@ -13,11 +13,7 @@ export function resolveSiteUrlForSupabaseProject(supabaseUrl: string): string | 
       return null;
     }
 
-    const projectHost = project.hostname.toLowerCase();
-    if (projectHost === "aapduimdllxsqgohmnad.supabase.co") {
-      return "https://aqarat-luqta-test-ui.pages.dev/";
-    }
-    if (projectHost === "lslcprusixcatigmaoza.supabase.co") {
+    if (project.hostname.toLowerCase() === "lslcprusixcatigmaoza.supabase.co") {
       return "https://aqarat-luqta.sniber699.workers.dev/";
     }
     return null;
