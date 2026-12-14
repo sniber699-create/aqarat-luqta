@@ -151,3 +151,26 @@ The following integration work is now prepared on `release/admin-suite-prep-2026
 4. Review the final Git diff and deployment ordering across database, Edge Function, public site, and independent admin Worker.
 5. The production signup/Auth confirmation behavior is not changed by this release draft.
 6. No merge to `main`, production migration, Edge Function deployment, or Worker deployment is authorized until the owner gives the final go-ahead.
+
+
+## Dual-panel delivery model (approved)
+The same administrator application source is now prepared for two delivery paths:
+- In-platform primary panel: `https://aqarat-luqta.sniber699.workers.dev/admin/`
+- Independent backup panel: `https://aqarat-luqta-admin.sniber699.workers.dev/`
+
+Both paths package the same `admin/index.html`, `admin/messages.html`, manifest, service worker, and icon assets, using relative asset links so the app works from either base path. The public home page exposes the in-platform admin link only when the signed-in profile role is `admin`. The independent Worker remains separately deployable as backup.
+
+The user messaging page is packaged at the public root as `/messages.html`; the admin inbox is available as `/admin/messages.html` in-platform and `/messages.html` on the independent backup Worker.
+
+## Current release-branch additions
+- Public home page: owner sale/rent completion controls, ad-moderator role recognition, and admin-only entry to the in-platform full admin dashboard.
+- Admin API: owner-only sale/rent completion, moderator-only listing review actions, user role/suspension controls, guarded account deletion, completion history, and admin conversation status.
+- Listing moderation statuses include a distinct `paused` state; sale/rent is not a moderator action and is recorded through the owner completion endpoint.
+- User-to-admin and admin-to-user messaging pages with optional subject, free-form body, emoji, private image/video attachments.
+- Public and independent admin deployment workflows package the required pages but remain manual-confirmation workflows. Neither has been triggered.
+
+## Remaining blockers before release
+- Run the non-deploying validation workflow successfully after its regex correction.
+- Review the full migration against production policies/grants and the deployed Edge Function one last time.
+- Confirm the independent admin link/manifest/service-worker path assumptions from the deployment workflow package.
+- Keep production migration, Edge Function deployment, and both Worker deployments separate and ordered; do not run any until the final release confirmation.
