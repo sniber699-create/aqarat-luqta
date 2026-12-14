@@ -284,15 +284,21 @@ Deno.serve(async (req) => {
         });
       }
       case "list_users":{
-        const {data,error}=await admin.auth.admin.listUsers({page:1,perPage:1000});if(error)throw error;
-        const ids=data.users.map(u=>u.id);
+        const allUsers:any[]=[];
+        for(let page=1;page<=20;page++){
+          const {data,error}=await admin.auth.admin.listUsers({page,perPage:1000});
+          if(error)throw error;
+          allUsers.push(...data.users);
+          if(data.users.length<1000)break;
+        }
+        const ids=allUsers.map(u=>u.id);
         const [{data:profiles,error:pErr},{data:memberships,error:mErr},{data:moderations,error:modErr}]=await Promise.all([
           admin.from("profiles").select("id,role,display_name").in("id",ids),
           admin.from("office_members").select("user_id,member_role,status,office_id,offices(name)").in("user_id",ids).in("status",["invited","active","suspended"]),
           admin.from("user_moderation").select("user_id,status,reason,changed_at").in("user_id",ids)]);
         if(pErr)throw pErr;if(mErr)throw mErr;if(modErr)throw modErr;
         const profileMap=new Map((profiles||[]).map(p=>[p.id,p])),memberMap=new Map((memberships||[]).map(m=>[m.user_id,m])),moderationMap=new Map((moderations||[]).map(m=>[m.user_id,m]));
-        return respond({users:data.users.map(u=>{const m:any=memberMap.get(u.id),p:any=profileMap.get(u.id),mod:any=moderationMap.get(u.id);return {id:u.id,email:u.email||null,phone:u.user_metadata?.phone||u.phone||null,display_name:p?.display_name||"",created_at:u.created_at,confirmed:!!u.email_confirmed_at,role:p?.role||"member",office_role:m?.member_role||null,office_status:m?.status||null,office_name:m?.offices?.name||null,suspended:!!u.banned_until||mod?.status==="suspended",moderation:mod||null};})});
+        return respond({users:allUsers.map(u=>{const m:any=memberMap.get(u.id),p:any=profileMap.get(u.id),mod:any=moderationMap.get(u.id);return {id:u.id,email:u.email||null,phone:u.user_metadata?.phone||u.phone||null,display_name:p?.display_name||"",created_at:u.created_at,confirmed:!!u.email_confirmed_at,role:p?.role||"member",office_role:m?.member_role||null,office_status:m?.status||null,office_name:m?.offices?.name||null,suspended:!!u.banned_until||mod?.status==="suspended",moderation:mod||null};})});
       }
       case "resend_confirmation":{
         const email=String(body.email||"").trim().toLowerCase();if(!email)return respond({error:"البريد الإلكتروني مطلوب."},400);
