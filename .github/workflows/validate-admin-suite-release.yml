@@ -24,6 +24,21 @@ jobs:
       - name: Check admin API TypeScript
         run: deno check supabase/functions/admin-api/index.ts
 
+      - name: Validate release SQL migration syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet pglast
+          python3 - <<'PY'
+          from pathlib import Path
+          from pglast import parse_sql
+          path = Path("supabase/migrations/20261214223000_admin_suite_core_draft.sql")
+          statements = parse_sql(path.read_text(encoding="utf-8"))
+          if not statements:
+              raise SystemExit("The admin suite migration is empty.")
+          print(f"SQL syntax OK: {path} ({len(statements)} statements)")
+          PY
+
       - name: Check inline JavaScript in all shipped pages
         shell: bash
         run: |
