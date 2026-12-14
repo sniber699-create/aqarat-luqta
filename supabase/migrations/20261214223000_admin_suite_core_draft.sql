@@ -27,6 +27,56 @@ as $$
 $$;
 grant execute on function public.is_ad_moderator() to authenticated;
 
+-- Keep ad moderators completely separate from office membership.
+-- This protects the boundary even if an office invitation is attempted after role assignment.
+create or replace function public.guard_ad_moderator_profile_role()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $
+begin
+  if new.role = 'ad_moderator' and exists (
+    select 1
+    from public.office_members om
+    where om.user_id = new.id
+      and om.status in ('invited','active','suspended')
+  ) then
+    raise exception 'An ad moderator cannot hold an office membership or pending invitation.';
+  end if;
+  return new;
+end;
+$;
+
+create or replace function public.guard_ad_moderator_office_member()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $
+begin
+  if new.status in ('invited','active','suspended') and exists (
+    select 1
+    from public.profiles p
+    where p.id = new.user_id
+      and p.role = 'ad_moderator'
+  ) then
+    raise exception 'An ad moderator cannot be added to an office.';
+  end if;
+  return new;
+end;
+$;
+
+drop trigger if exists guard_ad_moderator_profile_role_trigger on public.profiles;
+create trigger guard_ad_moderator_profile_role_trigger
+  before insert or update of role on public.profiles
+  for each row execute function public.guard_ad_moderator_profile_role();
+
+drop trigger if exists guard_ad_moderator_office_member_trigger on public.office_members;
+create trigger guard_ad_moderator_office_member_trigger
+  before insert or update of user_id, status on public.office_members
+  for each row execute function public.guard_ad_moderator_office_member();
+
 -- Owner-declared sale/rent completion audit fields.
 alter table public.listings
   add column if not exists sold_at timestamptz,
