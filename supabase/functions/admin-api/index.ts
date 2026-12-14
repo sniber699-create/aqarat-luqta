@@ -438,7 +438,7 @@ Deno.serve(async (req) => {
         if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return respond({error:"اكتب بريد مدير المكتب بشكل صحيح."},400);
         let managerUser=await findUserByEmail(email);
         if(managerUser){const {data:managerProfile}=await admin.from("profiles").select("role").eq("id",managerUser.id).maybeSingle();
-          if(managerProfile?.role==="admin")return respond({error:"لا يمكن استخدام حساب مدير المنصة كمدير مكتب."},409);
+          if(managerProfile?.role==="admin")return respond({error:"لا يمكن استخدام حساب مدير المنصة كمدير مكتب."},409);if(managerProfile?.role==="ad_moderator")return respond({error:"مشرف الإعلانات لا يمكن تعيينه مديراً لمكتب؛ يجب أن يبقى دوره مخصصاً لمراجعة الإعلانات."},409);
           const {data:existingMembership,error:memberCheckError}=await admin.from("office_members").select("id,status,office_id").eq("user_id",managerUser.id).in("status",["invited","active","suspended"]).maybeSingle();
           if(memberCheckError)throw memberCheckError;if(existingMembership)return respond({error:"هذا الحساب مرتبط بمكتب آخر أو لديه دعوة معلّقة."},409);}
         const contactPhone=String(body.contact_phone||"").trim().slice(0,40),whatsapp=String(body.whatsapp||"").replace(/\D/g,"").slice(0,20);
