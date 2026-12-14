@@ -215,3 +215,21 @@ The test Edge Function adds actions absent from production version 6. The test i
 - no endpoint may promote a user to `admin`.
 
 The test database and production database remain unchanged by this review.
+
+
+## Admin API source reconstruction — release branch only
+
+A reviewable source artifact has now been reconstructed from the deployed test and production Edge Function versions. The existing production and test implementations were identical for the established maintenance, overview, confirmation, office, and delete-listing actions; the test version contains the new admin-suite actions and the role gate. The release artifact preserves those established actions and adds the new handlers without deploying them.
+
+Release-source adjustments made during reconciliation:
+- The production profile schema has no `profiles.phone` column. The new `list_users` action therefore reads the optional phone value from Auth user metadata (`user_metadata.phone` / Auth phone) rather than querying a nonexistent column.
+- User enumeration now pages through up to 20 batches of 1,000 users, so the admin search is not limited to the first 1,000 accounts.
+- User deletion checks only tables present in the production platform schema plus the new release tables; it also protects completion-history actor/owner references. Any failed safety query blocks deletion.
+- Moderator listing status changes are limited to review/publish/reject/pause. Sale/rent completion is deliberately excluded from moderation and remains the separately authorized owner/office-manager action.
+- The release function import points to the sibling shared resolver included in this repository artifact.
+
+Files prepared on this branch:
+- `supabase/functions/admin-api/index.ts`
+- `supabase/functions/admin-api/shared/site-url.ts`
+
+This is source preparation only. It has not been deployed to Supabase, and it still requires static TypeScript validation and a final line-by-line authorization review before release.
