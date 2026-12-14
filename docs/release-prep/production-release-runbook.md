@@ -5,13 +5,14 @@ Status: preparation only; no production action has been executed.
 ## Before release
 1. Confirm the production project ID is `lslcprusixcatigmaoza` and the production Worker names are `aqarat-luqta` and `aqarat-luqta-admin`.
 2. Confirm the primary administrator still has `profiles.role = 'admin'` and no other account has been promoted.
-3. Review the complete SQL migration, especially storage object policies and the listing status trigger.
-4. Confirm the final `admin-api` TypeScript check and all page JavaScript checks pass on the release branch.
-5. Confirm the release PR remains draft until the owner gives final publication approval.
-6. Do not change Supabase Auth email confirmation, SMS, Phone Auth, or signup settings as part of this release.
+3. Obtain and verify a restorable production database backup/export before any schema change. If a reliable restore point cannot be confirmed without a paid upgrade, stop and defer the migration.
+4. Review the complete SQL migration, especially storage object policies and the listing status trigger; compare the final live production schema again immediately before applying it.
+5. Confirm the final `admin-api` TypeScript check and all page JavaScript checks pass on the exact release commit.
+6. Confirm the release PR remains draft until the owner gives final publication approval.
+7. Do not change Supabase Auth email confirmation, SMS, Phone Auth, or signup settings as part of this release.
 
 ## Deployment order after final approval
-1. **Database first:** apply the reviewed migration in one transaction. If it errors, stop; do not continue to functions or Workers.
+1. **Database first:** confirm the restorable backup/export and record the current schema state; apply the reviewed migration in one transaction. If it errors, stop; do not continue to functions or Workers. Do not improvise a partial manual repair.
 2. **Edge Function second:** deploy the reviewed `admin-api` version to production only after the new schema exists. Keep the existing `manager-api` and `sponsored-ads-api` unchanged.
 3. **Public site third:** run the manual `Deploy public site only` workflow with the exact `DEPLOY` confirmation. It publishes the public site, user messages route, and platform admin route.
 4. **Backup admin last:** run `Deploy private admin dashboard only` with the exact `DEPLOY-ADMIN` confirmation. It publishes the same admin UI and admin inbox on the separate backup Worker.
