@@ -319,3 +319,14 @@ A transaction-only RLS simulation against the existing test project inserted tem
 ## Migration execution rehearsal — test project only — 2026-12-15
 
 The complete draft migration was executed as one transaction against the existing test project `aapduimdllxsqgohmnad`, with its final COMMIT replaced by ROLLBACK. PostgreSQL accepted the DDL, functions, triggers, policies, grants, indexes, and private-bucket upsert without an execution error. The transaction was rolled back intentionally; this was a semantic execution rehearsal on the already-migrated test schema, not a production migration. No production query with DDL or DML was run. This confirms compatibility with the current test schema, but is not a substitute for a production backup, final schema snapshot, or approved migration window.
+
+
+## Production schema compatibility spot-check — read-only — 2026-12-15
+
+Read-only introspection against production project `lslcprusixcatigmaoza` confirmed:
+- `profiles_role_check` currently permits only `member` and `admin`; the migration extends it with `ad_moderator` while retaining the existing values.
+- `listings_status_check` currently permits `pending`, `published`, and `rejected`; the migration extends the allowed set to include `paused`, `sold`, and `rented`.
+- Production has an existing `guard_listing_status` trigger. Its function explicitly bypasses its status guard for `service_role`; the new completion guard is designed to permit trusted service-role updates where `auth.uid()` is null. The existing trigger and office privacy triggers are not dropped by the migration.
+- Production office-member constraints and existing ownership/assignment policies were inspected and remain outside the migration's role expansion scope.
+
+The production project reports `ACTIVE_HEALTHY`; its migration history was read and the release migration is not applied. The available connected Supabase tools do not expose a backup inventory or restore-point verification operation. Therefore a restorable production backup is **not yet verified**, and the release remains blocked at the backup prerequisite. No production DDL/DML, function deployment, Worker deployment, PR merge, or workflow dispatch was performed.
