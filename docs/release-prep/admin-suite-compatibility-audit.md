@@ -233,3 +233,16 @@ Files prepared on this branch:
 - `supabase/functions/admin-api/shared/site-url.ts`
 
 This is source preparation only. It has not been deployed to Supabase, and it still requires static TypeScript validation and a final line-by-line authorization review before release.
+
+
+## Production UI integration status — release branch
+
+The production admin interface has been selectively updated while retaining its existing maintenance, sponsored-ad, office-management, visitor-statistics, and listing tools:
+- User management includes name/email/phone search, role assignment, suspend/restore, guarded deletion, and the existing email-confirmation controls.
+- The admin dashboard includes sale/rent completion history and exact sold/rented counters. Admin moderation does not offer sale/rent completion; owners and office managers use the separate completion endpoint.
+- Ad moderators are routed to the listings review panel only. Sensitive admin-only tabs remain hidden, and the API remains the actual authorization boundary.
+- The public home page links to the free-form user-to-admin messaging page; the admin panel links to its private inbox.
+- Both messaging pages use the production Supabase project URL. The user form has no required category and an optional subject; the admin compose form no longer requires a category. Existing database category defaults remain only for backward compatibility and are not displayed as a restriction.
+- Attachment-only messages are stored with the UI placeholder `📎 مرفق`, satisfying the current non-empty body constraint while preserving the uploaded image/video attachment.
+
+The release branch contains these UI changes only; none are published. Static checks and end-to-end verification against production remain pending.
