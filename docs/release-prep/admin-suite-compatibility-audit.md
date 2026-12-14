@@ -190,3 +190,28 @@ The latest release-branch CI run completed successfully:
 - Admin PWA manifest and asset packaging checks.
 
 These checks are static/structural only. They do not prove live database policy behavior or upload authorization, and they do not represent a production deployment.
+
+
+## Live schema reconciliation — 2026-12-15 (read-only)
+
+The deployed schemas were queried directly; this supersedes any assumption that the test schema can be copied verbatim:
+
+- Production `profiles_role_check` currently permits only `member` and `admin`. The test schema already permits `ad_moderator`.
+- Production `listings_status_check` currently permits only `pending`, `published`, and `rejected`; it has no `sold_at`, `sold_by`, `rented_at`, or `rented_by` columns.
+- Test listings already have the four completion columns and permit `sold` and `rented`. Test also has an existing `guard_listing_completion_fields` trigger on `listings`; production does not have that trigger. The draft migration was corrected to drop both possible trigger names and create one canonical trigger, avoiding duplicate guards when tested against the existing test schema.
+- Production has no `listing_completions`, `user_moderation`, `admin_conversations`, or `admin_messages` tables in its current schema. Test has these tables and their current policies.
+- Test `user_moderation` is a current-state row keyed by user_id, not a full event-history table. UI/docs must not describe it as a complete suspension/restoration audit trail unless a separate append-only history table is added.
+- Test message schema requires a non-empty `body`. The current user/admin UI satisfies this for attachment-only sends by inserting the visible placeholder `📎 مرفق`; therefore the migration's non-empty body check is compatible with the shipped UI. Do not silently relax the check without updating the UI and validating both clients.
+- The migration draft now adds `category` and `attachments` with `ADD COLUMN IF NOT EXISTS` as an upgrade-safe fallback, and uses the existing canonical listing guard trigger name.
+
+The live schema queries were read-only. No migration was applied to test or production. The corrected draft was committed to this release branch at `64ba382d5fc87587fe562618ff570af518d38da3`.
+
+## Remaining backend integration review
+
+The test Edge Function adds actions absent from production version 6. The test implementation must not be copied wholesale: production retains its existing maintenance, office, sponsored-ad, and user-confirmation behavior. The next pass must merge only the required new actions/helpers, then statically verify the resulting function and explicitly inspect each authorization branch. In particular:
+- `ad_moderator` remains limited to `get_my_role`, `list_listings`, and `set_listing_status`.
+- `owner_complete_listing` is an authenticated owner/office-manager action, separately authorized inside its own handler.
+- all user administration, deletion, office management, sponsored ads, maintenance, and admin messaging remain super-admin only.
+- no endpoint may promote a user to `admin`.
+
+The test database and production database remain unchanged by this review.
