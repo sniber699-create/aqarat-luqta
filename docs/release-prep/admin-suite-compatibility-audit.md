@@ -21,7 +21,7 @@ Production `admin/index.html` currently has tabs:
 Test integration `admin/index.html` adds:
 - completions tab and sales/rentals history view.
 - role-aware admin/moderator display.
-- user search by name/email/phone.
+- user search by name/email.
 - user status display and suspend/restore controls.
 - role selector and guarded user deletion controls.
 - links to customer request management and private admin messages.
@@ -119,7 +119,7 @@ The following integration work is now prepared on `release/admin-suite-prep-2026
 - Added production-only `supabase/functions/shared/site-url.ts` so confirmation redirects resolve only to the production site URL.
 
 ### Main admin UI draft
-- Selectively merged role-aware user management, search by name/email/phone, suspension/restoration, guarded deletion, and sales/rentals history into the existing production admin UI.
+- Selectively merged role-aware user management, search by name/email, suspension/restoration, guarded deletion, and sales/rentals history into the existing production admin UI.
 - Preserved production maintenance settings, office management, sponsored-ad management, visitor statistics, and existing layout.
 - Added ad moderation pause/restore controls. Completed sale/rent records are shown as completed and are not given admin-side sale/rent confirmation buttons.
 - Added a link to the private admin inbox.
@@ -141,7 +141,7 @@ The following integration work is now prepared on `release/admin-suite-prep-2026
 ### Production schema facts checked read-only
 - Current production profile roles are only `admin` and `member`; the primary admin remains `admin`.
 - Current production listing statuses are `published`; existing status check constraint permits pending/published/rejected only.
-- The draft migration now extends the status constraint to include `paused`, `sold`, and `rented`, adds the nullable `profiles.phone` column, and adds the new audit/messaging tables and private bucket policies.
+- The draft migration now extends the status constraint to include `paused`, `sold`, and `rented`, adds the new audit/messaging tables and private bucket policies. Phone search is not included because the current production profile schema has no phone field; registration/profile phone changes remain separate from this admin release.
 - No production SQL, Edge Function, Worker, Auth setting, or data was changed.
 
 ## Remaining release gates
