@@ -1,0 +1,69 @@
+{
+  "captured_at": "2026-12-15",
+  "purpose": "Evidence tying the production public Worker deployment to an exact GitHub source commit and verifying that the source files in this backup branch match that deployed commit.",
+  "production_deployment": {
+    "worker": "aqarat-luqta",
+    "worker_url": "https://aqarat-luqta.sniber699.workers.dev",
+    "cloudflare_version_id": "b95401c7-3717-40ac-8211-070a97f622ca",
+    "deployed_at_utc": "2026-12-13T00:59:33Z",
+    "source_commit": "9b46722dfd0cf34bcbe41f40135d49cd82f13fa9",
+    "workflow_run_id": 49048600861,
+    "workflow_name": "One-time assistant UI asset deployment",
+    "workflow_status": "completed",
+    "workflow_conclusion": "success",
+    "job_id": 150871960018,
+    "job_name": "deploy-assistant-ui",
+    "deployment_log_facts": {
+      "wrangler_command": "wrangler deploy --config wrangler.public.jsonc",
+      "asset_directory": ".deploy/public",
+      "assets_read": 13,
+      "changed_assets": [
+        "/service-worker.js",
+        "/index.html"
+      ],
+      "worker_uploaded": "aqarat-luqta",
+      "reported_version_id": "b95401c7-3717-40ac-8211-070a97f622ca"
+    },
+    "post_deploy_checks": [
+      "Fetched public home page successfully",
+      "Fetched /install.html successfully",
+      "Home page contains expected Arabic assistant UI label",
+      "Home page does not contain ChatGPT or الصبي الذكي strings",
+      "Install page contains تثبيت عقارات لقطة"
+    ]
+  },
+  "backup_branch": "backup/live-production-functions-2026-12-15",
+  "verified_files_match_between_deployed_commit_and_backup_branch": [
+    {
+      "path": "index.html",
+      "git_blob_sha": "cb8e01dd4764c8235daf40222d15c4ea890460a9",
+      "base64_length": 102302
+    },
+    {
+      "path": "service-worker.js",
+      "git_blob_sha": "6524b128089054b0b1755715edf07e2f4551c811",
+      "base64_length": 2392
+    },
+    {
+      "path": "install.html",
+      "git_blob_sha": "d78bb488b143ee4c61b5cf1f635f09a861106c3d",
+      "base64_length": 8467
+    },
+    {
+      "path": "wrangler.public.jsonc",
+      "git_blob_sha": "2af9b0986ce69dfec851e56282d940a6ecc8c5ac",
+      "base64_length": 472
+    },
+    {
+      "path": "aqarat-luqta-cloud-package.zip",
+      "git_blob_sha": "9ad4cfef63cd3c1a2ae86e35779889560e713e36",
+      "base64_length": 18199
+    }
+  ],
+  "notes": [
+    "All five file blob SHAs matched exactly between the deployment source commit and the backup branch.",
+    "This proves the GitHub source snapshot is the source used by the successful public Worker deployment for this release.",
+    "It does not prove that the Cloudflare dashboard admin Worker source or all runtime secrets are backed up.",
+    "No production resource was changed during this capture."
+  ]
+}
