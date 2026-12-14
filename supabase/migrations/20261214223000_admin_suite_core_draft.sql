@@ -135,8 +135,11 @@ begin
   return new;
 end;
 $$;
+-- Replace the canonical trigger name used in the test schema; also remove the draft alias
+-- so applying this migration to either schema cannot leave duplicate guard triggers.
+drop trigger if exists guard_listing_completion_fields on public.listings;
 drop trigger if exists guard_listing_completion_fields_trigger on public.listings;
-create trigger guard_listing_completion_fields_trigger
+create trigger guard_listing_completion_fields
   before update on public.listings
   for each row execute function public.guard_listing_completion_fields();
 
@@ -165,6 +168,8 @@ create table if not exists public.admin_conversations (
   constraint admin_conversations_subject_check
     check (char_length(btrim(subject)) >= 2 and char_length(btrim(subject)) <= 160)
 );
+alter table public.admin_conversations
+  add column if not exists category text not null default 'استفسار';
 create index if not exists admin_conversations_created_by_idx on public.admin_conversations (created_by);
 create index if not exists admin_conversations_user_updated_idx on public.admin_conversations (user_id, updated_at desc);
 alter table public.admin_conversations enable row level security;
@@ -201,6 +206,8 @@ create table if not exists public.admin_messages (
   created_at timestamptz not null default now(),
   attachments jsonb not null default '[]'::jsonb
 );
+alter table public.admin_messages
+  add column if not exists attachments jsonb not null default '[]'::jsonb;
 create index if not exists admin_messages_conversation_created_idx on public.admin_messages (conversation_id, created_at);
 create index if not exists admin_messages_sender_id_idx on public.admin_messages (sender_id);
 alter table public.admin_messages enable row level security;
