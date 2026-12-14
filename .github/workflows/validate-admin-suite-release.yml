@@ -1,0 +1,68 @@
+name: Validate admin suite release preparation
+
+on:
+  push:
+    branches:
+      - release/admin-suite-prep-2026-12-14
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  syntax-and-bundle-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out release branch
+        uses: actions/checkout@v4
+
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Check admin API TypeScript
+        run: deno check supabase/functions/admin-api/index.ts
+
+      - name: Check inline JavaScript in all shipped pages
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import re, subprocess, tempfile
+          pages = [
+              Path("index.html"),
+              Path("admin/index.html"),
+              Path("messages.html"),
+              Path("admin/messages.html"),
+          ]
+          for page in pages:
+              source = page.read_text(encoding="utf-8")
+              scripts = re.findall(r"<script\\b[^>]*>([\\s\\S]*?)</script>", source, re.I)
+              inline = [s for s in scripts if s.strip()]
+              if not inline:
+                  raise SystemExit(f"No inline JavaScript found in {page}")
+              for number, script in enumerate(inline, 1):
+                  with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8", delete=False) as out:
+                      out.write(script)
+                      temp_path = out.name
+                  subprocess.run(["node", "--check", temp_path], check=True)
+              print(f"JavaScript syntax OK: {page} ({len(inline)} inline script blocks)")
+          PY
+
+      - name: Validate admin PWA manifest
+        run: python3 -m json.tool admin/manifest.webmanifest >/dev/null
+
+      - name: Validate release asset packaging
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s messages.html
+          test -s admin/index.html
+          test -s admin/messages.html
+          test -s admin/manifest.webmanifest
+          test -s admin/admin-sw.js
+          grep -q 'href="messages.html"' admin/index.html
+          grep -q 'id="adminPanelLink"' index.html
+          grep -q 'register("admin-sw.js")' admin/index.html
