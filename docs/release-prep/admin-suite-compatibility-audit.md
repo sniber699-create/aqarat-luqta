@@ -330,3 +330,15 @@ Read-only introspection against production project `lslcprusixcatigmaoza` confir
 - Production office-member constraints and existing ownership/assignment policies were inspected and remain outside the migration's role expansion scope.
 
 The production project reports `ACTIVE_HEALTHY`; its migration history was read and the release migration is not applied. The available connected Supabase tools do not expose a backup inventory or restore-point verification operation. Therefore a restorable production backup is **not yet verified**, and the release remains blocked at the backup prerequisite. No production DDL/DML, function deployment, Worker deployment, PR merge, or workflow dispatch was performed.
+
+
+## Authorization review follow-up — 2026-12-15
+
+Read-only review of the current release candidate confirmed:
+- The Edge Function authenticates the bearer token with `auth.getUser()`, reads the caller role from `profiles`, and applies a server-side allowlist for ad-moderator actions. Ad moderators are limited to `get_my_role`, `list_listings`, and `set_listing_status`; all other management actions are rejected before reaching their handlers.
+- The moderator listing response omits owner IDs and completion timestamps. The moderator UI hides users, offices, sponsored ads, maintenance, completion history, visitor statistics, and the admin inbox, leaving only ad review controls.
+- The listing-status handler accepts only pending/published/rejected/paused; sold/rented completion is a separate owner/office-manager-validated action. Ad moderators cannot access the owner completion history or admin conversation endpoints.
+- Production `profiles` policies are SELECT-only for authenticated users; there is no authenticated UPDATE policy or UPDATE grant on `profiles`. Role changes are therefore mediated by the trusted admin API, not direct client profile updates.
+- Production project remains `ACTIVE_HEALTHY`; the release migration version is absent from production migration history. This was read-only inspection only.
+
+This is a source and policy review, not a penetration test or full browser end-to-end authorization test. The backup, production migration, deployment, and live attachment-test blockers listed above remain unchanged.
