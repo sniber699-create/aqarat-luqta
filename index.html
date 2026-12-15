@@ -161,7 +161,7 @@ body.search-results-open #detailModal{z-index:130}
 </section>
 </main>
 <footer><div class="container foot"><div><b>عقارات لقطة 🏡</b><p>منصة سورية مجانية للبيع والإيجار.</p></div><div><b>دمشق أولاً… سورية كلها</b><p>تحقق من العقار والوثائق والملكية قبل إتمام أي اتفاق.</p></div></div></footer>
-<div id="authModal" class="modal hidden"><div class="modalbox"><div class="modalhead"><h2 id="authTitle">الدخول إلى حسابك</h2><button class="close" onclick="closeAuth()">✕</button></div><p class="muted">استخدم بريدك الإلكتروني وكلمة مرورك.</p><form id="authForm" onsubmit="submitAuth(event)"><div class="field"><label>البريد الإلكتروني</label><input id="email" type="email" required autocomplete="email"></div><div class="field" style="margin-top:10px"><label>كلمة المرور (8 أحرف على الأقل)</label><input id="password" type="password" required minlength="8" autocomplete="current-password"></div><div class="row" style="margin-top:14px"><button class="btn" id="authSubmit">تسجيل الدخول</button><button type="button" class="btn light" id="toggleAuth" onclick="toggleAuthMode()">إنشاء حساب جديد</button></div></form><button type="button" id="forgotBtn" class="btn light" style="margin-top:10px;width:100%">نسيت كلمة المرور؟</button><div id="recoveryVerifyPanel" class="hidden"><hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><h3>تأكيد طلب الاستعادة</h3><p class="help">اضغط متابعة لتأكيد رابط الاستعادة ثم تعيين كلمة مرور جديدة.</p><button type="button" id="confirmRecoveryBtn" class="btn" style="margin-top:12px" onclick="confirmPasswordRecovery()">متابعة وتأكيد الرابط</button></div><div id="recoveryPanel" class="hidden"><hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><h3>تعيين كلمة مرور جديدة</h3><form onsubmit="saveNewPassword(event)"><div class="field"><label>كلمة المرور الجديدة (8 أحرف على الأقل)</label><input id="newPassword" type="password" minlength="8" required autocomplete="new-password"></div><button class="btn" style="margin-top:12px">حفظ كلمة المرور الجديدة</button></form></div><p id="authMessage" class="help"></p></div></div>
+<div id="authModal" class="modal hidden"><div class="modalbox"><div class="modalhead"><h2 id="authTitle">الدخول إلى حسابك</h2><button class="close" onclick="closeAuth()">✕</button></div><p class="muted">استخدم بريدك الإلكتروني وكلمة مرورك.</p><form id="authForm" onsubmit="submitAuth(event)"><div class="field signup-only hidden"><label>الاسم الثلاثي *</label><input id="fullName" type="text" maxlength="80" autocomplete="name" placeholder="الاسم الأول واسم الأب والكنية"></div><div class="field signup-only hidden" style="margin-top:10px"><label>رقم الهاتف للتواصل *</label><input id="contactPhone" type="tel" maxlength="30" inputmode="tel" autocomplete="tel" placeholder="رقم الهاتف مع رمز الدولة"></div><div class="field" style="margin-top:10px"><label>البريد الإلكتروني *</label><input id="email" type="email" required autocomplete="email"></div><div class="field" style="margin-top:10px"><label>كلمة المرور (8 أحرف على الأقل) *</label><input id="password" type="password" required minlength="8" autocomplete="current-password"></div><div class="row" style="margin-top:14px"><button class="btn" id="authSubmit">تسجيل الدخول</button><button type="button" class="btn light" id="toggleAuth" onclick="toggleAuthMode()">إنشاء حساب جديد</button></div></form><button type="button" id="forgotBtn" class="btn light" style="margin-top:10px;width:100%">نسيت كلمة المرور؟</button><div id="recoveryVerifyPanel" class="hidden"><hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><h3>تأكيد طلب الاستعادة</h3><p class="help">اضغط متابعة لتأكيد رابط الاستعادة ثم تعيين كلمة مرور جديدة.</p><button type="button" id="confirmRecoveryBtn" class="btn" style="margin-top:12px" onclick="confirmPasswordRecovery()">متابعة وتأكيد الرابط</button></div><div id="recoveryPanel" class="hidden"><hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><h3>تعيين كلمة مرور جديدة</h3><form onsubmit="saveNewPassword(event)"><div class="field"><label>كلمة المرور الجديدة (8 أحرف على الأقل)</label><input id="newPassword" type="password" minlength="8" required autocomplete="new-password"></div><button class="btn" style="margin-top:12px">حفظ كلمة المرور الجديدة</button></form></div><p id="authMessage" class="help"></p></div></div>
 <div id="detailModal" class="modal hidden" onclick="if(event.target===this)closeDetail()"><div class="modalbox"><div class="modalhead"><h2 id="dTitle"></h2><button class="close" onclick="closeDetail()">إغلاق ✕</button></div><div id="dContent"></div></div></div>
 <div id="toast" class="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -601,22 +601,32 @@ function toggleAuthMode(){
  $("authTitle").textContent=authMode==="login"?"الدخول إلى حسابك":"إنشاء حساب معلن";
  $("authSubmit").textContent=authMode==="login"?"تسجيل الدخول":"إنشاء الحساب";
  $("toggleAuth").textContent=authMode==="login"?"إنشاء حساب جديد":"لدي حساب بالفعل";
+ document.querySelectorAll(".signup-only").forEach(el=>el.classList.toggle("hidden",authMode!=="signup"));
+ $("fullName").required=authMode==="signup";
+ $("contactPhone").required=authMode==="signup";
+ $("password").autocomplete=authMode==="signup"?"new-password":"current-password";
  $("authMessage").textContent="";
 }
 async function submitAuth(e){
  e.preventDefault();
  const mode=authMode;
  const email=$("email").value.trim(),password=$("password").value;
+ const displayName=$("fullName").value.trim(),contactPhone=$("contactPhone").value.trim();
+ if(mode==="signup"){
+  const parts=displayName.split(/\s+/).filter(Boolean);
+  if(parts.length<3){$("authMessage").textContent="يرجى إدخال الاسم الثلاثي كاملاً.";return}
+  if(!contactPhone){$("authMessage").textContent="رقم الهاتف مطلوب للتواصل.";return}
+ }
  const button=$("authSubmit");
  button.disabled=true;
  $("authMessage").textContent="جارٍ تنفيذ الطلب…";
  try{
   const result=mode==="login"
    ?await sb.auth.signInWithPassword({email,password})
-   :await sb.auth.signUp({email,password});
+   :await sb.auth.signUp({email,password,options:{data:{display_name:displayName,contact_phone:contactPhone}}});
   if(result.error){$("authMessage").textContent=result.error.message||"تعذر إتمام العملية.";return}
   if(mode==="signup"&&!result.data.session){
-   $("authMessage").textContent="تم إنشاء الحساب. تحقق من بريدك الإلكتروني لتأكيد التسجيل، ثم سجّل الدخول.";
+   $("authMessage").textContent="إعداد تأكيد البريد ما زال مفعّلاً في إعدادات المشروع؛ لا يمكن تسجيل الدخول مباشرة قبل تعطيله.";
    return;
   }
   closeAuth();
