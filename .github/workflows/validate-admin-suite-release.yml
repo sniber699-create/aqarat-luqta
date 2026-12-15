@@ -123,4 +123,4 @@ jobs:
           grep -q 'id="messagesLink"' index.html
           grep -q 'href="/requests.html"' index.html
           grep -q 'id="requestsAdminOverlay"' admin/index.html
-          grep -q 'register("admin-sw.js")' admin/index.html
+          grep -q 'register("admin-sw.js"' admin/index.html
