@@ -425,7 +425,7 @@ function updateAuthUI(){
  $("myBtn").textContent="حسابي";
  $("logoutBtn").classList.toggle("hidden",!user);
  $("officeManagerLink").classList.toggle("hidden",!(user&&officeMembership&&officeMembership.member_role==="manager"&&officeMembership.status==="active"));
- $("userLabel").textContent=user?(user.email||"حسابي"):"";
+ $("userLabel").textContent=user?((user.user_metadata&&user.user_metadata.display_name)||"حسابي"):"";
  const privateAssistantPanel = $("assistantImportPanel");
  if (privateAssistantPanel) privateAssistantPanel.hidden = String(user?.email || "").trim().toLowerCase() !== "sniber699@gmail.com";
 }
