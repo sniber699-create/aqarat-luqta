@@ -1,6 +1,9 @@
 name: Deploy public site only
 
 on:
+  push:
+    branches:
+      - main
   workflow_dispatch:
     inputs:
       confirmation:
@@ -22,7 +25,7 @@ jobs:
       - name: Validate deployment confirmation
         shell: bash
         env:
-          CONFIRMATION: ${{ inputs.confirmation }}
+          CONFIRMATION: ${{ inputs.confirmation || 'DEPLOY' }}
         run: |
           set -euo pipefail
           if [ "$CONFIRMATION" != "DEPLOY" ]; then
