@@ -69,7 +69,7 @@ jobs:
           curl --location --fail --silent --show-error --retry 5 --retry-delay 3 "$PUBLIC/admin/" -o /tmp/platform-admin.html
           curl --location --fail --silent --show-error --retry 5 --retry-delay 3 "$PUBLIC/admin/requests.html" -o /tmp/platform-requests.html
           curl --location --fail --silent --show-error --retry 5 --retry-delay 3 "$PUBLIC/requests.html" -o /tmp/requests.html
-          curl --location --fail --silent --show-error --retry 5 --delay 3 "$PUBLIC/service-worker.js" -o /tmp/public-sw.js
+          curl --location --fail --silent --show-error --retry 5 --retry-delay 3 "$PUBLIC/service-worker.js" -o /tmp/public-sw.js
           curl --location --fail --silent --show-error --retry 5 --retry-delay 3 "$ADMIN/" -o /tmp/backup-admin.html
           curl --location --fail --silent --show-error --retry 5 --retry-delay 3 "$ADMIN/admin-sw.js" -o /tmp/backup-admin-sw.js
           grep -q "عقارات لقطة" /tmp/home.html
