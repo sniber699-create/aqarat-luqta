@@ -39,7 +39,7 @@ jobs:
           set -euo pipefail
           rm -rf .deploy
           mkdir -p .deploy/admin/icons
-          cp admin/index.html admin/messages.html admin/manifest.webmanifest admin/admin-sw.js .deploy/admin/
+          cp admin/index.html admin/messages.html admin/requests.html admin/manifest.webmanifest admin/admin-sw.js .deploy/admin/
           cp -R icons/. .deploy/admin/icons/
 
           test -s .deploy/admin/index.html
