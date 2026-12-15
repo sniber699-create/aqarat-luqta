@@ -1,0 +1,126 @@
+name: Validate admin suite release preparation
+
+on:
+  push:
+    branches:
+      - release/admin-suite-prep-2026-12-14
+      - release/unified-customer-requests-2026-12-15
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  syntax-and-bundle-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out release branch
+        uses: actions/checkout@v4
+
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Check admin API TypeScript
+        run: deno check supabase/functions/admin-api/index.ts
+
+      - name: Validate release SQL migration syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet pglast
+          python3 - <<'PY'
+          from pathlib import Path
+          from pglast import parse_sql
+          paths = [
+              Path("supabase/migrations/20261214000000_customer_property_requests_core.sql"),
+              Path("supabase/migrations/20261214223000_admin_suite_core_draft.sql"),
+              Path("supabase/migrations/20261215043720_property_request_message_read_tracking.sql"),
+              Path("supabase/migrations/20261215043730_property_request_read_receipt_hardening.sql"),
+              Path("supabase/migrations/20261215120000_customer_request_moderation.sql"),
+              Path("supabase/migrations/20261215130000_public_approved_property_requests.sql"),
+              Path("supabase/migrations/20261215140000_property_request_moderation_update_grant.sql"),
+          ]
+          for path in paths:
+              statements = parse_sql(path.read_text(encoding="utf-8"))
+              if not statements:
+                  raise SystemExit(f"The migration is empty: {path}")
+              print(f"SQL syntax OK: {path} ({len(statements)} statements)")
+          PY
+
+      - name: Check inline JavaScript in all shipped pages
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import re, subprocess, tempfile
+          pages = [
+              Path("index.html"),
+              Path("admin/index.html"),
+              Path("messages.html"),
+              Path("admin/messages.html"),
+              Path("requests.html"),
+              Path("admin/requests.html"),
+          ]
+          for page in pages:
+              source = page.read_text(encoding="utf-8")
+              scripts = re.findall(r"<script\b[^>]*>([\s\S]*?)</script>", source, re.I)
+              inline = [s for s in scripts if s.strip()]
+              if not inline:
+                  raise SystemExit(f"No inline JavaScript found in {page}")
+              for number, script in enumerate(inline, 1):
+                  with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8", delete=False) as out:
+                      out.write(script)
+                      temp_path = out.name
+                  subprocess.run(["node", "--check", temp_path], check=True)
+              print(f"JavaScript syntax OK: {page} ({len(inline)} inline script blocks)")
+          PY
+
+      - name: Validate deployment workflow YAML and shell scripts
+        shell: bash
+        run: |
+          set -euo pipefail
+          ruby - <<'RUBY'
+          require "yaml"
+          require "tempfile"
+          ARGV.each do |path|
+            doc = YAML.load_file(path, aliases: true)
+            raise "Missing jobs in #{path}" unless doc.is_a?(Hash) && doc["jobs"].is_a?(Hash)
+            doc["jobs"].each_value do |job|
+              (job["steps"] || []).each do |step|
+                next unless step["run"]
+                Tempfile.create(["workflow-step", ".sh"]) do |file|
+                  file.write(step["run"])
+                  file.flush
+                  abort "Invalid shell in #{path}: #{step["name"]}" unless system("bash", "-n", file.path)
+                end
+              end
+            end
+            puts "Workflow YAML and shell syntax OK: #{path}"
+          end
+          RUBY
+
+      - name: Validate admin PWA manifest
+        run: python3 -m json.tool admin/manifest.webmanifest >/dev/null
+
+      - name: Validate release asset packaging
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s messages.html
+          test -s requests.html
+          test -s admin/requests.html
+          test -s admin/index.html
+          test -s admin/messages.html
+          test -s admin/manifest.webmanifest
+          test -s admin/admin-sw.js
+          grep -q 'href="messages.html"' admin/index.html
+          grep -q 'id="messagesLink"' index.html
+          grep -q 'href="/requests.html"' index.html
+          grep -q 'id="requestsAdminOverlay"' admin/index.html
+          grep -q 'register("admin-sw.js"' admin/index.html

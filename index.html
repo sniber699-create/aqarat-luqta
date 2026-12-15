@@ -10,7 +10,7 @@
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,"Segoe UI",Arial,sans-serif;line-height:1.65}button,input,select,textarea{font:inherit}button{cursor:pointer}.container{width:min(1150px,calc(100% - 28px));margin:auto}
 .top{background:#073e34;color:#e8f3ee;padding:7px 0;font-size:12px}.syria-flag{display:inline-flex;flex-direction:column;width:23px;height:15px;vertical-align:-3px;margin-left:5px;border:1px solid #ffffff55;border-radius:2px;overflow:hidden}.syria-flag i{display:block;flex:1}.syria-flag .white{background:#fff;position:relative}.syria-flag .green{background:#007a3d}.syria-flag .black{background:#000}.syria-flag .white:after{content:"★ ★ ★";position:absolute;inset:0;color:#007a3d;font:7px/5px Arial,sans-serif;letter-spacing:0;text-align:center;white-space:nowrap;top:1px}.top .container{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:8}.nav{min-height:72px;display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{display:flex;align-items:center;gap:10px}.logo{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,var(--g),#159879);display:grid;place-items:center;color:#fff;font-size:26px}.brand h1{font-size:21px;margin:0;color:var(--g)}.brand small{display:block;color:var(--muted);font-size:11px}.actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
-.btn{border:0;border-radius:10px;padding:9px 14px;background:var(--g);color:#fff;font-weight:700;text-decoration:none;display:inline-flex;justify-content:center;align-items:center;gap:6px}.btn:hover{background:var(--g2)}.btn.light{background:var(--soft);color:var(--g)}.btn.outline{background:#fff;color:var(--g);border:1px solid var(--line)}.btn.red{background:#fff0ef;color:var(--red)}.btn.sm{padding:6px 9px;font-size:12px}
+.btn{border:0;border-radius:10px;padding:9px 14px;background:var(--g);color:#fff;font-weight:700;text-decoration:none;display:inline-flex;justify-content:center;align-items:center;gap:6px}.btn:hover{background:var(--g2)}.btn.light{background:var(--soft);color:var(--g)}.btn.outline{background:#fff;color:var(--g);border:1px solid var(--line)}.btn.red{background:#fff0ef;color:var(--red)}.btn.sm{padding:6px 9px;font-size:12px}.unread-badge{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;padding:0 5px;border-radius:20px;background:#b42318;color:#fff;font-size:11px;font-weight:800;line-height:1}.unread-badge.hidden{display:none!important}.requests-count{background:#176b4d}.request-messages-count{background:#b42318}
 .hero{margin:22px auto 16px;padding:clamp(25px,5vw,52px);border-radius:22px;background:linear-gradient(110deg,#073e34f5,#0b5c4bed);color:#fff;position:relative;overflow:hidden}.hero:after{content:"🏡";position:absolute;left:6%;bottom:-24px;font-size:140px;opacity:.12;pointer-events:none}.hero h2{font-size:clamp(27px,4vw,42px);line-height:1.35;margin:0 0 10px;max-width:720px}.hero p{color:#d8e9e1;max-width:650px;margin:0 0 20px}.hero .btn{background:var(--gold);color:#26372f}
 .search{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow)}.filters{display:grid;grid-template-columns:2fr repeat(4,1fr) auto;gap:8px}.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}.field input,.field select,.field textarea{width:100%;min-width:0;border:1px solid var(--line);background:#fbfcfb;border-radius:9px;padding:9px;color:var(--ink)}.field textarea{min-height:85px;resize:vertical}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;gap:10px;align-items:center}.stat i{font-style:normal;background:var(--soft);width:38px;height:38px;border-radius:12px;display:grid;place-items:center}.stat b{display:block;color:var(--g);font-size:20px}.stat span{font-size:11px;color:var(--muted)}
@@ -71,9 +71,9 @@ footer{margin-top:40px;background:#073e34;color:#d8e8e1;padding:27px 0}.foot{dis
 </head>
 <body>
 <div class="top"><div class="container"><span><span class="syria-flag" role="img" aria-label="العلم السوري الحديث"><i class="green"></i><i class="white"></i><i class="black"></i></span> منصة عقارية سورية مجانية</span><span>دمشق نقطة الانطلاق · جميع المحافظات السورية</span></div></div>
-<header><div class="container nav"><div class="brand"><div class="logo">⌂</div><div><h1>عقارات لقطة</h1><small>منصتك العقارية في سورية</small></div></div><div class="actions"><span id="userLabel" class="muted"></span><button id="authBtn" class="btn light" onclick="openAuth()">دخول / حساب جديد</button><button id="myBtn" class="btn outline hidden" onclick="openDashboard()">حسابي</button><a id="officeManagerLink" class="btn outline hidden" href="/office-manager.html">إدارة المكتب</a><button id="logoutBtn" class="btn red hidden" onclick="logout()">خروج</button></div></div></header>
+<header><div class="container nav"><div class="brand"><div class="logo">⌂</div><div><h1>عقارات لقطة</h1><small>منصتك العقارية في سورية</small></div></div><div class="actions"><span id="userLabel" class="muted"></span><a class="btn outline" href="/requests.html">طلبات الزبائن <span id="publicRequestsBadge" class="unread-badge requests-count hidden" aria-live="polite" aria-label="طلبات منشورة جديدة">0</span> <span id="requestChatUnreadBadge" class="unread-badge request-messages-count hidden" aria-live="polite" aria-label="رسائل محادثات طلبات الزبائن غير المقروءة">0</span></a><button id="authBtn" class="btn light" onclick="openAuth()">دخول / حساب جديد</button><button id="myBtn" class="btn outline hidden" onclick="openDashboard()">حسابي</button><a id="messagesLink" class="btn outline hidden" href="/messages.html">تواصل مع الإدارة <span id="messagesUnreadBadge" class="unread-badge hidden" aria-live="polite" aria-label="رسائل غير مقروءة">0</span></a><a id="adminPanelLink" class="btn outline hidden" href="/admin/">إدارة المنصة</a><a id="officeManagerLink" class="btn outline hidden" href="/office-manager.html">إدارة المكتب</a><button id="logoutBtn" class="btn red hidden" onclick="logout()">خروج</button></div></div></header>
 <main class="container">
-<section class="hero"><h2>اعثر على عقارك القادم… أو اعرض عقارك مجاناً</h2><p>منصة تجمع عروض البيع والإيجار في دمشق وجميع المحافظات السورية. ابحث بسهولة، شاهد التفاصيل، وتواصل مباشرة مع المعلن.</p><button class="btn" onclick="startPost()">＋ أضف عقارك مجاناً</button><a class="btn light" href="#sponsoredRequest">اطلب إعلاناً ممولاً</a></section>
+<section class="hero"><h2>اعثر على عقارك القادم… أو اعرض عقارك مجاناً</h2><p>منصة تجمع عروض البيع والإيجار في دمشق وجميع المحافظات السورية. ابحث بسهولة، شاهد التفاصيل، وتواصل مباشرة مع المعلن.</p><button class="btn" onclick="startPost()">＋ أضف عقارك مجاناً</button><a class="btn light" href="/requests.html">🏡 اطلب عقارك / طلباتي وعروضي</a><a class="btn light" href="#sponsoredRequest">اطلب إعلاناً ممولاً</a></section>
 <div id="sponsoredTop" class="sponsored-slot"></div>
 <section class="search"><div class="filters">
 <div class="field"><label>ابحث عن عقار</label><input id="q" placeholder="شقة في المزة، أرض في حلب…" oninput="render()"></div>
@@ -156,7 +156,7 @@ const SUPABASE_URL = "https://lslcprusixcatigmaoza.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_K854-N0CQ_JGe8xdnxhxMw_lSn-9gyI";
 const CONFIGURED = SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("PASTE_") && !SUPABASE_ANON_KEY.includes("PASTE_");
 const GOVS=["دمشق","ريف دمشق","حلب","حمص","حماة","اللاذقية","طرطوس","إدلب","درعا","السويداء","القنيطرة","دير الزور","الرقة","الحسكة"];
-const $=id=>document.getElementById(id);let sb=null,user=null,role="member",profileReadError="",officeMembership=null,items=[],authMode="login",editing=null,observedAuthUserId=null;
+const $=id=>document.getElementById(id);let sb=null,user=null,role="member",profileReadError="",officeMembership=null,items=[],authMode="login",editing=null,observedAuthUserId=null,unreadMessageTimer=null,unreadMessageBusy=false,publicRequestsTimer=null,publicRequestsBusy=false,requestChatUnreadTimer=null,requestChatUnreadBusy=false;
 const MANAGER_API_URL=SUPABASE_URL+"/functions/v1/manager-api";
 const ADMIN_API_URL=SUPABASE_URL+"/functions/v1/admin-api";
 const SPONSORED_API_URL=SUPABASE_URL+"/functions/v1/sponsored-ads-api";
@@ -243,6 +243,7 @@ async function init(){
   return;
  }
  sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+ syncPublicRequestsPolling();
  // Prepare recovery UI before any network-dependent initialization.
  const recoveryParams=new URLSearchParams(window.location.search);
  const recoveryHashParams=new URLSearchParams(window.location.hash.replace(/^#/, ""));
@@ -337,17 +338,75 @@ async function loadProfile(){
    return;
   }
   const raw=String(data?.role||"").trim().toLowerCase();
-  role=["admin","مسؤول","مدير","مدير المنصة","administrator"].includes(raw)?"admin":"member";
+  role=["admin","مسؤول","مدير","مدير المنصة","administrator"].includes(raw)?"admin":raw==="ad_moderator"?"ad_moderator":"member";
  }catch(err){
   profileReadError+=(profileReadError?" | ":"")+(err?.message||"خطأ غير معروف");
   console.error("Profile check error:",err);
  }
 }
 
+async function refreshUnreadMessageBadge(){
+ const badge=$("messagesUnreadBadge");if(!badge)return;
+ if(!user||!sb){badge.classList.add("hidden");badge.textContent="0";return}
+ if(unreadMessageBusy)return;unreadMessageBusy=true;
+ try{
+  const {count,error}=await sb.from("admin_messages").select("id",{count:"exact",head:true}).is("read_at",null).neq("sender_id",user.id);
+  if(error)throw error;
+  const n=Number(count||0);badge.textContent=n>99?"99+":String(n);badge.classList.toggle("hidden",n===0);badge.setAttribute("aria-label",n+" رسائل غير مقروءة");
+ }catch(error){badge.classList.add("hidden");console.warn("Unread admin messages badge:",error.message)}
+ finally{unreadMessageBusy=false}
+}
+function syncUnreadMessagePolling(){
+ if(user){
+  refreshUnreadMessageBadge();
+  if(!unreadMessageTimer)unreadMessageTimer=setInterval(()=>{if(document.visibilityState==="visible")refreshUnreadMessageBadge()},30000);
+ }else{
+  if(unreadMessageTimer){clearInterval(unreadMessageTimer);unreadMessageTimer=null}
+  const badge=$("messagesUnreadBadge");if(badge){badge.classList.add("hidden");badge.textContent="0"}
+ }
+}
+async function refreshRequestChatUnreadBadge(){
+ const badge=$("requestChatUnreadBadge");if(!badge)return;
+ if(!user||!sb){badge.classList.add("hidden");badge.textContent="0";return}
+ if(requestChatUnreadBusy)return;requestChatUnreadBusy=true;
+ try{
+  const {count,error}=await sb.from("property_request_messages").select("id",{count:"exact",head:true}).eq("moderation_status","visible").is("read_at",null).neq("sender_id",user.id);
+  if(error)throw error;
+  const n=Number(count||0);badge.textContent=(n>99?"99+":String(n))+" رسالة";badge.classList.toggle("hidden",n===0);badge.setAttribute("aria-label",n+" رسائل جديدة في محادثات طلبات الزبائن");
+ }catch(error){badge.classList.add("hidden");console.warn("Unread property request chat badge:",error.message)}
+ finally{requestChatUnreadBusy=false}
+}
+function syncRequestChatUnreadPolling(){
+ if(user){
+  refreshRequestChatUnreadBadge();
+  if(!requestChatUnreadTimer)requestChatUnreadTimer=setInterval(()=>{if(document.visibilityState==="visible")refreshRequestChatUnreadBadge()},30000);
+ }else{
+  if(requestChatUnreadTimer){clearInterval(requestChatUnreadTimer);requestChatUnreadTimer=null}
+  const badge=$("requestChatUnreadBadge");if(badge){badge.classList.add("hidden");badge.textContent="0"}
+ }
+}
+async function refreshPublicRequestsBadge(){
+ const badge=$("publicRequestsBadge");if(!badge||!sb)return;
+ if(publicRequestsBusy)return;publicRequestsBusy=true;
+ try{
+  const {count,error}=await sb.from("property_requests").select("id",{count:"exact",head:true}).eq("status","open").eq("moderation_status","approved");
+  if(error)throw error;
+  const n=Number(count||0);badge.textContent=(n>99?"99+":String(n))+" طلب";badge.classList.toggle("hidden",n===0);badge.setAttribute("aria-label",n+" طلبات عقارية منشورة ومفتوحة");
+ }catch(error){badge.classList.add("hidden");console.warn("Public property requests badge:",error.message)}
+ finally{publicRequestsBusy=false}
+}
+function syncPublicRequestsPolling(){
+ refreshPublicRequestsBadge();
+ if(!publicRequestsTimer)publicRequestsTimer=setInterval(()=>{if(document.visibilityState==="visible")refreshPublicRequestsBadge()},30000);
+}
 function updateAuthUI(){
  $("authBtn").classList.toggle("hidden",!!user);
  $("myBtn").classList.toggle("hidden",!user);
- $("myBtn").textContent=role==="admin"?"لوحة الإدارة":"حسابي";
+ $("messagesLink").classList.toggle("hidden",!user);
+ syncUnreadMessagePolling();
+ syncRequestChatUnreadPolling();
+ $("adminPanelLink").classList.toggle("hidden",!(user&&(role==="admin"||role==="ad_moderator")));$("adminPanelLink").textContent=role==="admin"?"لوحة المدير الأعلى":"لوحة مشرف الإعلانات";
+ $("myBtn").textContent=role==="admin"?"لوحة الإدارة":role==="ad_moderator"?"لوحة إشراف الإعلانات":"حسابي";
  $("logoutBtn").classList.toggle("hidden",!user);
  $("officeManagerLink").classList.toggle("hidden",!(user&&officeMembership&&officeMembership.member_role==="manager"&&officeMembership.status==="active"));
  $("userLabel").textContent=user?(user.email||"حسابي"):"";
@@ -557,8 +616,9 @@ async function openDashboard(){
  updateAuthUI();
  $("officeInviteNotice").classList.toggle("hidden",!(officeMembership&&officeMembership.status==="invited"));
  $("dashboard").classList.remove("hidden");
- $("adminNotice").classList.toggle("hidden",role!=="admin");
- $("moderation").classList.toggle("hidden",role!=="admin");
+ $("adminNotice").classList.toggle("hidden",role!=="admin"&&role!=="ad_moderator");
+ $("adminNotice").textContent=role==="admin"?"صلاحية مدير المنصة الكاملة مفعّلة لهذا الحساب. يمكنك إدارة الإعلانات من هنا، وتبقى لوحة الإدارة المستقلة مساراً احتياطياً.":"صلاحية مشرف الإعلانات مفعّلة: يمكنك مراجعة الإعلانات ونشرها أو رفضها أو إيقافها فقط.";
+ $("moderation").classList.toggle("hidden",role!=="admin"&&role!=="ad_moderator");
  await loadMine();
  $("dashboard").scrollIntoView({behavior:"smooth"});
 }
@@ -572,26 +632,65 @@ async function acceptOfficeInvite(){
  }catch(e){toast(e.message||"تعذر قبول الدعوة.")}
 }
 function closeDashboard(){$("dashboard").classList.add("hidden")}
+let moderatorListingsCache=[];
 async function loadMine(){
- // اعرض الإعلانات الشخصية التي يملكها المستخدم، وإعلانات المكتب المسندة إليه فقط. لا تستخدم owner_id وحده لإعلانات المكتب لأن الإعلان قد يكون أُعيد إسناده لموظف آخر.
  let {data,error}=await sb.from("listings").select("*").or(`and(office_id.is.null,owner_id.eq.${user.id}),assigned_to.eq.${user.id}`).order("created_at",{ascending:false});
  if(error){$("myListings").textContent="تعذر تحميل إعلاناتك";return}
  let a=(data||[]).map(fmt);
- $("myListings").innerHTML=a.length?a.map(x=>`<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:9px 0"><div><b>${esc(x.title)}</b><div class="help">${esc(x.gov)} · ${money(x)} · الحالة: ${x.status==="published"?"منشور":x.status==="rejected"?"مرفوض":"بانتظار المراجعة"}</div></div><div class="row"><button class="btn outline sm" onclick="editItem('${x.id}')">تعديل</button>${x.office_id?(officeMembership?.member_role==="employee"?`<button class="btn light sm" onclick="requestOfficeDelete('${x.id}')">طلب حذف</button>`:""):`<button class="btn red sm" onclick="deleteItem('${x.id}')">حذف</button>`}</div></div>`).join(""):"لم تضف أي إعلان بعد.";
- if(role==="admin"){
-  let {data:all,error:allError}=await sb.from("listings").select("*").order("created_at",{ascending:false}).limit(200);
-  if(allError){
-   $("allListings").textContent="تعذر تحميل قائمة الإعلانات للمراجعة: "+allError.message;
-   console.error("Admin listings error:",allError);
-   return;
+ const statusLabel={published:"منشور",pending:"بانتظار المراجعة",rejected:"مرفوض",paused:"موقوف مؤقتاً",sold:"أعلن صاحب الإعلان: تم البيع",rented:"أعلن صاحب الإعلان: تم التأجير"};
+ $("myListings").innerHTML=a.length?a.map(x=>{
+  const completed=x.status==="sold"||x.status==="rented";
+  const canOwnerComplete=x.status==="published"&&(!x.office_id||(officeMembership?.office_id===x.office_id&&officeMembership?.member_role==="manager"));
+  const completionButton=canOwnerComplete?(x.deal==="للبيع"?`<button class="btn light sm" onclick="ownerCompleteListing('${x.id}','sold')">تم البيع</button>`:x.deal==="للإيجار"?`<button class="btn light sm" onclick="ownerCompleteListing('${x.id}','rented')">تم التأجير</button>`:""):"";
+  const deleteButton=x.office_id?(officeMembership?.office_id===x.office_id&&officeMembership?.member_role==="employee"?`<button class="btn light sm" onclick="requestOfficeDelete('${x.id}')">طلب حذف</button>`:""):(completed?"":`<button class="btn red sm" onclick="deleteItem('${x.id}')">حذف</button>`);
+  return `<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:9px 0"><div><b>${esc(x.title)}</b><div class="help">${esc(x.gov)} · ${money(x)} · الحالة: ${statusLabel[x.status]||"غير محددة"}</div></div><div class="row">${completed?"":`<button class="btn outline sm" onclick="editItem('${x.id}')">تعديل</button>`}${completionButton}${deleteButton}</div></div>`;
+ }).join(""):"لم تضف أي إعلان بعد.";
+ if(role==="admin"||role==="ad_moderator"){
+  let b=[];
+  if(role==="admin"){
+   const {data:all,error:allError}=await sb.from("listings").select("*").order("created_at",{ascending:false}).limit(200);
+   if(allError){$("allListings").textContent="تعذر تحميل قائمة الإعلانات للمراجعة: "+allError.message;console.error("Admin listings error:",allError);return;}
+   b=(all||[]).map(fmt);
+  }else{
+   const {data:{session}}=await sb.auth.getSession();
+   if(!session)throw Error("انتهت جلسة الدخول.");
+   const response=await fetch(ADMIN_API_URL,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token},body:JSON.stringify({action:"list_listings"})});
+   const result=await response.json().catch(()=>({}));
+   if(!response.ok)throw Error(result.error||"تعذر تحميل الإعلانات للمراجعة.");
+   moderatorListingsCache=result.listings||[];
+   b=moderatorListingsCache.map(fmt);
   }
-  let b=(all||[]).map(fmt);
-  $("allListings").innerHTML=b.length?b.map(x=>`<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:9px 0"><div><b>${esc(x.title)}</b><div class="help">${esc(x.gov)} · ${esc(x.status)}</div></div><div class="row"><button class="btn light sm" onclick="previewAdminListing('${x.id}')">معاينة</button>${x.status==="pending"?`<button class="btn outline sm" onclick="editItem('${x.id}')">تعديل</button>`:""}${x.status!=="published"?`<button class="btn sm" onclick="moderate('${x.id}','published')">نشر</button>`:""}<button class="btn outline sm" onclick="moderate('${x.id}','rejected')">رفض</button><button class="btn red sm" onclick="deleteItem('${x.id}',true)">حذف</button></div></div>`).join(""):"لا توجد إعلانات.";
+  $("allListings").innerHTML=b.length?b.map(x=>{
+   const completed=x.status==="sold"||x.status==="rented";
+   const preview=`<button class="btn light sm" onclick="previewAdminListing('${x.id}')">معاينة</button>`;
+   const publish=x.status!=="published"&&!completed?`<button class="btn sm" onclick="moderate('${x.id}','published')">نشر</button>`:"";
+   const reject=!completed&&x.status!=="rejected"?`<button class="btn outline sm" onclick="moderate('${x.id}','rejected')">رفض</button>`:"";
+   const pause=x.status==="published"?`<button class="btn outline sm" onclick="moderate('${x.id}','paused')">إيقاف مؤقت</button>`:x.status==="paused"?`<button class="btn sm" onclick="moderate('${x.id}','published')">إعادة النشر</button>`:"";
+   const edit=role==="admin"&&x.status==="pending"?`<button class="btn outline sm" onclick="editItem('${x.id}')">تعديل</button>`:"";
+   const del=role==="admin"&&!completed?'<button class="btn red sm" onclick="deleteItem(\''+x.id+'\',true)">حذف</button>':"";
+   return `<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:9px 0"><div><b>${esc(x.title)}</b><div class="help">${esc(x.gov)} · ${statusLabel[x.status]||esc(x.status)}</div></div><div class="row">${preview}${edit}${publish}${reject}${pause}${del}</div></div>`;
+  }).join(""):"لا توجد إعلانات.";
  }
 }
+async function ownerCompleteListing(id,status){
+ const label=status==="sold"?"تم البيع":"تم التأجير";
+ if(!confirm("هل تؤكد أنك صاحب الإعلان وتعلن أن العقار "+label+"؟ سيختفي الإعلان من القوائم النشطة وسيُحفظ اسم حسابك وتاريخ العملية في سجل المنصة."))return;
+ try{
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session)throw Error("انتهت جلسة الدخول. سجّل الدخول مجدداً.");
+  const response=await fetch(ADMIN_API_URL,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token},body:JSON.stringify({action:"owner_complete_listing",listing_id:id,status})});
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok)throw Error(result.error||"تعذر تسجيل حالة الإعلان.");
+  toast(result.cleanup_warning?"تم تسجيل الحالة، مع تنبيه بخصوص تنظيف بعض نسخ الصور.":(result.message||"تم حفظ تصريحك."));
+  await loadMine();await loadPublic();
+ }catch(error){toast("تعذر تسجيل الحالة: "+(error.message||"خطأ غير معروف"))}
+}
 async function previewAdminListing(id){
- if(role!=="admin"){toast("هذه المعاينة متاحة لمدير المنصة فقط");return}
- const {data,error}=await sb.from("listings").select("*").eq("id",id).single();
+ if(role!=="admin"&&role!=="ad_moderator"){toast("هذه المعاينة متاحة للمخولين بمراجعة الإعلانات فقط");return}
+ let data=null,error=null;
+ if(role==="admin"){
+  const result=await sb.from("listings").select("*").eq("id",id).single();data=result.data;error=result.error;
+ }else data=moderatorListingsCache.find(x=>x.id===id)||null;
  if(error||!data){
   toast("تعذر فتح معاينة الإعلان: "+(error?.message||"الإعلان غير متاح"));
   return;
@@ -875,31 +974,16 @@ async function openListingFromUrl(){
 function closeDetail(){$("detailModal").classList.add("hidden")}
 
 
-let appUpdateRegistration=null,appUpdateReloading=false,appUpdateApproved=false;
-function showAppUpdateNotice(registration){
- if(document.getElementById("appUpdateBanner"))return;
- const banner=document.createElement("div");banner.id="appUpdateBanner";banner.className="app-update-banner";
- const label=document.createElement("span");label.textContent="يتوفر تحديث جديد لمنصة عقارات لقطة.";
- const button=document.createElement("button");button.type="button";button.textContent="تحديث الآن";
- button.addEventListener("click",()=>{const waiting=registration.waiting;if(waiting){appUpdateApproved=true;waiting.postMessage({type:"SKIP_WAITING"});button.disabled=true;button.textContent="جارٍ التحديث…";}});
- banner.append(label,button);document.body.appendChild(banner);
-}
+// تحديثات PWA صامتة: تنزيل التحديث عند فتح التطبيق أو عودته للواجهة، دون فرض إعادة تحميل أثناء الاستخدام.
 if("serviceWorker" in navigator){
  window.addEventListener("load",()=>{
   navigator.serviceWorker.register("/service-worker.js",{scope:"/",updateViaCache:"none"}).then(registration=>{
-   appUpdateRegistration=registration;
-   if(registration.waiting&&navigator.serviceWorker.controller)showAppUpdateNotice(registration);
-   registration.addEventListener("updatefound",()=>{
-    const installing=registration.installing;if(!installing)return;
-    installing.addEventListener("statechange",()=>{
-     if(installing.state==="installed"&&navigator.serviceWorker.controller)showAppUpdateNotice(registration);
-    });
-   });
-   registration.update().catch(error=>console.warn("PWA update check:",error));
+   const checkForAppUpdate=()=>{
+    if(document.visibilityState==="visible")registration.update().catch(error=>console.warn("PWA update check:",error));
+   };
+   checkForAppUpdate();
+   document.addEventListener("visibilitychange",checkForAppUpdate,{passive:true});
   }).catch(error=>console.warn("PWA registration:",error));
- });
- navigator.serviceWorker.addEventListener("controllerchange",()=>{
-  if(!appUpdateApproved||appUpdateReloading)return;appUpdateReloading=true;window.location.reload();
  });
 }
 
