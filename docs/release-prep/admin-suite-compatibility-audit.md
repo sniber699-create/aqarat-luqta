@@ -342,3 +342,18 @@ Read-only review of the current release candidate confirmed:
 - Production project remains `ACTIVE_HEALTHY`; the release migration version is absent from production migration history. This was read-only inspection only.
 
 This is a source and policy review, not a penetration test or full browser end-to-end authorization test. The backup, production migration, deployment, and live attachment-test blockers listed above remain unchanged.
+
+
+## Critical privilege hardening — 2026-12-15
+
+A read-only inspection of the already-existing test schema showed that Supabase default table grants can give `authenticated` broad table-level privileges on newly created public tables, even when RLS is enabled. In particular, table-level `TRUNCATE` is not constrained by row-level security. The initial draft's column-level grants alone were therefore not a sufficient least-privilege boundary.
+
+The release migration has now been hardened to explicitly revoke all table privileges from `anon` and `authenticated` on the four new tables, then grant only:
+- `listing_completions`: authenticated SELECT only; service_role full access.
+- `user_moderation`: no authenticated/anon table access; service_role full access.
+- `admin_conversations`: authenticated SELECT, INSERT, and UPDATE of `updated_at` only; service_role full access.
+- `admin_messages`: authenticated SELECT, INSERT, and UPDATE of `read_at` only; service_role full access.
+
+Validation: the updated complete migration was executed against the **test project only** inside one transaction, followed by SQL assertions checking allowed and forbidden table/column privileges, including TRUNCATE, DELETE, UPDATE, anon access, and service_role access. All assertions passed. The transaction ended with ROLLBACK; no test schema or data changes were retained. Production was not queried with writes and was not changed.
+
+The private backup copy of the draft migration was synchronized and its SHA matches the updated release source. This resolves the discovered table-grant issue in the draft; it does not replace full browser authorization testing, attachment upload/download testing, or the outstanding full-backup requirement.
