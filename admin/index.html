@@ -605,7 +605,10 @@ $("installApp").onclick=async()=>{
 // تحديثات لوحة الإدارة صامتة؛ يبقى التحديث منتظراً حتى إغلاق النسخة المفتوحة دون قطع العمل.
 if("serviceWorker" in navigator){
  window.addEventListener("load",()=>{
-  navigator.serviceWorker.register("admin-sw.js",{scope:"/admin/",updateViaCache:"none"}).then(registration=>{
+  const independentAdmin=!window.location.pathname.startsWith("/admin/");
+  const adminWorkerUrl=independentAdmin?"/admin-sw.js":"admin-sw.js";
+  const adminWorkerScope=independentAdmin?"/":"/admin/";
+  navigator.serviceWorker.register(adminWorkerUrl,{scope:adminWorkerScope,updateViaCache:"none"}).then(registration=>{
    const checkForAdminUpdate=()=>{
     if(document.visibilityState==="visible")registration.update().catch(error=>console.warn("Admin PWA update check:",error));
    };
