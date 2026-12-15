@@ -4,6 +4,10 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/deploy-admin-link-hotfix.yml"
+      - "admin/index.html"
+      - "admin/admin-sw.js"
+      - "admin/manifest.webmanifest"
+      - "admin/icons/**"
 permissions:
   contents: read
 jobs:
