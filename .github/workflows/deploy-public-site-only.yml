@@ -39,9 +39,9 @@ jobs:
           set -euo pipefail
           rm -rf .deploy
           mkdir -p .deploy/public/icons .deploy/public/admin/icons
-          cp index.html install.html office.html office-manager.html messages.html manifest.json service-worker.js .deploy/public/
+          cp index.html install.html office.html office-manager.html messages.html requests.html manifest.json service-worker.js .deploy/public/
           cp -R icons/. .deploy/public/icons/
-          cp admin/index.html admin/messages.html admin/manifest.webmanifest admin/admin-sw.js .deploy/public/admin/
+          cp admin/index.html admin/messages.html admin/requests.html admin/manifest.webmanifest admin/admin-sw.js .deploy/public/admin/
           cp -R icons/. .deploy/public/admin/icons/
           test -s .deploy/public/index.html
           test -s .deploy/public/install.html
