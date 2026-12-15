@@ -17,7 +17,16 @@ Deno.serve(async (req) => {
     const {data:authData,error:authError}=await caller.auth.getUser();
     if(authError||!authData.user) return respond({error:"جلسة الدخول غير صالحة."},401);
     const admin=createClient(url,service,{auth:{persistSession:false,autoRefreshToken:false}});
-    const productionSiteUrl=():string=>"https://aqarat-luqta.sniber699.workers.dev/";
+    const safeSiteUrl=():string|null=>{
+      const configured=Deno.env.get("SITE_URL");
+      const candidate=configured||"https://aqarat-luqta.sniber699.workers.dev/";
+      try{
+        const parsed=new URL(candidate),host=parsed.hostname.toLowerCase();
+        const allowed=host==="aqarat-luqta.sniber699.workers.dev"||host==="aqarat-luqta-test-ui.pages.dev"||host.endsWith(".aqarat-luqta-test-ui.pages.dev");
+        if(parsed.protocol!=="https:"||!allowed||parsed.username||parsed.password||parsed.port||parsed.pathname!=="/"||parsed.search||parsed.hash)return null;
+        return parsed.origin+"/";
+      }catch{return null;}
+    };
     const {data:profile,error:profileError}=await admin.from("profiles").select("role").eq("id",authData.user.id).maybeSingle();
     if(profileError||profile?.role!=="admin") return respond({error:"غير مصرح: هذه الوظيفة لمدير المنصة فقط."},403);
     const body=await req.json().catch(()=>({})), action=String(body.action||"");
@@ -97,12 +106,44 @@ Deno.serve(async (req) => {
           admin.from("office_members").select("user_id,member_role,status,office_id,offices(name)").in("user_id",ids).in("status",["invited","active","suspended"])]);
         if(pErr)throw pErr;if(mErr)throw mErr;
         const roles=new Map((profiles||[]).map(p=>[p.id,p.role])), memberMap=new Map((memberships||[]).map(m=>[m.user_id,m]));
-        return respond({users:data.users.map(u=>{const m:any=memberMap.get(u.id);return {id:u.id,email:u.email,created_at:u.created_at,confirmed:!!u.email_confirmed_at,role:roles.get(u.id)||"member",office_role:m?.member_role||null,office_status:m?.status||null,office_name:m?.offices?.name||null};})});
+        return respond({users:data.users.map(u=>{const m:any=memberMap.get(u.id);const moderation=u.app_metadata?.account_moderation||null;const bannedUntil=u.banned_until||null;return {id:u.id,email:u.email,created_at:u.created_at,confirmed:!!u.email_confirmed_at,role:roles.get(u.id)||"member",office_role:m?.member_role||null,office_status:m?.status||null,office_name:m?.offices?.name||null,banned_until:bannedUntil,suspended:!!bannedUntil&&new Date(bannedUntil).getTime()>Date.now(),moderation};})});
       }
       case "resend_confirmation":{
         const email=String(body.email||"").trim().toLowerCase();if(!email)return respond({error:"البريد الإلكتروني مطلوب."},400);
-        const redirectTo=productionSiteUrl();if(!redirectTo)return respond({error:"إعداد تعذر تحديد رابط تأكيد الإنتاج؛ تم إيقاف إرسال التأكيد."},503);
+        const redirectTo=safeSiteUrl();if(!redirectTo)return respond({error:"إعداد SITE_URL غير صالح أو لا يشير إلى نطاق عقارات لقطة المسموح؛ تم إيقاف إرسال التأكيد."},503);
         const {error}=await admin.auth.resend({type:"signup",email,options:{emailRedirectTo:redirectTo}});if(error)throw error;return respond({ok:true});
+      }
+      case "suspend_user":{
+        const userId=String(body.user_id||"").trim(),reason=String(body.reason||"").trim();
+        if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(userId))return respond({error:"معرّف المستخدم غير صالح."},400);
+        if(userId===authData.user.id)return respond({error:"لا يمكنك إيقاف حسابك الإداري."},409);
+        if(reason.length<3||reason.length>500)return respond({error:"اكتب سبب الإيقاف بين 3 و500 حرف."},400);
+        const {data:target,error:getErr}=await admin.auth.admin.getUserById(userId);
+        if(getErr||!target.user)return respond({error:"لم يتم العثور على الحساب."},404);
+        const {data:targetProfile,error:profileErr}=await admin.from("profiles").select("role").eq("id",userId).maybeSingle();
+        if(profileErr)throw profileErr;
+        if(targetProfile?.role==="admin")return respond({error:"حسابات مديري المنصة محمية ولا يمكن إيقافها من هذه اللوحة."},409);
+        const now=new Date().toISOString();
+        const appMetadata={...(target.user.app_metadata||{}),account_moderation:{status:"suspended",reason,by:authData.user.id,at:now}};
+        const {data:updated,error}=await admin.auth.admin.updateUserById(userId,{ban_duration:"876000h",app_metadata:appMetadata});
+        if(error)throw error;
+        return respond({ok:true,suspended:true,banned_until:updated.user?.banned_until||null});
+      }
+      case "restore_user":{
+        const userId=String(body.user_id||"").trim(),reason=String(body.reason||"").trim();
+        if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(userId))return respond({error:"معرّف المستخدم غير صالح."},400);
+        if(userId===authData.user.id)return respond({error:"لا حاجة إلى استعادة حسابك الإداري."},409);
+        if(reason.length<3||reason.length>500)return respond({error:"اكتب سبب إعادة التفعيل بين 3 و500 حرف."},400);
+        const {data:target,error:getErr}=await admin.auth.admin.getUserById(userId);
+        if(getErr||!target.user)return respond({error:"لم يتم العثور على الحساب."},404);
+        const {data:targetProfile,error:profileErr}=await admin.from("profiles").select("role").eq("id",userId).maybeSingle();
+        if(profileErr)throw profileErr;
+        if(targetProfile?.role==="admin")return respond({error:"لا يمكن تعديل حالة حساب مدير المنصة من هذه اللوحة."},409);
+        const now=new Date().toISOString();
+        const appMetadata={...(target.user.app_metadata||{}),account_moderation:{status:"restored",reason,by:authData.user.id,at:now}};
+        const {error}=await admin.auth.admin.updateUserById(userId,{ban_duration:"none",app_metadata:appMetadata});
+        if(error)throw error;
+        return respond({ok:true,suspended:false});
       }
       case "confirm_user":{
         const userId=String(body.user_id||"");if(!userId)return respond({error:"معرّف المستخدم مطلوب."},400);
@@ -167,8 +208,8 @@ Deno.serve(async (req) => {
         let createdAuthUser=false,inviteSent=false;
         let redirectTo:string|null=null;
         if(!managerUser||!managerUser.email_confirmed_at){
-          const safeProductionSiteUrl=productionSiteUrl();
-          if(!safeProductionSiteUrl){await admin.from("offices").delete().eq("id",office.id);return respond({error:"تعذر تحديد رابط المنصة الأساسية لإرسال الدعوة؛ تم إيقاف إرسال الدعوة."},503);}
+          const safeProductionSiteUrl=safeSiteUrl();
+          if(!safeProductionSiteUrl){await admin.from("offices").delete().eq("id",office.id);return respond({error:"إعداد SITE_URL غير صالح أو لا يشير إلى نطاق عقارات لقطة المسموح؛ تم إيقاف إرسال الدعوة."},503);}
           redirectTo=safeProductionSiteUrl;
         }
         try{
