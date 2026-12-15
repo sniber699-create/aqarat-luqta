@@ -320,4 +320,24 @@ create policy "private admin message attachments upload"
     )
   );
 
+-- Supabase default privileges may grant broad table privileges to authenticated.
+-- RLS does not protect against TRUNCATE, and table-level DELETE/TRIGGER grants
+-- are unnecessary here. Remove broad defaults and grant only the intended operations.
+revoke all privileges on table public.listing_completions from anon, authenticated;
+grant select on table public.listing_completions to authenticated;
+grant all privileges on table public.listing_completions to service_role;
+
+revoke all privileges on table public.user_moderation from anon, authenticated;
+grant all privileges on table public.user_moderation to service_role;
+
+revoke all privileges on table public.admin_conversations from anon, authenticated;
+grant select, insert on table public.admin_conversations to authenticated;
+grant update (updated_at) on table public.admin_conversations to authenticated;
+grant all privileges on table public.admin_conversations to service_role;
+
+revoke all privileges on table public.admin_messages from anon, authenticated;
+grant select, insert on table public.admin_messages to authenticated;
+grant update (read_at) on table public.admin_messages to authenticated;
+grant all privileges on table public.admin_messages to service_role;
+
 commit;
