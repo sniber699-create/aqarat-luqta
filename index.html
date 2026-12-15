@@ -613,7 +613,7 @@ async function submitAuth(e){
  const email=$("email").value.trim(),password=$("password").value;
  const displayName=$("fullName").value.trim(),contactPhone=$("contactPhone").value.trim();
  if(mode==="signup"){
-  const parts=displayName.split(/\\s+/).filter(Boolean);
+  const parts=displayName.split(/\s+/).filter(Boolean);
   if(parts.length<3){$("authMessage").textContent="يرجى إدخال الاسم الثلاثي كاملاً.";return}
   if(!contactPhone){$("authMessage").textContent="رقم الهاتف مطلوب للتواصل.";return}
  }
