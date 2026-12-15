@@ -540,7 +540,13 @@ $("installApp").onclick=async()=>{
   :"لتثبيت اللوحة: افتح قائمة المتصفح (⋮) واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية». إذا لم يظهر الخيار، حدّث الصفحة ثم جرّب مرة أخرى.");
 };
 if("serviceWorker" in navigator){
- window.addEventListener("load",()=>navigator.serviceWorker.register("admin-sw.js").catch(error=>console.warn("Admin service worker registration failed",error)));
+ window.addEventListener("load",()=>{
+  navigator.serviceWorker.register("admin-sw.js",{scope:"./",updateViaCache:"none"}).then(registration=>{
+   const checkForAdminUpdate=()=>{if(document.visibilityState==="visible")registration.update().catch(error=>console.warn("Admin PWA update check:",error))};
+   checkForAdminUpdate();
+   document.addEventListener("visibilitychange",checkForAdminUpdate,{passive:true});
+  }).catch(error=>console.warn("Admin service worker registration failed",error));
+ });
 }
 showApp();
 </script></body></html>
