@@ -126,16 +126,6 @@ alter table public.property_request_messages enable row level security;
 alter table public.property_request_reports enable row level security;
 alter table public.property_chat_blocked_terms enable row level security;
 
-drop policy if exists "authenticated read approved open or own property requests" on public.property_requests;
-create policy "authenticated read approved open or own property requests"
-on public.property_requests for select to authenticated
-using ((status='open' and coalesce(moderation_status,'approved')='approved') or created_by=(select auth.uid()) or (select public.is_admin()));
-
-drop policy if exists "users create own pending property requests" on public.property_requests;
-create policy "users create own pending property requests"
-on public.property_requests for insert to authenticated
-with check (created_by=(select auth.uid()) and status='open');
-
 drop policy if exists "owners and admins update property requests" on public.property_requests;
 create policy "owners and admins update property requests"
 on public.property_requests for update to authenticated
@@ -151,21 +141,6 @@ drop policy if exists "participants and admins read request threads" on public.p
 create policy "participants and admins read request threads"
 on public.property_request_threads for select to authenticated
 using (requester_id=(select auth.uid()) or responder_id=(select auth.uid()) or (select public.is_admin()));
-
-drop policy if exists "users start response threads on approved requests" on public.property_request_threads;
-create policy "users start response threads on approved requests"
-on public.property_request_threads for insert to authenticated
-with check (
-  responder_id=(select auth.uid())
-  and requester_id<>(select auth.uid())
-  and status='open'
-  and exists (
-    select 1 from public.property_requests r
-    where r.id=property_request_threads.request_id
-      and r.created_by=property_request_threads.requester_id
-      and r.status='open'
-  )
-);
 
 drop policy if exists "admins update request threads" on public.property_request_threads;
 create policy "admins update request threads"
