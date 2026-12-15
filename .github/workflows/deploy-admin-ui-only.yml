@@ -44,6 +44,7 @@ jobs:
 
           test -s .deploy/admin/index.html
           test -s .deploy/admin/messages.html
+          test -s .deploy/admin/requests.html
           test -s .deploy/admin/manifest.webmanifest
           test -s .deploy/admin/admin-sw.js
           test -s .deploy/admin/icons/launchericon-192x192.png
@@ -68,10 +69,12 @@ jobs:
           curl --location --fail --silent --show-error --retry 5 --retry-delay 3 "$ADMIN/manifest.webmanifest" -o /tmp/admin-manifest.json
           curl --location --fail --silent --show-error --retry 5 --retry-delay 3 "$ADMIN/admin-sw.js" -o /tmp/admin-sw.js
           curl --location --fail --silent --show-error --retry 5 --retry-delay 3 "$ADMIN/messages.html" -o /tmp/admin-messages.html
+          curl --location --fail --silent --show-error --retry 5 --retry-delay 3 "$ADMIN/requests.html" -o /tmp/admin-requests.html
           curl --location --fail --silent --show-error --retry 5 --retry-delay 3 "$ADMIN/icons/launchericon-192x192.png" -o /tmp/admin-icon-192.png
 
           grep -q "لوحة الإدارة المستقلة" /tmp/admin.html
           grep -q "مراسلات إدارة عقارات لقطة" /tmp/admin-messages.html
+          grep -q "إدارة طلبات الزبائن العقارية" /tmp/admin-requests.html
           grep -q 'register("admin-sw.js")' /tmp/admin.html
           grep -q '"display": "standalone"' /tmp/admin-manifest.json
           grep -q "Intentionally does not cache" /tmp/admin-sw.js
