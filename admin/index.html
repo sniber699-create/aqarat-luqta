@@ -422,7 +422,7 @@ async function loadOffices(){
    }else if(o.status==="closed"){
     actions.push('<button class="gold" data-office-action="activate" data-office-id="'+esc(o.id)+'">استعادة المكتب</button>');
    }
-   const publicBaseUrl=window.location.origin;
+   const publicBaseUrl="https://aqarat-luqta.sniber699.workers.dev";
    const publicUrl=publicBaseUrl+"/office.html?slug="+encodeURIComponent(o.slug||"");
    const logo=officeAssetUrl(o.logo_url,o.id),cover=officeAssetUrl(o.cover_url,o.id);
    return '<article class="office-card">'+
@@ -573,7 +573,7 @@ $("listingRows").addEventListener("click",e=>{
  const remove=e.target.closest("[data-listing-delete]");if(remove){deleteListing(remove.dataset.listingDelete);return}
  const button=e.target.closest("[data-listing-status]");if(button)setListingStatus(button.dataset.listingId,button.dataset.listingStatus)
 });
-$("openRequestsAdmin").onclick=()=>{const modal=$("requestsAdminOverlay"),frame=$("requestsAdminFrame");modal.classList.remove("hidden");document.body.dataset.requestsAdminOpen="1";document.body.style.overflow="hidden";if(!frame.dataset.loaded){frame.src="/admin/requests.html";frame.dataset.loaded="1";}};
+$("openRequestsAdmin").onclick=()=>{const modal=$("requestsAdminOverlay"),frame=$("requestsAdminFrame");modal.classList.remove("hidden");document.body.dataset.requestsAdminOpen="1";document.body.style.overflow="hidden";if(!frame.dataset.loaded){frame.src=window.location.pathname.startsWith("/admin")?"/admin/requests.html":"/requests.html";frame.dataset.loaded="1";}};
 function closeRequestsAdmin(){const modal=$("requestsAdminOverlay");if(!modal||modal.classList.contains("hidden"))return;modal.classList.add("hidden");document.body.style.overflow="";delete document.body.dataset.requestsAdminOpen;refreshPendingRequestsBadge();}
 $("closeRequestsAdmin").onclick=closeRequestsAdmin;
 window.addEventListener("keydown",event=>{if(event.key==="Escape"&&document.body.dataset.requestsAdminOpen==="1")closeRequestsAdmin();});
