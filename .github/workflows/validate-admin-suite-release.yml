@@ -108,6 +108,22 @@ jobs:
       - name: Validate admin PWA manifest
         run: python3 -m json.tool admin/manifest.webmanifest >/dev/null
 
+
+      - name: Diagnose deployed production routes
+        shell: bash
+        run: |
+          set +e
+          BASE="https://aqarat-luqta.sniber699.workers.dev"
+          for path in / /install.html /messages.html /requests.html /admin/ /admin/messages.html /admin/requests.html; do
+            code=$(curl --location --silent --show-error --retry 2 --retry-delay 2 -o /tmp/route-check.html -w "%{http_code}" "$BASE$path")
+            echo "PUBLIC_ROUTE $path HTTP $code"
+          done
+          ADMIN="https://aqarat-luqta-admin.sniber699.workers.dev"
+          for path in / /manifest.webmanifest /admin-sw.js /messages.html /requests.html; do
+            code=$(curl --location --silent --show-error --retry 2 --retry-delay 2 -o /tmp/route-check.html -w "%{http_code}" "$ADMIN$path")
+            echo "ADMIN_ROUTE $path HTTP $code"
+          done
+
       - name: Validate release asset packaging
         shell: bash
         run: |
