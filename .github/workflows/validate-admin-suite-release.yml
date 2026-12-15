@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - release/admin-suite-prep-2026-12-14
+      - release/unified-customer-requests-2026-12-15
   workflow_dispatch:
 
 permissions:
