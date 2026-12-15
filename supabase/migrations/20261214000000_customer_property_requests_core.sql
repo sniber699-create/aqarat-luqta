@@ -37,7 +37,7 @@ create table if not exists public.property_request_threads (
   constraint property_request_threads_request_id_id_key unique (request_id,id)
 );
 
-do $
+do $block$
 begin
   if not exists (
     select 1 from pg_constraint
@@ -50,7 +50,7 @@ begin
       references public.property_request_threads(request_id,id)
       on update restrict on delete restrict;
   end if;
-end $;
+end $block$;
 
 create table if not exists public.property_request_messages (
   id uuid primary key default gen_random_uuid(),
