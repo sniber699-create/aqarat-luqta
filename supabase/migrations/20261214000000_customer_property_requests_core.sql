@@ -20,6 +20,7 @@ create table if not exists public.property_requests (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   selected_thread_id uuid,
+  moderation_status text not null default 'pending_review' check (moderation_status = any (array['pending_review','approved','rejected']::text[])),
   constraint property_requests_budget_range_check check (budget_min is null or budget_max is null or budget_max >= budget_min)
 );
 
@@ -36,11 +37,20 @@ create table if not exists public.property_request_threads (
   constraint property_request_threads_request_id_id_key unique (request_id,id)
 );
 
-alter table public.property_requests
-  add constraint property_requests_selected_thread_same_request_fkey
-  foreign key (id,selected_thread_id)
-  references public.property_request_threads(request_id,id)
-  on update restrict on delete restrict;
+do $
+begin
+  if not exists (
+    select 1 from pg_constraint
+    where conrelid='public.property_requests'::regclass
+      and conname='property_requests_selected_thread_same_request_fkey'
+  ) then
+    alter table public.property_requests
+      add constraint property_requests_selected_thread_same_request_fkey
+      foreign key (id,selected_thread_id)
+      references public.property_request_threads(request_id,id)
+      on update restrict on delete restrict;
+  end if;
+end $;
 
 create table if not exists public.property_request_messages (
   id uuid primary key default gen_random_uuid(),
