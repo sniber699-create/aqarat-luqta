@@ -126,6 +126,11 @@ alter table public.property_request_messages enable row level security;
 alter table public.property_request_reports enable row level security;
 alter table public.property_chat_blocked_terms enable row level security;
 
+-- These final policies are recreated by the later moderation migration.
+drop policy if exists "authenticated read approved open or own property requests" on public.property_requests;
+drop policy if exists "users create own pending property requests" on public.property_requests;
+drop policy if exists "users start response threads on approved requests" on public.property_request_threads;
+
 drop policy if exists "owners and admins update property requests" on public.property_requests;
 create policy "owners and admins update property requests"
 on public.property_requests for update to authenticated
