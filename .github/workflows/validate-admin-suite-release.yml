@@ -32,11 +32,20 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           from pglast import parse_sql
-          path = Path("supabase/migrations/20261214223000_admin_suite_core_draft.sql")
-          statements = parse_sql(path.read_text(encoding="utf-8"))
-          if not statements:
-              raise SystemExit("The admin suite migration is empty.")
-          print(f"SQL syntax OK: {path} ({len(statements)} statements)")
+          paths = [
+              Path("supabase/migrations/20261214000000_customer_property_requests_core.sql"),
+              Path("supabase/migrations/20261214223000_admin_suite_core_draft.sql"),
+              Path("supabase/migrations/20261215043720_property_request_message_read_tracking.sql"),
+              Path("supabase/migrations/20261215043730_property_request_read_receipt_hardening.sql"),
+              Path("supabase/migrations/20261215120000_customer_request_moderation.sql"),
+              Path("supabase/migrations/20261215130000_public_approved_property_requests.sql"),
+              Path("supabase/migrations/20261215140000_property_request_moderation_update_grant.sql"),
+          ]
+          for path in paths:
+              statements = parse_sql(path.read_text(encoding="utf-8"))
+              if not statements:
+                  raise SystemExit(f"The migration is empty: {path}")
+              print(f"SQL syntax OK: {path} ({len(statements)} statements)")
           PY
 
       - name: Check inline JavaScript in all shipped pages
@@ -51,6 +60,8 @@ jobs:
               Path("admin/index.html"),
               Path("messages.html"),
               Path("admin/messages.html"),
+              Path("requests.html"),
+              Path("admin/requests.html"),
           ]
           for page in pages:
               source = page.read_text(encoding="utf-8")
@@ -98,10 +109,14 @@ jobs:
         run: |
           set -euo pipefail
           test -s messages.html
+          test -s requests.html
+          test -s admin/requests.html
           test -s admin/index.html
           test -s admin/messages.html
           test -s admin/manifest.webmanifest
           test -s admin/admin-sw.js
           grep -q 'href="messages.html"' admin/index.html
           grep -q 'id="messagesLink"' index.html
+          grep -q 'href="/requests.html"' index.html
+          grep -q 'id="requestsAdminOverlay"' admin/index.html
           grep -q 'register("admin-sw.js")' admin/index.html
