@@ -16,7 +16,7 @@
 header{background:var(--navy);color:white;padding:20px max(18px,calc((100% - 1180px)/2));display:flex;justify-content:space-between;align-items:center;gap:14px}
 h1{font-size:21px;margin:0}header small{color:#d7e0eb}.wrap{max-width:1180px;margin:25px auto;padding:0 16px}
 .panel,.stat{background:white;border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 5px 18px #182b4210}
-.login{max-width:430px;margin:65px auto}.hidden{display:none!important}.requests-count{background:#e3f4ea;color:#17683a}.request-messages-count{background:#fde8e7;color:#b42318}.requests-admin-overlay{position:fixed;inset:0;z-index:10000;background:#f4f6f9;display:flex;flex-direction:column;width:100vw;height:100vh;height:100dvh;padding:0}.requests-admin-overlay-head{min-height:54px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 14px;background:#142b46;color:#fff;flex-shrink:0}.requests-admin-overlay iframe{width:100%;height:calc(100% - 54px);border:0;display:block;background:#f4f6f9;flex:1}label{display:block;font-size:13px;margin:12px 0 6px;color:var(--muted)}
+.login{max-width:430px;margin:65px auto}.hidden{display:none!important}label{display:block;font-size:13px;margin:12px 0 6px;color:var(--muted)}
 input{width:100%;padding:12px;border:1px solid var(--line);border-radius:9px;font-size:15px}
 button{border:0;border-radius:9px;padding:10px 14px;background:var(--navy);color:white;cursor:pointer;font-weight:bold}
 button.gold{background:var(--gold);color:#182b42}button.light{background:#edf1f6;color:var(--navy)}button.danger{background:#a83a3a}
@@ -63,7 +63,7 @@ table{width:100%;border-collapse:collapse;min-width:680px}th,td{padding:12px 9px
 @media(max-width:760px){.office-grid{grid-template-columns:minmax(0,1fr)}.office-brand{max-width:100%}}
 </style></head>
 <body>
-<header><div><h1 id="adminTitle">🏡 عقارات لقطة — لوحة الإدارة</h1><small>إدارة المنصة والمكاتب العقارية · لوحة خاصة بمدير المنصة</small></div><div id="who" class="hidden"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="installApp" class="light hidden" type="button">تثبيت لوحة الإدارة</button><button id="logout" class="light hidden">تسجيل الخروج</button></div></header>
+<header><div><h1 id="adminTitle">🏡 عقارات لقطة — لوحة الإدارة</h1><small id="adminSubtitle">إدارة المنصة والمكاتب العقارية</small></div><div id="who" class="hidden"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="installApp" class="light hidden" type="button">تثبيت لوحة الإدارة</button><button id="logout" class="light hidden">تسجيل الخروج</button></div></header>
 <main class="wrap">
 <section id="login" class="panel login"><h2>دخول المدير</h2><p class="note">هذه اللوحة مخصصة لحساب المدير المصرّح فقط.</p>
 <label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="username">
@@ -73,12 +73,25 @@ table{width:100%;border-collapse:collapse;min-width:680px}th,td{padding:12px 9px
 <div class="top"><div><h2 style="margin:0">نظرة عامة</h2><p class="note">بيانات مباشرة من قاعدة بيانات عقارات لقطة.</p></div><button id="refresh" class="light">تحديث البيانات</button></div>
 <div id="stats" class="stats"></div><div id="overviewMsg" class="msg hidden" role="status" aria-live="polite"></div>
 <section class="panel" style="margin-bottom:16px"><div class="top"><h3>إحصائيات الزوار</h3><span class="note">تبدأ من وقت تفعيل الإحصائيات</span></div><div id="visitorStats" class="stats"></div><h4>أكثر العقارات مشاهدة خلال آخر 30 يوماً</h4><div id="topViewed" class="note">جارٍ تحميل الإحصائيات…</div></section>
-<div class="tabs"><button data-tab="users" data-admin-only="true" class="active">المستخدمون</button><button data-tab="listings">الإعلانات</button><button data-tab="completions" data-admin-only="true">المبيعات والتأجير</button><button data-tab="offices" data-admin-only="true">إدارة المكاتب</button><button data-tab="sponsored" data-admin-only="true">مركز الإعلانات الممولة</button><button data-tab="maintenance" data-admin-only="true">إعدادات المنصة</button><button data-tab="requests" data-admin-only="true" id="requestsTabButton">طلبات الزبائن <span id="pendingRequestsBadge" class="unread-badge requests-count hidden" aria-live="polite">0</span> <span id="requestChatUnreadBadge" class="unread-badge request-messages-count hidden" aria-live="polite">0</span></button><a data-admin-only="true" href="messages.html" style="display:inline-flex;align-items:center;gap:7px;padding:10px 14px;background:#e8eef5;color:#142b46;border-radius:9px;text-decoration:none;font-weight:bold">مراسلات المستخدمين <span id="adminUnreadBadge" class="unread-badge hidden" aria-live="polite" aria-label="رسائل غير مقروءة">0</span></a></div>
+<div class="tabs"><button type="button" id="openRequestsAdmin" data-admin-only="true" class="gold" style="display:inline-flex;align-items:center;gap:8px">طلبات الزبائن والمحادثات <span id="pendingRequestsBadge" class="unread-badge hidden" aria-live="polite" aria-label="طلبات جديدة بانتظار المراجعة">0</span> <span id="requestMessagesBadge" class="unread-badge hidden" aria-live="polite" aria-label="رسائل جديدة في محادثات طلبات الزبائن">0</span></button><button data-tab="users" data-admin-only="true" class="active">المستخدمون</button><button data-tab="listings">الإعلانات</button><button data-tab="completions" data-admin-only="true">المبيعات والتأجير</button><button data-tab="offices" data-admin-only="true">إدارة المكاتب</button><button data-tab="sponsored" data-admin-only="true">مركز الإعلانات الممولة</button><button data-tab="maintenance" data-admin-only="true">إعدادات المنصة</button><a data-admin-only="true" href="messages.html" style="display:inline-flex;align-items:center;gap:7px;padding:10px 14px;background:#e8eef5;color:#142b46;border-radius:9px;text-decoration:none;font-weight:bold">مراسلات المستخدمين <span id="adminUnreadBadge" class="unread-badge hidden" aria-live="polite" aria-label="رسائل غير مقروءة">0</span></a></div>
 </div>
 <section id="usersPanel" class="panel"><div class="top"><h3>حسابات المستخدمين</h3><button id="reloadUsers" class="gold">تحديث الحسابات</button></div>
 <p class="note">يمكن إعادة إرسال رسالة التأكيد. تفعيل حساب غير مؤكد متاح فقط بعد التحقق يدوياً من هوية صاحبه خارج المنصة.</p>
 <div id="usersMsg" class="msg hidden"></div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0"><input id="userSearch" type="search" placeholder="ابحث بالاسم أو البريد الإلكتروني أو رقم الهاتف..." aria-label="بحث عن مستخدم" style="flex:1;min-width:240px;padding:12px;border:1px solid var(--line);border-radius:10px;font:inherit"><span id="userSearchCount" class="note">كل الحسابات</span></div><div class="tablewrap"><table><thead><tr><th>الاسم / البريد / الهاتف</th><th>الدور</th><th>حالة البريد</th><th>حالة الحساب</th><th>تاريخ التسجيل</th><th>الإجراءات</th></tr></thead><tbody id="usersRows"></tbody></table></div></section>
 <section id="listingsPanel" class="panel hidden"><div class="top"><h3>الإعلانات</h3><button id="reloadListings" class="gold">تحديث الإعلانات</button></div><div id="listingsMsg" class="msg hidden"></div><div class="tablewrap"><table><thead><tr><th>الإعلان</th><th>المحافظة</th><th>الحالة</th><th>المالك</th><th>التاريخ</th><th>إجراءات</th></tr></thead><tbody id="listingRows"></tbody></table></div></section>
+<div id="listingPreviewModal" class="hidden" style="position:fixed;inset:0;z-index:100000;background:#fff;padding:0;overflow:hidden;width:100vw;height:100vh;height:100dvh" role="dialog" aria-modal="true" aria-labelledby="listingPreviewTitle">
+ <div style="width:100%;height:100%;min-height:100dvh;margin:0;background:#fff;border-radius:0;padding:calc(14px + env(safe-area-inset-top)) 16px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;overflow:hidden">
+  <div class="top" style="flex:0 0 auto;position:sticky;top:0;background:#fff;z-index:1;padding-bottom:12px;border-bottom:1px solid #e4e8ef"><h3 id="listingPreviewTitle">معاينة الإعلان</h3><button type="button" class="light" id="closeListingPreview">إغلاق</button></div>
+  <div id="listingPreviewBody" style="flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 0"></div>
+ </div>
+</div>
+<div id="requestsAdminOverlay" class="hidden" style="position:fixed;inset:0;z-index:100001;background:#fff;width:100vw;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden" role="dialog" aria-modal="true" aria-labelledby="requestsAdminTitle">
+ <div style="flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:#142b46;color:#fff">
+  <strong id="requestsAdminTitle">إدارة طلبات الزبائن والمحادثات والبلاغات</strong>
+  <button type="button" id="closeRequestsAdmin" class="light">العودة إلى لوحة المدير ✕</button>
+ </div>
+ <iframe id="requestsAdminFrame" title="إدارة طلبات الزبائن" style="display:block;flex:1 1 auto;min-height:0;width:100%;border:0;background:#f4f6f9" loading="lazy" referrerpolicy="same-origin"></iframe>
+</div>
 <section id="officesPanel" class="panel hidden">
  <div class="top"><div><h3>إنشاء مكتب عقاري جديد</h3><p class="note">إنشاء المكتب يتم حصراً من مدير المنصة. سيُرسل النظام دعوة إلى مدير المكتب. استخدام المكتب مجاني دائماً بلا اشتراكات أو عمولات.</p></div><button id="reloadOffices" class="gold">تحديث المكاتب</button></div>
  <div class="grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
@@ -150,10 +163,6 @@ table{width:100%;border-collapse:collapse;min-width:680px}th,td{padding:12px 9px
 </section>
 </section>
 </main>
-<div id="requestsAdminOverlay" class="requests-admin-overlay hidden" aria-label="إدارة طلبات الزبائن بملء الشاشة">
- <div class="requests-admin-overlay-head"><strong>إدارة طلبات الزبائن ومحادثاتهم</strong><button type="button" id="closeRequestsAdmin" class="gold">إغلاق والعودة للوحة المدير</button></div>
- <iframe id="requestsAdminFrame" title="إدارة طلبات الزبائن" src="about:blank" allow="clipboard-read; clipboard-write"></iframe>
-</div>
 <script>
 const SUPABASE_URL="https://lslcprusixcatigmaoza.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_K854-N0CQ_JGe8xdnxhxMw_lSn-9gyI";
@@ -162,36 +171,10 @@ const SPONSORED_API_URL=SUPABASE_URL+"/functions/v1/sponsored-ads-api";
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 const $=id=>document.getElementById(id);
 const adminTitle=$("adminTitle");if(adminTitle)adminTitle.textContent=location.pathname.startsWith("/admin/")?"🏡 عقارات لقطة — لوحة الإدارة داخل المنصة":"🏡 عقارات لقطة — لوحة الإدارة المستقلة الاحتياطية";
-let officeCache=[],adminRole="admin",adminUserId=null,adminUnreadTimer=null,adminUnreadBusy=false,requestBadgesTimer=null,requestBadgesBusy=false;
+let officeCache=[],adminRole="admin",adminUserId=null,adminUnreadTimer=null,adminUnreadBusy=false,pendingRequestsTimer=null,pendingRequestsBusy=false,requestMessagesTimer=null,requestMessagesBusy=false;
 function msg(id,text,error=false){$(id).textContent=text;$(id).classList.remove("hidden","error");if(error)$(id).classList.add("error")}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 async function api(action,extra={}){const {data:{session}}=await sb.auth.getSession();if(!session)throw Error("انتهت جلسة الدخول. سجّل الدخول مجدداً.");const r=await fetch(API_URL,{method:"POST",cache:"no-store",headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token},body:JSON.stringify({action,...extra})});const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||"تعذر تنفيذ الطلب");return j}
-async function refreshRequestAdminBadges(){
- const pendingBadge=$("pendingRequestsBadge"),chatBadge=$("requestChatUnreadBadge");
- if(!pendingBadge||!chatBadge)return;
- if(adminRole!=="admin"||!adminUserId){pendingBadge.classList.add("hidden");chatBadge.classList.add("hidden");pendingBadge.textContent="0";chatBadge.textContent="0";return}
- if(requestBadgesBusy)return;requestBadgesBusy=true;
- try{
-  const [pending,unread]=await Promise.all([
-   sb.from("property_requests").select("id",{count:"exact",head:true}).eq("status","open").eq("moderation_status","pending_review"),
-   sb.from("property_request_messages").select("id",{count:"exact",head:true}).eq("moderation_status","visible").is("read_at",null).neq("sender_id",adminUserId)
-  ]);
-  if(pending.error)throw pending.error;if(unread.error)throw unread.error;
-  const pn=Number(pending.count||0),mn=Number(unread.count||0);
-  pendingBadge.textContent=(pn>99?"99+":String(pn))+" طلب";pendingBadge.classList.toggle("hidden",pn===0);
-  chatBadge.textContent=(mn>99?"99+":String(mn))+" رسالة";chatBadge.classList.toggle("hidden",mn===0);
- }catch(error){pendingBadge.classList.add("hidden");chatBadge.classList.add("hidden");console.warn("Customer request badges:",error.message)}
- finally{requestBadgesBusy=false}
-}
-function syncRequestAdminBadges(){
- if(adminRole==="admin"&&adminUserId){
-  refreshRequestAdminBadges();
-  if(!requestBadgesTimer)requestBadgesTimer=setInterval(()=>{if(document.visibilityState==="visible")refreshRequestAdminBadges()},30000);
- }else{
-  if(requestBadgesTimer){clearInterval(requestBadgesTimer);requestBadgesTimer=null}
-  const a=$("pendingRequestsBadge"),b=$("requestChatUnreadBadge");if(a){a.classList.add("hidden");a.textContent="0"}if(b){b.classList.add("hidden");b.textContent="0"}
- }
-}
 async function refreshAdminUnreadBadge(){
  const badge=$("adminUnreadBadge");if(!badge)return;
  if(adminRole!=="admin"||!adminUserId){badge.classList.add("hidden");badge.textContent="0";return}
@@ -210,6 +193,47 @@ function syncAdminUnreadPolling(){
  }else{
   if(adminUnreadTimer){clearInterval(adminUnreadTimer);adminUnreadTimer=null}
   const badge=$("adminUnreadBadge");if(badge){badge.classList.add("hidden");badge.textContent="0"}
+ }
+}
+async function refreshRequestMessagesBadge(){
+ const badge=$("requestMessagesBadge");if(!badge)return;
+ if(adminRole!=="admin"||!adminUserId){badge.classList.add("hidden");badge.textContent="0";return}
+ if(requestMessagesBusy)return;requestMessagesBusy=true;
+ try{
+  const {count,error}=await sb.from("property_request_messages").select("id",{count:"exact",head:true}).eq("moderation_status","visible").is("read_at",null).neq("sender_id",adminUserId);
+  if(error)throw error;
+  const n=Number(count||0);badge.textContent=n>99?"99+":String(n);badge.classList.toggle("hidden",n===0);badge.setAttribute("aria-label",n+" رسائل جديدة في محادثات طلبات الزبائن");
+ }catch(error){badge.classList.add("hidden");console.warn("Unread customer request messages:",error.message)}
+ finally{requestMessagesBusy=false}
+}
+function syncRequestMessagesPolling(){
+ if(adminRole==="admin"&&adminUserId){
+  refreshRequestMessagesBadge();
+  if(!requestMessagesTimer)requestMessagesTimer=setInterval(()=>{if(document.visibilityState==="visible")refreshRequestMessagesBadge()},30000);
+ }else{
+  if(requestMessagesTimer){clearInterval(requestMessagesTimer);requestMessagesTimer=null}
+  const badge=$("requestMessagesBadge");if(badge){badge.classList.add("hidden");badge.textContent="0"}
+ }
+}
+async function refreshPendingRequestsBadge(){
+ const badge=$("pendingRequestsBadge");if(!badge)return;
+ if(adminRole!=="admin"||!adminUserId){badge.classList.add("hidden");badge.textContent="0";return}
+ if(pendingRequestsBusy)return;pendingRequestsBusy=true;
+ try{
+  const {count,error}=await sb.from("property_requests").select("id",{count:"exact",head:true}).eq("status","open").eq("moderation_status","pending_review");
+  if(error)throw error;
+  const n=Number(count||0);badge.textContent=n>99?"99+":String(n);badge.classList.toggle("hidden",n===0);badge.setAttribute("aria-label",n+" طلبات بانتظار مراجعة المدير");
+ }catch(error){badge.classList.add("hidden");console.warn("Pending customer requests badge:",error.message)}
+ finally{pendingRequestsBusy=false}
+}
+function syncPendingRequestsPolling(){
+ syncRequestMessagesPolling();
+ if(adminRole==="admin"&&adminUserId){
+  refreshPendingRequestsBadge();
+  if(!pendingRequestsTimer)pendingRequestsTimer=setInterval(()=>{if(document.visibilityState==="visible")refreshPendingRequestsBadge()},30000);
+ }else{
+  if(pendingRequestsTimer){clearInterval(pendingRequestsTimer);pendingRequestsTimer=null}
+  const badge=$("pendingRequestsBadge");if(badge){badge.classList.add("hidden");badge.textContent="0"}
  }
 }
 async function loadMaintenanceSettings(){
@@ -235,7 +259,7 @@ async function saveMaintenanceSettings(){
 }
 async function sponsoredAdminApi(action,extra={}){const {data:{session}}=await sb.auth.getSession();if(!session)throw Error("انتهت جلسة الدخول. سجّل الدخول مجدداً.");const r=await fetch(SPONSORED_API_URL,{method:"POST",cache:"no-store",headers:{"Content-Type":"application/json","apikey":SUPABASE_ANON_KEY,"Authorization":"Bearer "+session.access_token},body:JSON.stringify({action,...extra})});const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||"تعذر تنفيذ طلب الإعلان الممول");return j}
 async function showApp(){const {data:{session}}=await sb.auth.getSession();if(!session){$("login").classList.remove("hidden");$("app").classList.add("hidden");$("logout").classList.add("hidden");$("who").classList.add("hidden");return}
-try{adminUserId=session.user.id;const identity=await api("get_my_role");adminRole=identity.role||"member";syncAdminUnreadPolling();syncRequestAdminBadges();$("refresh").classList.toggle("hidden",adminRole==="ad_moderator");$("login").classList.add("hidden");$("app").classList.remove("hidden");$("logout").classList.remove("hidden");$("who").textContent=(session.user.email||session.user.phone||"حسابي")+(adminRole==="ad_moderator"?" · مشرف إعلانات":"");$("who").classList.remove("hidden");if(adminRole==="ad_moderator"){document.querySelectorAll("[data-admin-only]").forEach(el=>el.classList.add("hidden"));$("stats").classList.add("hidden");$("visitorStats").closest(".panel").classList.add("hidden");$("usersPanel").classList.add("hidden");$("officesPanel").classList.add("hidden");$("sponsoredPanel").classList.add("hidden");$("completionsPanel").classList.add("hidden");$("maintenancePanel").classList.add("hidden");$("listingsPanel").classList.remove("hidden");document.querySelectorAll("[data-tab]").forEach(el=>el.classList.toggle("active",el.dataset.tab==="listings"));await loadListings()}else{document.querySelectorAll("[data-admin-only]").forEach(el=>el.classList.remove("hidden"));$("stats").classList.remove("hidden");$("visitorStats").closest(".panel").classList.remove("hidden");await api("overview");await refreshAll()}}catch(e){$("app").classList.add("hidden");$("logout").classList.add("hidden");$("who").classList.add("hidden");$("login").classList.remove("hidden");msg("loginMsg",e.message,true)}}
+try{adminUserId=session.user.id;const identity=await api("get_my_role");adminRole=identity.role||"member";$("adminTitle").textContent=adminRole==="admin"?"🏡 عقارات لقطة — لوحة المدير الأعلى":"🏡 عقارات لقطة — لوحة مشرف الإعلانات";$("adminSubtitle").textContent=adminRole==="admin"?"الصلاحيات الكاملة لإدارة منصة عقارات لقطة":"مراجعة الإعلانات واعتمادها وإيقافها فقط";if(adminRole!=="admin"&&adminRole!=="ad_moderator")throw new Error("هذه اللوحة مخصصة لمدير المنصة أو مشرف الإعلانات فقط.");syncAdminUnreadPolling();syncPendingRequestsPolling();$("refresh").classList.toggle("hidden",adminRole==="ad_moderator");$("login").classList.add("hidden");$("app").classList.remove("hidden");$("logout").classList.remove("hidden");$("who").textContent=(session.user.email||session.user.phone||"حسابي")+(adminRole==="ad_moderator"?" · مشرف إعلانات":"");$("who").classList.remove("hidden");if(adminRole==="ad_moderator"){document.querySelectorAll("[data-admin-only]").forEach(el=>el.classList.add("hidden"));$("stats").classList.add("hidden");$("visitorStats").closest(".panel").classList.add("hidden");$("usersPanel").classList.add("hidden");$("officesPanel").classList.add("hidden");$("sponsoredPanel").classList.add("hidden");$("completionsPanel").classList.add("hidden");$("maintenancePanel").classList.add("hidden");$("listingsPanel").classList.remove("hidden");document.querySelectorAll("[data-tab]").forEach(el=>el.classList.toggle("active",el.dataset.tab==="listings"));await loadListings()}else{document.querySelectorAll("[data-admin-only]").forEach(el=>el.classList.remove("hidden"));$("stats").classList.remove("hidden");$("visitorStats").closest(".panel").classList.remove("hidden");await api("overview");await refreshAll()}}catch(e){$("app").classList.add("hidden");$("logout").classList.add("hidden");$("who").classList.add("hidden");$("login").classList.remove("hidden");msg("loginMsg",e.message,true)}}
 async function refreshOverview(){
  const d=await api("overview");
  const values=[["المستخدمون",d.users],["الإعلانات",d.listings],["بانتظار المراجعة",d.pending],["المنشورة",d.published],["المكاتب",d.offices]];
@@ -307,10 +331,26 @@ async function restoreUser(id,email){
 }
 function saveUserRoleFromButton(button){const id=button.dataset.userId,select=document.querySelector('[data-role-user="'+id+'"]');if(!select)return;const role=select.value,label=role==="ad_moderator"?"مشرف إعلانات":"عضو";if(!confirm("تأكيد تعيين دور "+label+" لهذا الحساب؟"))return;api("set_user_role",{user_id:id,role}).then(()=>{msg("usersMsg","تم تحديث دور المستخدم.");loadUsers()}).catch(e=>msg("usersMsg",e.message,true))}
 function deleteUserFromButton(button){const id=button.dataset.userId,email=button.dataset.email||"هذا الحساب";const typed=prompt("الحذف النهائي لا يتاح إذا كان الحساب مرتبطاً بإعلانات أو مكتب أو طلبات أو محادثات. اكتب النص التالي للتأكيد: "+email);if(typed===null)return;if(typed.trim()!==email.trim()){msg("usersMsg","لم يتطابق نص التأكيد؛ لم يُحذف الحساب.",true);return}if(!confirm("تأكيد الحذف النهائي للحساب؟ لا يمكن التراجع عن هذا الإجراء."))return;api("delete_user",{user_id:id}).then(()=>{msg("usersMsg","تم حذف الحساب.");loadUsers()}).catch(e=>msg("usersMsg",e.message,true))}
+function previewListing(id){
+ const x=(window.adminListingsCache||[]).find(item=>String(item.id)===String(id));
+ if(!x){msg("listingsMsg","تعذر العثور على الإعلان للمعاينة. حدّث القائمة وحاول مجدداً.",true);return}
+ const images=Array.isArray(x.images)?x.images:[];
+ const escUrl=value=>{try{const u=new URL(String(value));return u.protocol==="https:"?u.toString():""}catch(_){return ""}};
+ const imageHtml=images.map((url,i)=>{const safe=escUrl(url);return safe?`<a href="${esc(safe)}" target="_blank" rel="noopener"><img src="${esc(safe)}" alt="صورة الإعلان ${i+1}" style="width:100%;max-height:260px;object-fit:contain;background:#f4f6f9;border-radius:10px"></a>`:""}).join("");
+ const fields=[
+  ["المحافظة",x.governorate],["المنطقة",x.area],["نوع العقار",x.property_type],
+  ["نوع العرض",x.deal_type],["السعر",x.price==null?"":Number(x.price).toLocaleString("ar-SY")+" "+(x.currency||"")],
+  ["المساحة",x.area_m2?x.area_m2+" م²":""],["الغرف",x.rooms],["الطابق",x.floor],
+  ["الملكية",x.ownership_type],["الصالونات",x.salon_count],["الشرفة",x.balcony],["واتساب",x.whatsapp]
+ ].filter(pair=>pair[1]!==null&&pair[1]!==undefined&&String(pair[1]).trim()!=="");
+ $("listingPreviewTitle").textContent=x.title||"معاينة الإعلان";
+ $("listingPreviewBody").innerHTML=`<div class="note" style="margin:8px 0">حالة الإعلان: <b>${esc(({pending:"بانتظار المراجعة",published:"منشور",rejected:"مرفوض",paused:"موقوف مؤقتاً",sold:"تم البيع",rented:"تم التأجير"})[x.status]||x.status||"غير محددة")}</b></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin:12px 0">${fields.map(([k,v])=>`<div style="background:#f5f7fa;padding:10px;border-radius:9px"><small style="color:#687789">${esc(k)}</small><div style="font-weight:700;margin-top:4px;overflow-wrap:anywhere">${esc(v)}</div></div>`).join("")}</div>${imageHtml?`<h4>صور العقار</h4><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px">${imageHtml}</div>`:"<p class='note'>لا توجد صور مرفقة.</p>"}<h4>الوصف</h4><p style="white-space:pre-wrap;line-height:1.9">${esc(x.description||"لا يوجد وصف إضافي.")}</p>`;
+ $("listingPreviewModal").classList.remove("hidden");
+}
 async function loadListings(){
  try{
   const d=await api("list_listings");
-  const rows=d.listings||[];
+  const rows=d.listings||[];window.adminListingsCache=rows;
   $("listingRows").innerHTML=rows.map(x=>{
    let action="";
    if(x.status==="pending")action=`<button class="gold" data-listing-id="${esc(x.id)}" data-listing-status="published">نشر</button><button class="danger" data-listing-id="${esc(x.id)}" data-listing-status="rejected">رفض</button>`;
@@ -320,8 +360,24 @@ async function loadListings(){
    else action="مكتمل — محفوظ في السجل";
    const labels={pending:"بانتظار المراجعة",published:"منشور",rejected:"مرفوض",paused:"موقوف مؤقتاً",sold:"تم البيع بواسطة صاحب الإعلان",rented:"تم التأجير بواسطة صاحب الإعلان"};
    const ownerLabel=adminRole==="admin"?(esc(x.owner_id||"—").slice(0,8)+"…"):(x.office_id?"مكتب":"معلن");
-   return `<tr><td>${esc(x.title)}</td><td>${esc(x.governorate||"—")}</td><td><span class="pill">${esc(labels[x.status]||x.status)}</span></td><td>${ownerLabel}</td><td>${x.created_at?new Date(x.created_at).toLocaleDateString("ar-SY"):"—"}</td><td><div class="actions">${action}</div></td></tr>`;
+   const preview=`<button class="light" type="button" data-listing-preview="${esc(x.id)}">معاينة</button>`;
+   const edit=adminRole==="admin"&&![ "sold","rented"].includes(x.status)?`<button class="gold" type="button" data-listing-edit="${esc(x.id)}">تعديل</button>`:"";
+   const remove=adminRole==="admin"?`<button class="danger" type="button" data-listing-delete="${esc(x.id)}">حذف</button>`:"";
+   return `<tr><td>${esc(x.title)}</td><td>${esc(x.governorate||"—")}</td><td><span class="pill">${esc(labels[x.status]||x.status)}</span></td><td>${ownerLabel}</td><td>${x.created_at?new Date(x.created_at).toLocaleDateString("ar-SY"):"—"}</td><td><div class="actions">${preview}${edit}${remove}${action}</div></td></tr>`;
   }).join("")||'<tr><td colspan="6">لا توجد إعلانات.</td></tr>';
+ }catch(e){msg("listingsMsg",e.message,true)}
+}
+async function deleteListing(id){
+ const item=(window.adminListingsCache||[]).find(x=>String(x.id)===String(id));
+ if(adminRole!=="admin"){msg("listingsMsg","الحذف متاح لمدير المنصة الأعلى فقط.",true);return}
+ if(!item){msg("listingsMsg","لم يتم العثور على الإعلان. حدّث القائمة وحاول مجدداً.",true);return}
+ const title=String(item.title||"هذا الإعلان");
+ if(!confirm("تنبيه: حذف نهائي لا يمكن التراجع عنه.\nهل أنت متأكد من حذف الإعلان «"+title+"» وصوره غير المشتركة؟"))return;
+ try{
+  await api("delete_listing",{listing_id:id});
+  msg("listingsMsg","تم حذف الإعلان بنجاح.");
+  await loadListings();
+  await refreshOverview();
  }catch(e){msg("listingsMsg",e.message,true)}
 }
 async function setListingStatus(id,status){
@@ -366,7 +422,7 @@ async function loadOffices(){
    }else if(o.status==="closed"){
     actions.push('<button class="gold" data-office-action="activate" data-office-id="'+esc(o.id)+'">استعادة المكتب</button>');
    }
-   const publicBaseUrl="https://aqarat-luqta.sniber699.workers.dev";
+   const publicBaseUrl=window.location.origin;
    const publicUrl=publicBaseUrl+"/office.html?slug="+encodeURIComponent(o.slug||"");
    const logo=officeAssetUrl(o.logo_url,o.id),cover=officeAssetUrl(o.cover_url,o.id);
    return '<article class="office-card">'+
@@ -509,14 +565,21 @@ sb.auth.onAuthStateChange((event,nextSession)=>{
  },0);
 });
 $("saveMaintenance").onclick=saveMaintenanceSettings;$("refresh").onclick=refreshAll;$("reloadUsers").onclick=loadUsers;$("userSearch").addEventListener("input",()=>{const q=$("userSearch").value.trim().toLocaleLowerCase();const rows=[...$("usersRows").querySelectorAll("tr")];let shown=0;for(const row of rows){const match=!q||row.textContent.toLocaleLowerCase().includes(q);row.style.display=match?"":"none";if(match)shown++}$("userSearchCount").textContent=q?("النتائج: "+shown):("عدد الحسابات: "+rows.length)});$("reloadCompletions").onclick=loadCompletions;$("reloadListings").onclick=loadListings;$("reloadSponsored").onclick=loadSponsoredAds;$("saveSponsoredEdit").onclick=saveSponsoredAd;$("cancelSponsoredEdit").onclick=closeSponsoredEditor;$("cancelSponsoredEdit2").onclick=closeSponsoredEditor;$("sponsoredRows").addEventListener("click",e=>{const b=e.target.closest("[data-sponsored-edit]");if(b)editSponsoredAd(b.dataset.sponsoredEdit)});
-$("listingRows").addEventListener("click",e=>{const button=e.target.closest("[data-listing-status]");if(button)setListingStatus(button.dataset.listingId,button.dataset.listingStatus)});$("reloadOffices").onclick=loadOffices;$("createOfficeBtn").onclick=createOffice;
-document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{if(adminRole==="ad_moderator"&&b.dataset.tab!=="listings")return;document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));if(b.dataset.tab==="requests"){const overlay=$("requestsAdminOverlay");overlay.classList.remove("hidden");if(!overlay.dataset.loaded){$("requestsAdminFrame").src="requests.html";overlay.dataset.loaded="1"}refreshRequestAdminBadges();return}$("usersPanel").classList.toggle("hidden",b.dataset.tab!=="users");$("listingsPanel").classList.toggle("hidden",b.dataset.tab!=="listings");$("completionsPanel").classList.toggle("hidden",b.dataset.tab!=="completions");$("officesPanel").classList.toggle("hidden",b.dataset.tab!=="offices");$("sponsoredPanel").classList.toggle("hidden",b.dataset.tab!=="sponsored");$("maintenancePanel").classList.toggle("hidden",b.dataset.tab!=="maintenance");if(b.dataset.tab==="offices")loadOffices();if(b.dataset.tab==="sponsored")loadSponsoredAds();if(b.dataset.tab==="completions")loadCompletions();if(b.dataset.tab==="maintenance")loadMaintenanceSettings()});
-function closeRequestsAdmin(){
- $("requestsAdminOverlay").classList.add("hidden");
- const tab=$("requestsTabButton");if(tab)tab.classList.remove("active");
- refreshRequestAdminBadges();
-}
+$("listingRows").addEventListener("click",e=>{
+ const preview=e.target.closest("[data-listing-preview]");
+ if(preview){previewListing(preview.dataset.listingPreview);return}
+ const edit=e.target.closest("[data-listing-edit]");
+ if(edit){window.open("/?editListing="+encodeURIComponent(edit.dataset.listingEdit),"_blank","noopener");return}
+ const remove=e.target.closest("[data-listing-delete]");if(remove){deleteListing(remove.dataset.listingDelete);return}
+ const button=e.target.closest("[data-listing-status]");if(button)setListingStatus(button.dataset.listingId,button.dataset.listingStatus)
+});
+$("openRequestsAdmin").onclick=()=>{const modal=$("requestsAdminOverlay"),frame=$("requestsAdminFrame");modal.classList.remove("hidden");document.body.dataset.requestsAdminOpen="1";document.body.style.overflow="hidden";if(!frame.dataset.loaded){frame.src="/admin/requests.html";frame.dataset.loaded="1";}};
+function closeRequestsAdmin(){const modal=$("requestsAdminOverlay");if(!modal||modal.classList.contains("hidden"))return;modal.classList.add("hidden");document.body.style.overflow="";delete document.body.dataset.requestsAdminOpen;refreshPendingRequestsBadge();}
 $("closeRequestsAdmin").onclick=closeRequestsAdmin;
+window.addEventListener("keydown",event=>{if(event.key==="Escape"&&document.body.dataset.requestsAdminOpen==="1")closeRequestsAdmin();});
+$("closeListingPreview").onclick=()=>$("listingPreviewModal").classList.add("hidden");
+$("listingPreviewModal").addEventListener("click",e=>{if(e.target.id==="listingPreviewModal")$("listingPreviewModal").classList.add("hidden")});$("reloadOffices").onclick=loadOffices;$("createOfficeBtn").onclick=createOffice;
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{if(adminRole==="ad_moderator"&&b.dataset.tab!=="listings")return;document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));$("usersPanel").classList.toggle("hidden",b.dataset.tab!=="users");$("listingsPanel").classList.toggle("hidden",b.dataset.tab!=="listings");$("completionsPanel").classList.toggle("hidden",b.dataset.tab!=="completions");$("officesPanel").classList.toggle("hidden",b.dataset.tab!=="offices");$("sponsoredPanel").classList.toggle("hidden",b.dataset.tab!=="sponsored");$("maintenancePanel").classList.toggle("hidden",b.dataset.tab!=="maintenance");if(b.dataset.tab==="offices")loadOffices();if(b.dataset.tab==="sponsored")loadSponsoredAds();if(b.dataset.tab==="completions")loadCompletions();if(b.dataset.tab==="maintenance")loadMaintenanceSettings()});
 let adminInstallPrompt=null;
 window.addEventListener("beforeinstallprompt",event=>{
  event.preventDefault();
@@ -539,10 +602,13 @@ $("installApp").onclick=async()=>{
   ?"لتثبيت اللوحة على iPhone: افتح زر المشاركة في Safari ثم اختر «إضافة إلى الشاشة الرئيسية»."
   :"لتثبيت اللوحة: افتح قائمة المتصفح (⋮) واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية». إذا لم يظهر الخيار، حدّث الصفحة ثم جرّب مرة أخرى.");
 };
+// تحديثات لوحة الإدارة صامتة؛ يبقى التحديث منتظراً حتى إغلاق النسخة المفتوحة دون قطع العمل.
 if("serviceWorker" in navigator){
  window.addEventListener("load",()=>{
-  navigator.serviceWorker.register("admin-sw.js",{scope:"./",updateViaCache:"none"}).then(registration=>{
-   const checkForAdminUpdate=()=>{if(document.visibilityState==="visible")registration.update().catch(error=>console.warn("Admin PWA update check:",error))};
+  navigator.serviceWorker.register("admin-sw.js",{scope:"/admin/",updateViaCache:"none"}).then(registration=>{
+   const checkForAdminUpdate=()=>{
+    if(document.visibilityState==="visible")registration.update().catch(error=>console.warn("Admin PWA update check:",error));
+   };
    checkForAdminUpdate();
    document.addEventListener("visibilitychange",checkForAdminUpdate,{passive:true});
   }).catch(error=>console.warn("Admin service worker registration failed",error));
