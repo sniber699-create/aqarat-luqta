@@ -1,4 +1,4 @@
-const CACHE_NAME = "aqarat-luqta-shell-v15";
+const CACHE_NAME = "aqarat-luqta-shell-v16";
 const SHELL_FILES = [
   "/", "/index.html", "/manifest.json",
   "/admin/", "/admin/messages.html", "/admin/requests.html",
@@ -12,6 +12,7 @@ const NAVIGATION_PATHS = new Set([
   "/messages.html", "/requests.html"
 ]);
 self.addEventListener("install", event => {
+  self.skipWaiting();
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
     try { await cache.addAll(SHELL_FILES); }
@@ -41,7 +42,7 @@ self.addEventListener("fetch", event => {
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);
     try {
-      const response = await fetch(request);
+      const response = await fetch(request, { cache: "no-store" });
       if (response && response.ok) {
         await cache.put(request, response.clone());
         if (url.pathname === "/" || url.pathname === "/index.html") {
