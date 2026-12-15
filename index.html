@@ -1079,6 +1079,7 @@ if("serviceWorker" in navigator){
    };
    checkForAppUpdate();
    document.addEventListener("visibilitychange",checkForAppUpdate,{passive:true});
+   window.addEventListener("pageshow",checkForAppUpdate,{passive:true});
   }).catch(error=>console.warn("PWA registration:",error));
  });
 }
