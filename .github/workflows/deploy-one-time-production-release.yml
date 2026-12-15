@@ -1,0 +1,82 @@
+name: One-time production release deployment
+
+on:
+  push:
+    branches:
+      - release/production-integration-2026-12-15
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aqarat-luqta-one-time-production-release
+  cancel-in-progress: false
+
+jobs:
+  deploy-production-assets:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out approved release
+        uses: actions/checkout@v4
+
+      - name: Prepare public site bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf .deploy
+          mkdir -p .deploy/public/icons .deploy/public/admin/icons .deploy/admin/icons
+          cp index.html install.html office.html office-manager.html messages.html requests.html manifest.json service-worker.js .deploy/public/
+          cp -R icons/. .deploy/public/icons/
+          cp admin/index.html admin/messages.html admin/requests.html admin/manifest.webmanifest admin/admin-sw.js .deploy/public/admin/
+          cp -R icons/. .deploy/public/admin/icons/
+          cp admin/index.html admin/messages.html admin/requests.html admin/manifest.webmanifest admin/admin-sw.js .deploy/admin/
+          cp -R icons/. .deploy/admin/icons/
+          test -s .deploy/public/index.html
+          test -s .deploy/public/install.html
+          test -s .deploy/public/messages.html
+          test -s .deploy/public/requests.html
+          test -s .deploy/public/admin/index.html
+          test -s .deploy/public/admin/requests.html
+          test -s .deploy/public/admin/messages.html
+          test -s .deploy/public/service-worker.js
+          test -s .deploy/admin/index.html
+          test -s .deploy/admin/admin-sw.js
+
+      - name: Deploy public platform Worker
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: "325ae4c8695eeb76211a19ee4f385bd1"
+          wranglerVersion: "4"
+          command: deploy --config wrangler.public.jsonc
+
+      - name: Deploy independent backup admin Worker
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: "325ae4c8695eeb76211a19ee4f385bd1"
+          wranglerVersion: "4"
+          command: deploy --config wrangler.admin.jsonc
+
+      - name: Verify published platform and backup admin
+        shell: bash
+        run: |
+          set -euo pipefail
+          PUBLIC="https://aqarat-luqta.sniber699.workers.dev"
+          ADMIN="https://aqarat-luqta-admin.sniber699.workers.dev"
+          curl --location --fail --silent --show-error --retry 5 --retry-delay 3 "$PUBLIC/" -o /tmp/home.html
+          curl --location --fail --silent --show-error --retry 5 --retry-delay 3 "$PUBLIC/install.html" -o /tmp/install.html
+          curl --location --fail --silent --show-error --retry 5 --retry-delay 3 "$PUBLIC/admin/" -o /tmp/platform-admin.html
+          curl --location --fail --silent --show-error --retry 5 --retry-delay 3 "$PUBLIC/admin/requests.html" -o /tmp/platform-requests.html
+          curl --location --fail --silent --show-error --retry 5 --retry-delay 3 "$PUBLIC/requests.html" -o /tmp/requests.html
+          curl --location --fail --silent --show-error --retry 5 --delay 3 "$PUBLIC/service-worker.js" -o /tmp/public-sw.js
+          curl --location --fail --silent --show-error --retry 5 --retry-delay 3 "$ADMIN/" -o /tmp/backup-admin.html
+          curl --location --fail --silent --show-error --retry 5 --retry-delay 3 "$ADMIN/admin-sw.js" -o /tmp/backup-admin-sw.js
+          grep -q "عقارات لقطة" /tmp/home.html
+          grep -q "assistantManualSave" /tmp/home.html
+          grep -q "لوحة الإدارة" /tmp/platform-admin.html
+          grep -q "إدارة طلبات الزبائن العقارية" /tmp/platform-requests.html
+          grep -q "طلبات الزبائن العقارية" /tmp/requests.html
+          grep -q "aqarat-luqta-shell-v15" /tmp/public-sw.js
+          grep -q "لوحة الإدارة المستقلة" /tmp/backup-admin.html
+          grep -q "Intentionally does not cache" /tmp/backup-admin-sw.js
