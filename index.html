@@ -183,7 +183,6 @@ function normalizeWhatsAppNumber(value){
  if(digits.startsWith("00"))digits=digits.slice(2);
  if(digits.startsWith("963"))return digits;
  if(digits.length===10&&digits.startsWith("09"))return "963"+digits.slice(1);
- if(digits.length===9&&digits.startsWith("9"))return "963"+digits;
  return digits;
 }
 function money(x){return Number(x.price||0).toLocaleString("ar-SY")+" "+(x.currency||"ل.س")}
