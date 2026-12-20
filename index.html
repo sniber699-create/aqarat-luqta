@@ -177,6 +177,14 @@ const SPONSORED_API_URL=SUPABASE_URL+"/functions/v1/sponsored-ads-api";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(s){let t=$("toast");t.textContent=s;t.style.display="block";clearTimeout(window._toastTimer);window._toastTimer=setTimeout(()=>t.style.display="none",3200)}
 function fillGovs(){["gov","fGov"].forEach(id=>GOVS.forEach(g=>{let o=document.createElement("option");o.value=g;o.textContent=g;$(id).appendChild(o)}))}
+function normalizeWhatsAppNumber(value){
+ let digits=String(value||"").replace(/\D/g,"");
+ if(!digits)return "";
+ if(digits.startsWith("00"))digits=digits.slice(2);
+ if(digits.startsWith("963"))return digits;
+ if(digits.length===10&&digits.startsWith("09"))return "963"+digits.slice(1);
+ return digits;
+}
 function money(x){return Number(x.price||0).toLocaleString("ar-SY")+" "+(x.currency||"ل.س")}
 function fmt(x){
  const rawDesc=String(x.description||"");
@@ -522,7 +530,7 @@ function render(){
  a.sort((x,y)=>s==="low"?x.price-y.price:s==="high"?y.price-x.price:y.created-x.created);
  $("count").textContent=items.length.toLocaleString("ar-SY");
  const searchMode=document.body.classList.contains("search-results-open");$("listingsHeading").textContent=searchMode?"نتائج البحث":"أحدث العقارات";$("resultsDescription").textContent=searchMode?"نتائج البحث: "+a.length.toLocaleString("ar-SY")+" عقار":"إعلانات منشورة ومتاحة للزوار";
- $("cards").innerHTML=a.length?a.map(x=>{const whatsapp=x.office?(x.office.whatsapp||""):x.phone;const callPhone=x.office?.contact_phone||"";return `<article class="card"><div class="photo">${x.images?.[0]?`<img src="${esc(x.images[0])}" alt="${esc(x.title)}" loading="lazy">`:"🏡"}<span class="tag ${x.deal==="للإيجار"?"rent":""}">${esc(x.deal)}</span></div><div class="body"><h3>${esc(x.title)}</h3><div class="muted">📍 ${esc(x.gov)}${x.area?" – "+esc(x.area):""}</div><div class="price">${money(x)}</div><div class="meta"><span>${esc(x.type)}</span>${x.size?`<span>${esc(x.size)} م²</span>`:""}${x.rooms?`<span>${esc(x.rooms)} غرف</span>`:""}${x.floor?`<span>الطابق: ${esc(x.floor)}</span>`:""}${x.salons!==""?`<span>الصالونات: ${esc(x.salons)}</span>`:""}${x.balcony?`<span>${esc(x.balcony)}</span>`:""}</div>${x.office?`<div class="office-brand">${x.office.logo_url?`<img src="${esc(x.office.logo_url)}" alt="">`:"🏢"}<a href="/office.html?slug=${encodeURIComponent(x.office.slug)}">${esc(x.office.name)}</a></div>`:""}<div class="card-actions"><button class="btn sm" onclick="showDetail('${x.id}')">التفاصيل</button>${whatsapp?`<a class="btn light sm" target="_blank" rel="noopener" href="https://wa.me/${esc(whatsapp)}?text=${encodeURIComponent("مرحباً، أنا مهتم بإعلان: "+x.title+"\nرابط الإعلان: "+listingShareUrl(x.id)+"\nرقم الإعلان: "+x.id)}">واتساب</a>`:""}${callPhone?`<a class="btn outline sm" href="tel:${esc(callPhone.replace(/\D/g,""))}">اتصال</a>`:""}</div></div></article>`}).join(""):'<div class="empty">لا توجد إعلانات مطابقة حالياً.</div>';
+ $("cards").innerHTML=a.length?a.map(x=>{const whatsapp=normalizeWhatsAppNumber(x.office?(x.office.whatsapp||""):x.phone);const callPhone=x.office?.contact_phone||"";return `<article class="card"><div class="photo">${x.images?.[0]?`<img src="${esc(x.images[0])}" alt="${esc(x.title)}" loading="lazy">`:"🏡"}<span class="tag ${x.deal==="للإيجار"?"rent":""}">${esc(x.deal)}</span></div><div class="body"><h3>${esc(x.title)}</h3><div class="muted">📍 ${esc(x.gov)}${x.area?" – "+esc(x.area):""}</div><div class="price">${money(x)}</div><div class="meta"><span>${esc(x.type)}</span>${x.size?`<span>${esc(x.size)} م²</span>`:""}${x.rooms?`<span>${esc(x.rooms)} غرف</span>`:""}${x.floor?`<span>الطابق: ${esc(x.floor)}</span>`:""}${x.salons!==""?`<span>الصالونات: ${esc(x.salons)}</span>`:""}${x.balcony?`<span>${esc(x.balcony)}</span>`:""}</div>${x.office?`<div class="office-brand">${x.office.logo_url?`<img src="${esc(x.office.logo_url)}" alt="">`:"🏢"}<a href="/office.html?slug=${encodeURIComponent(x.office.slug)}">${esc(x.office.name)}</a></div>`:""}<div class="card-actions"><button class="btn sm" onclick="showDetail('${x.id}')">التفاصيل</button>${whatsapp?`<a class="btn light sm" target="_blank" rel="noopener" href="https://wa.me/${esc(whatsapp)}?text=${encodeURIComponent("مرحباً، أنا مهتم بإعلان: "+x.title+"\nرابط الإعلان: "+listingShareUrl(x.id)+"\nرقم الإعلان: "+x.id)}">واتساب</a>`:""}${callPhone?`<a class="btn outline sm" href="tel:${esc(callPhone.replace(/\D/g,""))}">اتصال</a>`:""}</div></div></article>`}).join(""):'<div class="empty">لا توجد إعلانات مطابقة حالياً.</div>';
 }
 function openAuth(){
  if(!CONFIGURED){toast("يجب إكمال إعداد قاعدة البيانات أولاً. راجع دليل التشغيل.");return}
@@ -1041,7 +1049,7 @@ function showDetail(id){
  if(!x)return;
  $("dTitle").textContent=x.title;
  let imgs=(x.images||[]).map(u=>`<img src="${esc(u)}" alt="صورة العقار">`).join("");
- const whatsapp=x.office?(x.office.whatsapp||""):x.phone;
+ const whatsapp=normalizeWhatsAppNumber(x.office?(x.office.whatsapp||""):x.phone);
  const callPhone=x.office?.contact_phone||"";
  const officeLine=x.office?`<p class="office-brand">${x.office.logo_url?`<img src="${esc(x.office.logo_url)}" alt="">`:"🏢"}<b>المكتب المعلن:</b> <a href="/office.html?slug=${encodeURIComponent(x.office.slug)}">${esc(x.office.name)}</a></p>`:"";
  $("dContent").innerHTML=`<div class="muted">📍 ${esc(x.gov)}${x.area?" – "+esc(x.area):""}</div><div class="price" style="margin:8px 0">${money(x)}</div><div class="meta">${esc(x.deal)} · ${esc(x.type)} ${x.size?"· "+esc(x.size)+" م²":""} ${x.rooms?"· "+esc(x.rooms)+" غرف":""} ${x.floor?"· الطابق: "+esc(x.floor):""} ${x.ownership?"· الملكية: "+esc(x.ownership):""} ${x.salons!==""?"· الصالونات: "+esc(x.salons):""} ${x.balcony?"· "+esc(x.balcony):""}</div>${officeLine}${imgs?`<div class="gallery">${imgs}</div>`:""}<p style="white-space:pre-wrap">${esc(x.desc||"لا يوجد وصف إضافي.")}</p>${whatsapp?`<a class="btn" target="_blank" rel="noopener" href="https://wa.me/${esc(whatsapp)}?text=${encodeURIComponent("مرحباً، أنا مهتم بإعلان: "+x.title+"\nرابط الإعلان: "+listingShareUrl(x.id)+"\nرقم الإعلان: "+x.id)}">تواصل عبر واتساب</a>`:""}${callPhone?`<a class="btn light" href="tel:${esc(callPhone.replace(/\D/g,""))}">اتصال بالمكتب</a>`:""}`;
