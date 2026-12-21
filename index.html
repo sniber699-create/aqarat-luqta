@@ -543,7 +543,7 @@ function hasRequiredContactDetails(authUser){
  const metadata=authUser?.user_metadata||{};
  const fullName=String(metadata.display_name||metadata.full_name||metadata.name||"").trim();
  const phone=String(metadata.contact_phone||"").trim();
- return fullName.split(/\\s+/).filter(Boolean).length>=3&&phone.length>0;
+ return fullName.split(/\s+/).filter(Boolean).length>=3&&phone.length>0;
 }
 function resetAuthModalView(){
  $("authTitle").textContent="الدخول إلى حسابك";
@@ -573,7 +573,7 @@ async function completeGoogleProfile(event){
  event.preventDefault();
  const fullName=$("googleFullName").value.trim();
  const contactPhone=$("googleContactPhone").value.trim();
- if(fullName.split(/\\s+/).filter(Boolean).length<3){$("googleProfileMessage").textContent="يرجى إدخال الاسم الثلاثي كاملاً.";return}
+ if(fullName.split(/\s+/).filter(Boolean).length<3){$("googleProfileMessage").textContent="يرجى إدخال الاسم الثلاثي كاملاً.";return}
  if(!contactPhone){$("googleProfileMessage").textContent="رقم الهاتف مطلوب للتواصل.";return}
  const button=$("googleProfileSubmit");button.disabled=true;
  $("googleProfileMessage").textContent="جارٍ حفظ بياناتك…";
