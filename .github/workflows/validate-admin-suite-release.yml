@@ -123,4 +123,5 @@ jobs:
           grep -q 'id="messagesLink"' index.html
           grep -q 'href="/requests.html"' index.html
           grep -q 'id="requestsAdminOverlay"' admin/index.html
-          grep -q 'register("admin-sw.js"' admin/index.html
+          grep -q 'const adminWorkerUrl=independentAdmin?"/admin-sw.js":"admin-sw.js";' admin/index.html
+          grep -q 'navigator.serviceWorker.register(adminWorkerUrl' admin/index.html
