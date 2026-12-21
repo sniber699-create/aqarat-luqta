@@ -569,6 +569,7 @@ function showGoogleProfileCompletion(authUser){
  $("googleProfilePanel").classList.remove("hidden");
  $("authModal").classList.remove("hidden");
 }
+let googleProfileReturnToPost=false;
 async function completeGoogleProfile(event){
  event.preventDefault();
  const fullName=$("googleFullName").value.trim();
@@ -582,8 +583,11 @@ async function completeGoogleProfile(event){
   if(error)throw error;
   user=data.user||user;
   updateAuthUI();
+  const resumePost=googleProfileReturnToPost;
+  googleProfileReturnToPost=false;
   closeAuth();
   toast("تم حفظ بيانات الحساب بنجاح.");
+  if(resumePost){await openDashboard();$("listingForm").scrollIntoView({behavior:"smooth",block:"start"});}
  }catch(error){$("googleProfileMessage").textContent="تعذر حفظ البيانات: "+(error?.message||"تحقق من الاتصال وحاول مجدداً.");}
  finally{button.disabled=false;}
 }
@@ -722,7 +726,7 @@ async function logout(){
 }
 function startPost(){
  if(!user){continueToPostAfterAuth=true;openAuth();toast("سجّل الدخول أولاً لإضافة إعلان");return}
- if(user.app_metadata?.provider==="google"&&!hasRequiredContactDetails(user)){showGoogleProfileCompletion(user);toast("أكمل الاسم الثلاثي ورقم الهاتف أولاً.");return}
+ if(user.app_metadata?.provider==="google"&&!hasRequiredContactDetails(user)){googleProfileReturnToPost=true;showGoogleProfileCompletion(user);toast("أكمل الاسم الثلاثي ورقم الهاتف أولاً.");return}
  continueToPostAfterAuth=false;
  openDashboard();
  $("listingForm").scrollIntoView({behavior:"smooth"});
@@ -985,6 +989,7 @@ async function saveListing(e){
  e.preventDefault();
  if(assistantImportActive){toast("راجع بيانات الصبي أولاً واضغط «اعتماد التعبئة وفتح الحفظ اليدوي». لم يتم الحفظ.");return;}
  if(!user){toast("انتهت جلسة الدخول. سجّل الدخول مجدداً قبل إرسال الإعلان.");openAuth();return;}
+ if(user.app_metadata?.provider==="google"&&!hasRequiredContactDetails(user)){googleProfileReturnToPost=false;showGoogleProfileCompletion(user);toast("أكمل الاسم الثلاثي ورقم الهاتف قبل إرسال الإعلان.");return;}
  let id=$("editId").value,old=editing;
  let obj={
   title:$("fTitle").value.trim(),
