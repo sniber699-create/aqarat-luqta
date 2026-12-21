@@ -161,7 +161,7 @@ body.search-results-open #detailModal{z-index:130}
 </section>
 </main>
 <footer><div class="container foot"><div><b>عقارات لقطة 🏡</b><p>منصة سورية مجانية للبيع والإيجار.</p></div><div><b>دمشق أولاً… سورية كلها</b><p>تحقق من العقار والوثائق والملكية قبل إتمام أي اتفاق.</p></div></div></footer>
-<div id="authModal" class="modal hidden"><div class="modalbox"><div class="modalhead"><h2 id="authTitle">الدخول إلى حسابك</h2><button class="close" onclick="closeAuth()">✕</button></div><p class="muted">ادخل بسهولة باستخدام Google، أو استخدم بريدك الإلكتروني وكلمة المرور.</p><button type="button" id="googleSignInBtn" class="btn google-btn" onclick="signInWithGoogle()"><span class="google-mark">G</span> المتابعة باستخدام Google</button><div class="help" style="text-align:center;margin:5px 0 10px">أو الدخول بالبريد الإلكتروني</div><form id="authForm" onsubmit="submitAuth(event)"><div class="field signup-only hidden"><label>الاسم الثلاثي *</label><input id="fullName" type="text" maxlength="80" autocomplete="name" placeholder="الاسم الأول واسم الأب والكنية"></div><div class="field signup-only hidden" style="margin-top:10px"><label>رقم الهاتف للتواصل *</label><input id="contactPhone" type="tel" maxlength="30" inputmode="tel" autocomplete="tel" placeholder="رقم الهاتف مع رمز الدولة"></div><div class="field" style="margin-top:10px"><label>البريد الإلكتروني *</label><input id="email" type="email" required autocomplete="email"></div><div class="field" style="margin-top:10px"><label>كلمة المرور (8 أحرف على الأقل) *</label><input id="password" type="password" required minlength="8" autocomplete="current-password"></div><div class="row" style="margin-top:14px"><button class="btn" id="authSubmit">تسجيل الدخول</button><button type="button" class="btn light" id="toggleAuth" onclick="toggleAuthMode()">إنشاء حساب جديد</button></div></form><button type="button" id="forgotBtn" class="btn light" style="margin-top:10px;width:100%">نسيت كلمة المرور؟</button><div id="recoveryVerifyPanel" class="hidden"><hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><h3>تأكيد طلب الاستعادة</h3><p class="help">اضغط متابعة لتأكيد رابط الاستعادة ثم تعيين كلمة مرور جديدة.</p><button type="button" id="confirmRecoveryBtn" class="btn" style="margin-top:12px" onclick="confirmPasswordRecovery()">متابعة وتأكيد الرابط</button></div><div id="recoveryPanel" class="hidden"><hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><h3>تعيين كلمة مرور جديدة</h3><form onsubmit="saveNewPassword(event)"><div class="field"><label>كلمة المرور الجديدة (8 أحرف على الأقل)</label><input id="newPassword" type="password" minlength="8" required autocomplete="new-password"></div><button class="btn" style="margin-top:12px">حفظ كلمة المرور الجديدة</button></form></div><p id="authMessage" class="help"></p></div></div>
+<div id="authModal" class="modal hidden"><div class="modalbox"><div class="modalhead"><h2 id="authTitle">الدخول إلى حسابك</h2><button class="close" onclick="closeAuth()">✕</button></div><p class="muted">ادخل بسهولة باستخدام Google، أو استخدم بريدك الإلكتروني وكلمة المرور.</p><button type="button" id="googleSignInBtn" class="btn google-btn" onclick="signInWithGoogle()"><span class="google-mark">G</span> المتابعة باستخدام Google</button><div class="help" style="text-align:center;margin:5px 0 10px">أو الدخول بالبريد الإلكتروني</div><form id="authForm" onsubmit="submitAuth(event)"><div class="field signup-only hidden"><label>الاسم الثلاثي *</label><input id="fullName" type="text" maxlength="80" autocomplete="name" placeholder="الاسم الأول واسم الأب والكنية"></div><div class="field signup-only hidden" style="margin-top:10px"><label>رقم الهاتف للتواصل *</label><input id="contactPhone" type="tel" maxlength="30" inputmode="tel" autocomplete="tel" placeholder="رقم الهاتف مع رمز الدولة"></div><div class="field" style="margin-top:10px"><label>البريد الإلكتروني *</label><input id="email" type="email" required autocomplete="email"></div><div class="field" style="margin-top:10px"><label>كلمة المرور (8 أحرف على الأقل) *</label><input id="password" type="password" required minlength="8" autocomplete="current-password"></div><div class="row" style="margin-top:14px"><button class="btn" id="authSubmit">تسجيل الدخول</button><button type="button" class="btn light" id="toggleAuth" onclick="toggleAuthMode()">إنشاء حساب جديد</button></div></form><button type="button" id="forgotBtn" class="btn light" style="margin-top:10px;width:100%">نسيت كلمة المرور؟</button><div id="recoveryVerifyPanel" class="hidden"><hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><h3>تأكيد طلب الاستعادة</h3><p class="help">اضغط متابعة لتأكيد رابط الاستعادة ثم تعيين كلمة مرور جديدة.</p><button type="button" id="confirmRecoveryBtn" class="btn" style="margin-top:12px" onclick="confirmPasswordRecovery()">متابعة وتأكيد الرابط</button></div><div id="recoveryPanel" class="hidden"><hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><h3>تعيين كلمة مرور جديدة</h3><form onsubmit="saveNewPassword(event)"><div class="field"><label>كلمة المرور الجديدة (8 أحرف على الأقل)</label><input id="newPassword" type="password" minlength="8" required autocomplete="new-password"></div><button class="btn" style="margin-top:12px">حفظ كلمة المرور الجديدة</button></form></div><p id="authMessage" class="help"></p><section id="googleProfilePanel" class="hidden"><hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><h3>إكمال بيانات الحساب</h3><p class="help">أدخل اسمك الثلاثي ورقم هاتفك للتواصل. لن تحتاج إلى كلمة مرور أو تأكيد بريد.</p><form id="googleProfileForm" onsubmit="completeGoogleProfile(event)"><div class="field"><label>الاسم الثلاثي *</label><input id="googleFullName" type="text" maxlength="80" autocomplete="name" required placeholder="الاسم الأول واسم الأب والكنية"></div><div class="field" style="margin-top:10px"><label>رقم الهاتف للتواصل *</label><input id="googleContactPhone" type="tel" maxlength="30" inputmode="tel" autocomplete="tel" required placeholder="رقم الهاتف مع رمز الدولة"></div><button id="googleProfileSubmit" class="btn" style="margin-top:12px">حفظ ومتابعة</button><p id="googleProfileMessage" class="help"></p></form></section></div></div>
 <div id="detailModal" class="modal hidden" onclick="if(event.target===this)closeDetail()"><div class="modalbox"><div class="modalhead"><h2 id="dTitle"></h2><button class="close" onclick="closeDetail()">إغلاق ✕</button></div><div id="dContent"></div></div></div>
 <div id="toast" class="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -308,6 +308,7 @@ async function init(){
    if(!session){role="member";officeMembership=null;}
    await loadProfile();
    updateAuthUI();
+   if(session?.user?.app_metadata?.provider==="google"&&!hasRequiredContactDetails(session.user))showGoogleProfileCompletion(session.user);
    await loadPublic();
    await openListingFromUrl();
    await openAdminEditFromUrl();
@@ -534,9 +535,58 @@ function render(){
 }
 function openAuth(){
  if(!CONFIGURED){toast("يجب إكمال إعداد قاعدة البيانات أولاً. راجع دليل التشغيل.");return}
+ resetAuthModalView();
  $("authModal").classList.remove("hidden");
 }
 function closeAuth(){$("authModal").classList.add("hidden")}
+function hasRequiredContactDetails(authUser){
+ const metadata=authUser?.user_metadata||{};
+ const fullName=String(metadata.display_name||metadata.full_name||metadata.name||"").trim();
+ const phone=String(metadata.contact_phone||"").trim();
+ return fullName.split(/\\s+/).filter(Boolean).length>=3&&phone.length>0;
+}
+function resetAuthModalView(){
+ $("authTitle").textContent="الدخول إلى حسابك";
+ $("googleSignInBtn").classList.remove("hidden");
+ $("authForm").classList.remove("hidden");
+ $("forgotBtn").classList.remove("hidden");
+ $("googleProfilePanel").classList.add("hidden");
+ $("recoveryVerifyPanel").classList.add("hidden");
+ $("recoveryPanel").classList.add("hidden");
+ $("authMessage").textContent="";
+}
+function showGoogleProfileCompletion(authUser){
+ const metadata=authUser?.user_metadata||{};
+ $("authTitle").textContent="إكمال بيانات الحساب";
+ $("googleSignInBtn").classList.add("hidden");
+ $("authForm").classList.add("hidden");
+ $("forgotBtn").classList.add("hidden");
+ $("recoveryVerifyPanel").classList.add("hidden");
+ $("recoveryPanel").classList.add("hidden");
+ $("googleFullName").value=String(metadata.display_name||metadata.full_name||metadata.name||"").trim();
+ $("googleContactPhone").value=String(metadata.contact_phone||"").trim();
+ $("googleProfileMessage").textContent="";
+ $("googleProfilePanel").classList.remove("hidden");
+ $("authModal").classList.remove("hidden");
+}
+async function completeGoogleProfile(event){
+ event.preventDefault();
+ const fullName=$("googleFullName").value.trim();
+ const contactPhone=$("googleContactPhone").value.trim();
+ if(fullName.split(/\\s+/).filter(Boolean).length<3){$("googleProfileMessage").textContent="يرجى إدخال الاسم الثلاثي كاملاً.";return}
+ if(!contactPhone){$("googleProfileMessage").textContent="رقم الهاتف مطلوب للتواصل.";return}
+ const button=$("googleProfileSubmit");button.disabled=true;
+ $("googleProfileMessage").textContent="جارٍ حفظ بياناتك…";
+ try{
+  const {data,error}=await sb.auth.updateUser({data:{display_name:fullName,contact_phone:contactPhone}});
+  if(error)throw error;
+  user=data.user||user;
+  updateAuthUI();
+  closeAuth();
+  toast("تم حفظ بيانات الحساب بنجاح.");
+ }catch(error){$("googleProfileMessage").textContent="تعذر حفظ البيانات: "+(error?.message||"تحقق من الاتصال وحاول مجدداً.");}
+ finally{button.disabled=false;}
+}
 async function signInWithGoogle(){
  if(!sb){$("authMessage").textContent="خدمة تسجيل الدخول غير جاهزة.";return}
  const button=$("googleSignInBtn");button.disabled=true;
@@ -672,6 +722,7 @@ async function logout(){
 }
 function startPost(){
  if(!user){continueToPostAfterAuth=true;openAuth();toast("سجّل الدخول أولاً لإضافة إعلان");return}
+ if(user.app_metadata?.provider==="google"&&!hasRequiredContactDetails(user)){showGoogleProfileCompletion(user);toast("أكمل الاسم الثلاثي ورقم الهاتف أولاً.");return}
  continueToPostAfterAuth=false;
  openDashboard();
  $("listingForm").scrollIntoView({behavior:"smooth"});
